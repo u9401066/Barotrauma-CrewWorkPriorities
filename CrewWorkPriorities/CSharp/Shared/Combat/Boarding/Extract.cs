@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             tick++;
-            bool on = WorkBoard.IsOn(WorkKind.Extract);
+            bool on = Escort.Settings.Enabled && WorkBoard.IsOn(WorkKind.Extract);
             if (on)
             {
                 foreach (var c in Character.CharacterList)

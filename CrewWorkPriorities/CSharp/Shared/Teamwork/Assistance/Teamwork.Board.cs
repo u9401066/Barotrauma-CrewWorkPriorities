@@ -290,10 +290,13 @@ namespace CrewWorkPriorities
             var destination = Destination(patient, out string why, out var bed);
             if (destination == null || (destination == patient.CurrentHull && bed == null)) { return null; }
             if (!Patients.TransferAllowed(Patients.StaysInPlace(patient), patient.CurrentHull, destination)) { return null; }
+            if (PressureEmergency(patient) && !CanEvacuate(helper, patient, destination)) { return null; }
             return new Actuation
             {
                 Make = (l, manager) =>
                 {
+                    if (patient.Removed || patient.IsDead || !Players.Helpless(patient) || (patient.SelectedBy != null && patient.SelectedBy != helper) ||
+                        (PressureEmergency(patient) && !CanEvacuate(helper, patient, destination))) { return null; }
                     var made = StartStretcher(helper, patient, destination, why ?? "工作板", bed, key, GameClock.Now, board: true);
                     // 2.22.6 merge: the scan skips a patient being dragged, so KeepCarries keeps the granted Carry task on the
                     // feed while the drag runs and resolves it Done when it is over (as 2.21.0's own carries).

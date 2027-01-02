@@ -125,5 +125,7 @@ namespace CrewWorkPriorities
         CrewMake = 63,
         /// <summary>Collect the specific piece of equipment produced by that batch.</summary>
         CrewCollect = 64,
+        /// <summary>One armed responder for a threatened gun crew in a reported room.</summary>
+        PostDefence = 65,
     }
 }

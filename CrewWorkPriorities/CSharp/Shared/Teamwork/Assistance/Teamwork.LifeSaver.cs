@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             Character helper = null;
             // The runner has the lease now. Recheck its own offer without asking the roster to free it again.
             if (runner != patient && runner != rescuer && Awareness.KnowsGearNeed(runner, rescuer) &&
-                runner.Inventory?.FindItem(i => Lending.MayLend(runner, rescuer, i, match), recursive: true) is Item own)
+                runner.Inventory?.FindItem(i => !AIObjectiveHandOver.Committed(runner, i) && Lending.MayLend(runner, rescuer, i, match, life: true), recursive: true) is Item own)
             {
                 helper = runner;
                 item = own;
@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
             if (loose && !SupplySource.Claim(item, claim)) { return null; }
             AIObjectiveHandOver objective = null;
             objective = new AIObjectiveHandOver(helper, ai.ObjectiveManager, item, rescuer, LifeSaverPriority,
-                loose ? null : () => Lending.MayLend(helper, objective.Recipient, item, match),
+                loose ? null : () => Lending.MayLend(helper, objective.Recipient, item, match, life: true),
                 stillWanted: () => Resuscitation.HelpRecipient(patient, objective.Recipient));
             Start(Kind.MedicSupply, key, helper, rescuer, item, objective, $"{SupplySource.Name(item)}（救 {patient.Name}）", LifeSaverCooldown, now);
             if (!ai.ObjectiveManager.Objectives.Contains(objective))

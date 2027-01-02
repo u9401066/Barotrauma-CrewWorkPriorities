@@ -82,4 +82,5 @@
   <cwpline.care.runner.handoff>[runner], ahora me encargo de atender a [p]. ¡Tráeme [item]!</cwpline.care.runner.handoff>
   <cwpline.care.runner.handoffrelay>[runner], ahora [medic] atiende a [p]. ¡Llévale [item] a [medic]!</cwpline.care.runner.handoffrelay>
   <cwpline.care.runner.handoffack>¡Entendido, le llevaré [item] a [medic]!</cwpline.care.runner.handoffack>
+  <cwpline.care.surgery.incomplete>Ha terminado la cirugía de [patient]. El problema persiste. Voy a evaluar su estado de nuevo.</cwpline.care.surgery.incomplete>
 </infotexts>

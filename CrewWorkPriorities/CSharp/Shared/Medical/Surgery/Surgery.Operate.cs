@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         {
             inPlace = false;
             if (!MayMove(p) && !OperablePlayer(p)) { return Patients.IsPlayerPatient(p) ? "是玩家（要躺上或站到病床、手術台旁，或已經倒下）" : "停滯袋、船外或不是船員"; }
-            if (p.SelectedBy is Character holder && !holder.IsBot && !(covered && Resuscitation.PlayerCpr(p) == holder)) { return $"{holder.Name} 正在處理"; }
+            if (PlayerHolding(p) is Character holder && !(covered && Resuscitation.PlayerCpr(p) == holder)) { return $"{holder.Name} 正在處理"; }
             if (OnTheWay(p)) { return "正在送去病床"; }
             if (SurgeryStatesOn(p) && !ops.ContainsKey(p)) { return "身上已有開著的切口（不是 bot 開的），不碰"; }
             var hull = p.CurrentHull;
@@ -282,6 +282,7 @@ namespace CrewWorkPriorities
                 ops.Remove(p);
                 return;
             }
+            if (HandoverBeforeCut(op, now)) { ops.Remove(p); return; }
             bool open = OpenNow(op);
             if (op.Finished && !open)
             {

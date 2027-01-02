@@ -169,6 +169,33 @@ namespace CrewWorkPriorities
         private static string Unsafe(MedicalKnowledge.OpStepRow s, OpView v) =>
             !s.Safe ? null : !v.Safe ? "安全條件不成立（離開病床範圍、病人醒來）" : v.InPlace && !v.Deep ? "不在病床旁，病人昏得不夠深" : null;
 
+        /// <summary>Only undo a provisional first cut with no open state. Clamps and other open wounds still need closing.</summary>
+        internal static bool UndoMissedCut(StepMove move, OpPlan plan, MedicalKnowledge.SurgeryRulesRow rules, OpProgress pr, OpView v)
+        {
+            if (move.Move != Move.Use || move.Step != rules.Open[0] || pr.Closed.Contains(move.Limb) ||
+                IsOpen(v, move.Limb, OpenStates(plan, rules))) { return false; }
+            return pr.Opened.Remove(move.Limb);
+        }
+
+        /// <summary>Closing the skin does not prove a cure. Check each planned procedure against its own endpoint.</summary>
+        internal static bool SurgeryResults(OpPlan plan, OpProgress pr, OpView v, out List<string> results)
+        {
+            results = new List<string>();
+            bool complete = pr.Aborting == null && pr.Failed.Count == 0;
+            foreach (var limb in plan.Limbs)
+            {
+                foreach (var op in limb.Ops)
+                {
+                    bool failed = pr.Failed.Contains(op.Id);
+                    float until = op.Steps.Where(s => s.Cures.Length > 0).Select(s => s.Until).DefaultIfEmpty(1f).Min();
+                    bool remains = Present(op, v, limb.Limb, until);
+                    results.Add($"{op.Name}{(failed ? " 放棄" : remains ? " ✗ 還在" : " ✓")}");
+                    if (failed || remains) { complete = false; }
+                }
+            }
+            return complete;
+        }
+
         /// <summary>
         /// Whether a use worked, a second later: a state step's state is there, a cure step's afflictions went down, the
         /// suture closed the limb. Tools that silently do nothing (a condition unmet) fail this.

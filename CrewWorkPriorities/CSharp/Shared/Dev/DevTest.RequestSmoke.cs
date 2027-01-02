@@ -21,6 +21,7 @@ namespace CrewWorkPriorities
         {
             GrammarCheck();
             MatchCheck();
+            RequestDeadlineCheck();
             RequestsCheck();
             FabHelpCheck();
             PlayerFirstCheck();
@@ -113,14 +114,24 @@ namespace CrewWorkPriorities
             Check("P2 物品名稱比對（中文、英文、識別碼）", bad.Count == 0, bad.Count == 0 ? $"{tried} 樣" : string.Join("；", bad.Take(4)));
         }
 
-        /// <summary>requests: every request of the round had its first answer within 3 s, and the book is stepped while there are open ones.</summary>
+        /// <summary>A recipe changed after one second. A late cancellation, a late answer and an unexplained closure remain late.</summary>
+        private static void RequestDeadlineCheck()
+        {
+            double Delay(double reply, double withdrawn, bool closed = true) =>
+                new RequestView(1, "player", "FPGA", 10, reply, closed, false, false, 0, 0, withdrawn).ReplyDelay(1210);
+            const double none = double.NaN;
+            Check("玩家撤回後停止等回覆，保留撤回前的逾時", Delay(none, 11) == 1 && Delay(none, 14) == 4 &&
+                Delay(12, 14) == 2 && Delay(14, none) == 4 && Delay(none, none) == 1200 && Delay(none, none, false) == 1200);
+        }
+
+        /// <summary>requests: each request was answered or withdrawn within 3 s, and open requests are stepped.</summary>
         private static void RequestsCheck()
         {
             if (!Fixes.Requests.On) { return; }
             double now = GameClock.Now;
             var all = PlayerRequests.Requests().ToList();
             if (all.Count == 0) { return; }
-            var late = all.Where(r => (double.IsNaN(r.RepliedAt) ? now : r.RepliedAt) - r.AskedAt > 3.0).Select(r => $"#{r.Serial} {r.Player} {r.Words}").ToList();
+            var late = all.Where(r => r.ReplyDelay(now) > 3.0).Select(r => $"#{r.Serial} {r.Player} {r.Words}").ToList();
             bool stepped = !all.Any(r => !r.Closed) || now - PlayerRequests.SteppedAt < 3.0;
             Check("requests 玩家要求有回覆、有在處理", late.Count == 0 && stepped,
                 $"{all.Count} 件（開著 {all.Count(r => !r.Closed)}）；晚回覆：{(late.Count > 0 ? string.Join("、", late.Take(3)) : "無")}；上次處理 {now - PlayerRequests.SteppedAt:0} 秒前");

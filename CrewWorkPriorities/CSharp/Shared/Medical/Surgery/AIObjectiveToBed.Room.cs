@@ -94,6 +94,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private bool Critical()
         {
+            // A protected room-mode carrier must get the patient through the doorway before bedside care.
+            if (Mode == Modes.Room && Teamwork.PressureEmergency(Patient)) { return Teamwork.PressureReady(character); }
             double now = GameClock.Now;
             if (now >= nextCritical)
             {
@@ -189,6 +191,10 @@ namespace CrewWorkPriorities
             else if (Room.Removed || (startHull != null && !Patients.TransferAllowed(stationResident, startHull, Room))) { RoomFinish(false); }
             else if (!Players.Helpless(Patient)) { RoomHanded("病人自己起來了"); }
             else if (Patient.SelectedBy != null && Patient.SelectedBy != character) { RoomHanded($"{Patient.SelectedBy.Name} 抓著病人"); }
+            else if (Teamwork.PressureEmergency(Patient))
+            {
+                if (!Teamwork.CanEvacuate(character, Patient, Room)) { RoomFinish(false); }
+            }
             else if (HandOver() is string handed) { RoomHanded(handed); }
             else if (!Teamwork.Safe(Room) && character.SelectedCharacter == Patient) { RoomFinish(false); }
         }

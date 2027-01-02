@@ -104,7 +104,9 @@ namespace CrewWorkPriorities
             if (need <= 0f) { need = OwnRequirement(item, out skill); }
             if (skill.IsEmpty) { skill = Tags.MedicalSkill; }
             string state = e.Arrest ? (Resuscitation.ArrestOf(e.Patient) ?? "停止") : e.Critical ? "危急" : null;
-            string what = e.For != null ? $"{e.For.Prefab.Name.Value} {e.Before:0}" : "（沒有它治的病症）";
+            // Surgery tools act on procedural states and need not have an ordinary treatment entry.
+            string what = e.For != null ? $"{e.For.Prefab.Name.Value} {e.Before:0}" :
+                Surgery.OperatedBy(e.Patient, e.Bot) ? "手術" : "（沒有它治的病症）";
             return $"[CWP 給藥] {e.Bot.Name} → {e.Patient.Name}（{LimbWord(e.Limb)}）：{item.Name} 為 {what}" +
                 $"（{MedicalKnowledge.SkillWord(skill)} {e.Bot.GetSkillLevel(skill):0}／要求 {need:0}；{(state != null ? $"{state}、" : "")}生命 {health.HealthPercentage:0}%）";
         }

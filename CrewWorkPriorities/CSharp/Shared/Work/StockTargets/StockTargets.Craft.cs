@@ -356,12 +356,13 @@ namespace CrewWorkPriorities
         /// The ingredients the bot may use for the recipe (ItemIndex, Fabrication.Usable, not a player's fresh output, the take
         /// gate free), its own and the nearest first, at most what lies above each material's floor.
         /// </summary>
-        private static List<Item> PoolFor(Character bot, FabricationRecipe recipe, IReadOnlyDictionary<Identifier, int> floors, HashSet<Item> claimed)
+        private static List<Item> PoolFor(Character bot, FabricationRecipe recipe, IReadOnlyDictionary<Identifier, int> floors, HashSet<Item> claimed, bool gear = false)
         {
             var list = new List<Item>();
             foreach (var id in recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).Select(p => p.Identifier).Distinct())
             {
-                var usable = Materials(id).Where(i => !i.Removed && !claimed.Contains(i) && Fabrication.Usable(i, bot) && !Fabrication.PlayerMade(i) && TakeGate.Judge(i) == PlayerFirstVerdict.Free)
+                var usable = Materials(id).Where(i => !i.Removed && !claimed.Contains(i) && Fabrication.Usable(i, bot) && !Fabrication.PlayerMade(i) &&
+                    TakeGate.Judge(i) == PlayerFirstVerdict.Free && (!gear || GearPart(i, bot, false)))
                     .OrderBy(i => i.GetRootInventoryOwner() == bot ? 0 : 1).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, bot.WorldPosition)).ToList();
                 int floor = floors?.GetValueOrDefault(id) ?? 0;
                 list.AddRange(floor > 0 ? usable.Take(Math.Max(0, usable.Count - floor)) : usable);

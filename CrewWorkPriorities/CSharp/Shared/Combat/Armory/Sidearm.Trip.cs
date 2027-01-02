@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             // 2.22.9 recheck 2 (r2a-2): the old pick only with jobswave2 itself off (board off or isolated: vanilla).
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Settings.Priority <= above || !ChoreBoard.OldPick) { return false; }
             Settle(manager, character, now);
-            if (HasTrip(character)) { return false; }
+            if (HasTrip(character) || MedBrief.StandbyPlace(character) != null) { return false; }
             var arm = ArmOf(character);
             if (arm == null) { return false; }
             if (!Open) { return false; }
@@ -251,6 +251,22 @@ namespace CrewWorkPriorities
             if (job.Keyholder != null) { manager = (job.Keyholder.AIController as HumanAIController)?.ObjectiveManager ?? manager; }
             bool running = manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !(job.Objective is AIObjectiveHandOver { Done: true });
             // 2.26.2: held, or a player is at its gear: called off like an interruption, also what somebody else is bringing it.
+            // A personal, elective fetch must not hold the only medic's lease while the standby objective
+            // physically keeps the medic at the bed. Do not recall a keyholder bringing equipment to them.
+            if (running && job.Keyholder == null && MedBrief.StandbyPlace(bot) != null)
+            {
+                bool acquired = job.Gun != null ? job.Gun.GetRootInventoryOwner() == bot
+                    : Armory.SpareAmmo(bot, job.Info) > job.UnitsAtStart;
+                if (!job.Objective.IsCompleted) { Executor.Trips.Drop(manager, job.Objective, TripEnd.Preempted, "醫療待命"); }
+                if (!acquired)
+                {
+                    ClearTrip(bot);
+                    LetGo(job, "醫療待命", done: false);
+                    return;
+                }
+                // A pickup on the very same tick still gets the normal lock and storage bookkeeping below.
+                running = false;
+            }
             if (running && Armory.LeftBe(bot) != null) { job.Lapsed = true; }
             if (running && now - job.Started < JobTimeout && !job.Lapsed) { return; }
             // 2.21: a lapsed lease (at something else all the while) calls it off like an interruption, not the weapon's fault.

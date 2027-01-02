@@ -1,5 +1,7 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -29,46 +31,69 @@ namespace CrewWorkPriorities
         /// <summary>A dry crossing can resume after a missing suit, even when the leader kept their suit on.</summary>
         internal static bool ClearSuitWait(double now, double hold, double missingGear) => hold > now && hold == missingGear;
 
-        /// <summary>Aboard our sub (or in our station joined to it), about to go out, with no suit on (pressure-proof bots and ones already suited don't).</summary>
+        /// <summary>Use the diver's low-air warning as the minimum at the hatch, even after the kit window closes.</summary>
+        internal static bool ExitGearReady(bool needsProtection, bool ratedSuitWorn, float connectedAir) =>
+            !needsProtection || (ratedSuitWorn && connectedAir >= OwnTankLow);
+
+        private bool Rated(Item suit) => suit != null && !suit.Removed && suit.Condition > 0f && suit.HasTag(Tags.HeavyDivingGear) &&
+            AIObjectiveFindDivingGear.IsSuitablePressureProtection(suit, Tags.HeavyDivingGear, character);
+
+        private bool ReadyForWater()
+        {
+            var worn = DivingGear.WornDivingGear(character, out float air);
+            return ExitGearReady(character.NeedsAir && !character.IsImmuneToPressure, Rated(worn), air);
+        }
+
+        /// <summary>Gear changes belong aboard. A leader inside an undocked wreck can still require a swim.</summary>
         private bool NeedsSuit(double now)
         {
             if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
-            if (DryStationWalk(Charge))
+            if (DryStationWalk(Charge) || ReadyForWater())
             {
                 if (ClearSuitWait(now, noSuitUntil, missingGearUntil)) { noSuitUntil = suitRetry = missingGearUntil = 0.0; }
                 return false;
             }
-            if (character.IsImmuneToPressure || !character.NeedsAir) { return false; }
-            // Wearing one: a tank it lacks is the kit's (or vanilla's) to fetch.
-            if (HumanAIController.HasDivingSuit(character, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false)) { return false; }
-            // Only for the water: not to follow the charge through a docking hatch into an outpost or another sub.
             var charge = Charge;
-            if (charge == null || !(charge.CurrentHull == null || charge.AnimController.InWater ||
+            if (charge == null || TeamRecalled || Supplies.IsLeaving(character)) { return false; }
+            if (!SeaRoute(charge) && !(charge.CurrentHull == null || charge.AnimController?.InWater == true ||
                 HumanAIController.HasDivingSuit(charge, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false))) { return false; }
             if (job == Job.Suit && suitUp != null) { return true; }
             return now >= suitRetry && now >= noSuitUntil;
         }
 
-        private static float SuitTank(Item suit) => SuitChoice.Air(suit);
+        // An oxygen bottle in a general pocket of a multi-slot suit cannot feed the diver.
+        private static float SuitTank(Item suit)
+        {
+            if (suit?.GetComponent<ItemContainer>() is not ItemContainer slot || slot.Inventory == null) { return 0f; }
+            int? index = DivingGear.OxygenSlot(slot);
+            return slot.Inventory.AllItems.Where(i => i.HasTag(Tags.OxygenSource) && (!index.HasValue || slot.Inventory.IsInSlot(i, index.Value)))
+                .Select(i => i.ConditionPercentage).DefaultIfEmpty(0f).Max();
+        }
 
         /// <summary>
-        /// The suit to put on: the nearest one aboard nobody wears or has reserved, that this bot may open; one in a
-        /// flooded room (the airlock the charge just left through), without air or not rated for this depth only if
-        /// nothing better is left. At home the station's suits too, but only for a bot in the station
+        /// Prefer a rated suit with air. An empty one is worth fetching only to fit a tank, not to replace another
+        /// empty rated suit. At home the station's suits count too, but only for a bot in the station
         /// (<see cref="HomeScope.MayWear(Item, Character)"/>), and the near side of the docking hatch first.
         /// </summary>
-        private Item PickSuit()
+        private Item PickSuit(bool needAir)
         {
             Item best = null;
             float bestScore = float.MaxValue;
             var ai = HumanAIController;
+            var worn = DivingGear.WornDivingGear(character, out _);
+            Item empty = null;
+            float emptyScore = float.MaxValue;
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || item.Condition <= 0f || !item.HasTag(Tags.HeavyDivingGear) || badSuits.Contains(item)) { continue; }
+                if (!Rated(item) || badSuits.Contains(item) || item == worn) { continue; }
                 if (item.GetRootInventoryOwner() is Character owner)
                 {
-                    // One it carries already: just put it on.
-                    if (owner == character) { return item; }
+                    if (owner == character)
+                    {
+                        if (SuitTank(item) >= OwnTankLow) { return item; }
+                        empty = item;
+                        emptyScore = float.NegativeInfinity;
+                    }
                     continue;
                 }
                 var root = item.RootContainer ?? item;
@@ -76,16 +101,19 @@ namespace CrewWorkPriorities
                 if (Outfit.IsReserved(item, character) || Armory.IsLocked(item, character) || Precious.IsPrecious(item)) { continue; }
                 if (ai != null && ai.UnreachableHulls.Contains(root.CurrentHull)) { continue; }
                 float score = SuitChoice.Cost(character, item);
-                if (!AIObjectiveFindDivingGear.IsSuitablePressureProtection(item, Tags.HeavyDivingGear, character)) { score += 5000f; }
                 // Across the docking hatch counts 30 m farther: the one on this side first.
                 if (root.Submarine != character.Submarine) { score += HomeScope.SamePlaceBonus; }
-                if (score < bestScore)
+                if (SuitTank(item) < OwnTankLow)
+                {
+                    if (score < emptyScore) { empty = item; emptyScore = score; }
+                }
+                else if (score < bestScore)
                 {
                     best = item;
                     bestScore = score;
                 }
             }
-            return best;
+            return best ?? (needAir ? null : empty);
         }
 
         private void NoSuit(double now, string why)
@@ -99,10 +127,31 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Top-up time can expire while getting dressed. Finish a usable tank through the existing kit owner.</summary>
+        private bool RefillBeforeExit(Item worn, double now)
+        {
+            var target = worn.GetComponent<ItemContainer>();
+            if (target == null) { return false; }
+            if (kitObjective == null || kitNeed?.Fill != target)
+            {
+                var fill = SuitFill(target, departing: true);
+                if ((kitBackoff.TryGetValue(fill.Key, out var backoff) && now < backoff.NextTry) || AirTaken(now) || !Aboard(fill, now)) { return false; }
+                ClearJobs();
+                kitNeed = fill;
+            }
+            job = Job.Kit;
+            ActKit();
+            return true;
+        }
+
         private void ActSuit()
         {
-            ClearJobs(Job.Suit);
             double now = GameClock.Now;
+            if (!NeedsSuit(now)) { ClearJobs(); JobDone(); return; }
+            var worn = DivingGear.WornDivingGear(character, out _);
+            bool needAir = Rated(worn);
+            if (needAir && suitUp == null && RefillBeforeExit(worn, now)) { return; }
+            ClearJobs(Job.Suit);
             if (suitUp != null && !subObjectives.Contains(suitUp)) { suitUp = null; }
             if (suitUp != null && now - suitStarted > SuitLimit)
             {
@@ -115,7 +164,7 @@ namespace CrewWorkPriorities
             }
             if (suitUp == null)
             {
-                suitTarget = PickSuit();
+                suitTarget = PickSuit(needAir);
                 if (suitTarget == null)
                 {
                     badSuits.Clear();
@@ -143,7 +192,9 @@ namespace CrewWorkPriorities
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref suitUp);
+                    kitCheckUntil = 0.0;
                     JobDone();
+                    if (DivingGear.WornDivingGear(character, out _) != suit) { badSuits.Add(suit); return; }
                     Escort.Log(character, $"穿好 {suit.Name}（氧氣 {SuitTank(suit):0}%）");
                 },
                 onAbandon: () =>

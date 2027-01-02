@@ -283,6 +283,8 @@
   <cwp.setting.homefixes.stock.desc>Docked at home, stocks below their target are refilled.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>Crew equipment requests</cwp.setting.homefixes.gearorders>
   <cwp.setting.homefixes.gearorders.desc>Requires automatic crafting and second-wave board jobs. Crew ask for missing gear or upgrades. Security checks shared stores, compatibility and known recipes. Ammunition and long guns need separate approvals, one batch at a time.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearwishdelay>Equipment request delay (seconds)</cwp.setting.homefixes.gearwishdelay>
+  <cwp.setting.homefixes.gearwishdelay.desc>After you skip or approve, the same crew member waits at least this long before asking for the same item or loadout need. A refusal lasts until the next docking.</cwp.setting.homefixes.gearwishdelay.desc>
   <cwp.setting.homefixes.medorders>Pre-departure medicine requests</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>On by default. Requires medical crafting and the second wave of board jobs. At friendly ports a medic checks stock and asks before routine batches. Turn off for automatic restocking. Patient care and surgery continue independently.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Auto-craft (at home and at sea)</cwp.setting.homefixes.craft>
@@ -977,6 +979,8 @@
   <cwp.setting.outfit.slotvalue.desc>Give each ordinary pocket or bag slot this many points when comparing gear.</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.askbags>Ask to take stocked bags</cwp.setting.outfit.askbags>
   <cwp.setting.outfit.askbags.desc>When no suitable empty bag is available, crew can ask to take a stocked bag from shared storage. Turn off to allow only empty bags.</cwp.setting.outfit.askbags.desc>
+  <cwp.setting.outfit.keepgifts>Keep worn gifts</cwp.setting.outfit.keepgifts>
+  <cwp.setting.outfit.keepgifts.desc>Keep gear given by a player during everyday outfit changes. When off, replacing a gift requires twice the usual gain. Crew always keep gear a player explicitly asked them to wear.</cwp.setting.outfit.keepgifts.desc>
   <cwp.setting.outfit.overprofile>Profile as a floor</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>A profile's protective wear is a floor for better armour, not a fixed pick.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Hand over to others</cwp.setting.outfit.yield>

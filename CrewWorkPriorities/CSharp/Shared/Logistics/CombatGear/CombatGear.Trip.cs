@@ -207,6 +207,8 @@ namespace CrewWorkPriorities
             r.EverydayAt = trip.Old != null && trip.Old.GetRootInventoryOwner() != f ? (trip.Old.ParentInventory as ItemInventory)?.Container : null;
             r.Pockets.Clear();
             r.Pockets.AddRange(Outfit.LastPockets);
+            // The combat record now holds this exact piece through the fight and its return.
+            CarryLedger.EntryOf(r.Armour, f)?.CompletePickup(trip);
             r.WornAt = now;
             r.Trip = null;
             // The everyday garment waits for this bot in the armour's cabinet (nobody else's swap takes it meanwhile).

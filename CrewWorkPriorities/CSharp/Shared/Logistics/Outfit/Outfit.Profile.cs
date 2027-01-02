@@ -117,5 +117,28 @@ namespace CrewWorkPriorities
             }
             return false;
         }
+
+        /// <summary>Orders and temporary duties take precedence over everyday equipment preferences.</summary>
+        internal static bool MayChange(bool gift, bool ordered, bool keepGifts, bool reserved) =>
+            !ordered && !reserved && !(gift && keepGifts);
+
+        /// <summary>Even a replaceable player gift deserves a bigger improvement.</summary>
+        internal static bool WorthChanging(float gain, float threshold, bool gift) => gain > threshold * (gift ? 2f : 1f);
+
+        /// <summary>Confirm the same slot, fit, availability and advantage at the cabinet. Do not search the ship again.</summary>
+        private static bool StillBetter(Character bot, InvSlotType slot, Item original, Item candidate)
+        {
+            double now = GameClock.Now;
+            if (!EverydayAllowed || CombatGear.Busy(bot) ||
+                !Config.IsManagedBot(bot) || bot.LockHands || bot.IsIncapacitated || bot.Inventory is not CharacterInventory inv ||
+                inv.GetItemInLimbSlot(slot) != original || Ownership.Dressed(bot) || Config.GetProfile(bot) is not Profile profile ||
+                LeftAlone(bot, profile, slot, original, now, out float floor) || (original != null && Holding(Get(bot), slot, now)) ||
+                !Candidate(bot, candidate, Get(bot), now) || Claimed(candidate, bot) || WantedByOther(candidate, bot) ||
+                Pockets.ReservedForDuty(bot, candidate, ownWear: true) || ProfilesChoice(profile, slot, original, candidate)) { return false; }
+            var info = Info(candidate);
+            float current = original == null ? 0f : Current(bot, original);
+            return info.Slot == slot && info.Protection >= floor - 0.01f && Unfit(bot, info) == null && !KeptForFighters(candidate, bot) &&
+                WorthChanging(Score(bot, candidate, info) - current, Threshold(slot, current), Tidy.IsGiven(original, bot));
+        }
     }
 }

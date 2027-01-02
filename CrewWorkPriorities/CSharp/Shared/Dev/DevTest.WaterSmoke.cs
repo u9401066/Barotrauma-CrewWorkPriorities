@@ -17,6 +17,84 @@ namespace CrewWorkPriorities
         /// <summary>A Boarding water lease younger than this is not asked for its objective (granted and bound in one call; margin).</summary>
         private const double WaterLeaseSettle = 3.0;
 
+        /// <summary>Aim past an open ladder hatch only when already inside it and the onward rung is safe.</summary>
+        private static void LadderHatchChecks()
+        {
+            Check("梯門：接近開口、同梯且安全才前進一點",
+                Unstuck.CanPassHatch(true, true, true, 5, 90, 151) && Unstuck.CanPassHatch(true, true, true, -5, -90, -115) &&
+                !Unstuck.CanPassHatch(false, true, true, 5, 17, 151) && !Unstuck.CanPassHatch(true, false, true, 5, 17, 151) &&
+                !Unstuck.CanPassHatch(true, true, false, 5, 17, 151), "上下梯與安全檢查");
+            Check("梯門：偏離、還沒走到或下一點跨層太遠都照原路走",
+                !Unstuck.CanPassHatch(true, true, true, 50, 17, 151) && !Unstuck.CanPassHatch(true, true, true, 5, 105, 151) &&
+                !Unstuck.CanPassHatch(true, true, true, 5, 90, -151) && !Unstuck.CanPassHatch(true, true, true, 5, 90, 200) &&
+                !Unstuck.CanPassHatch(true, true, true, 5, 17, 280), "距離");
+        }
+
+        /// <summary>Replay the observed dispatch times and the safety boundaries without moving any crew.</summary>
+        private static void EscortDepartureChecks()
+        {
+            Check("護衛：乾站、空瓶、耐壓與入水氧量",
+                AIObjectiveEscort.ExitGearReady(false, false, 0f) && !AIObjectiveEscort.ExitGearReady(true, false, 100f) &&
+                !AIObjectiveEscort.ExitGearReady(true, true, 0f) && !AIObjectiveEscort.ExitGearReady(true, true, 19.9f) &&
+                AIObjectiveEscort.ExitGearReady(true, true, 20f), "沒有合適的裝備不應開外門");
+            Check("護衛：領隊已回船、可走乾路或召回時停止開門",
+                AIObjectiveEscort.ExitStillNeeded(true, false, false) && !AIObjectiveEscort.ExitStillNeeded(false, false, false) &&
+                !AIObjectiveEscort.ExitStillNeeded(true, true, false) && !AIObjectiveEscort.ExitStillNeeded(true, false, true),
+                "出艙途中條件已變");
+            Check("護衛：領隊依實際危險選定，同等危險保持原隊",
+                Boarding.Water.PreferCharge(true, 0.2f, false, 8, false, 0f, true, 1) &&
+                Boarding.Water.PreferCharge(true, 0.6f, false, 8, true, 0.2f, true, 1) &&
+                !Boarding.Water.PreferCharge(true, 0.2f, false, 1, true, 0.2f, true, 8),
+                "指派被玩家編號或既有隊伍綁住");
+            Check("護衛：會合後已派人員只算一次，離開工作板後仍算在隊內",
+                Boarding.Water.Vacancies(2, 1, 1) == 1 && Boarding.Water.Vacancies(1, 0, 1) == 0 &&
+                Boarding.Water.Vacancies(1, 2, 2) == 0, "會合後多派或少派");
+            int rescue = Escort.RetentionRank(true, false, false);
+            int lead = Escort.RetentionRank(false, true, true);
+            int inbound = Escort.RetentionRank(false, true, false);
+            int other = Escort.RetentionRank(false, false, true);
+            Check("護衛：兩組各兩人會合，優先保住拖帶和現場護衛",
+                Boarding.Water.Vacancies(2, 4, 2) == 0 && rescue > lead && lead > inbound && inbound > other,
+                "合隊時拖帶者或現場護衛遭到撤換");
+            foreach (float seconds in new[] { 17.8f, 22.6f })
+            {
+                var leg = new Boarding.Water.Approach(7, null, 0, seconds, 1200f);
+                leg.Progress(7, 4, 900f);
+                leg.Progress(7, 9, 400f);
+                bool moving = leg.Progress(7, 13, 100f);
+                Check($"護衛：預計 {seconds:0.0} 秒到場，短暫失聯後保留原人選",
+                    moving && Boarding.Water.KeepContact(false, 11, moving) && !Boarding.Water.KeepContact(true, 1, moving) &&
+                    !leg.Progress(8, 13, 0f) && !leg.Progress(7, 18, 120f) && !leg.Progress(7, seconds + 3.1, 0f),
+                    "提前取消、換人沿用、威脅解除或停滯仍續派");
+            }
+            var longLeg = new Boarding.Water.Approach(1, null, 0, 90f, 800f);
+            Check("護衛：短暫失聯仍等候，逾時不再延期",
+                Boarding.Water.KeepContact(false, 9, false) && !Boarding.Water.KeepContact(false, 10, false) &&
+                longLeg.Progress(1, 29, 500f) && !longLeg.Progress(1, 30, 100f), "等候上限未生效");
+            Check("護衛：返船、停用與領隊死亡取消一般增援，登艦獨立",
+                Escort.RecallDue(false, false, true, true, true, false, true) &&
+                Escort.RecallDue(false, false, true, true, false, false, false) &&
+                Escort.RecallDue(false, false, true, false, true, true, false) &&
+                !Escort.RecallDue(false, false, true, false, false, false, false), "錯誤召回或仍在出擊");
+            Check("護衛：返航及召回期間不換槍，替代槍可用才收回舊槍",
+                !AIObjectiveEscort.PlanUpgrade(true, false, false) && !AIObjectiveEscort.PlanUpgrade(false, true, true) &&
+                AIObjectiveEscort.PlanUpgrade(false, false, false) && AIObjectiveEscort.PlanUpgrade(true, true, false) &&
+                !AIObjectiveEscort.CanRetireWeapon(true, false) && AIObjectiveEscort.CanRetireWeapon(true, true), "返船換槍或未備彈就交回舊槍");
+            var offer = new WorkOffer(new WorkKey(WorkKind.Job, 11, (int)ErrandSource.Sortie), "", "", 1f, needs: WorkNeeds.Far);
+            var pinned = offer.WithPinnedTo(7);
+            Check("護衛：只為本人延續中的增援保留席位",
+                (Escort.ContinuationNeed(pinned, true).Flags & FreeFlags.AllowOrdered) != 0 &&
+                (Escort.ContinuationNeed(offer, true).Flags & FreeFlags.AllowOrdered) == 0 &&
+                (Escort.ContinuationNeed(pinned, false).Flags & FreeFlags.AllowOrdered) == 0, "延續任務被自己的出擊阻擋或一般工作忽略指令");
+            Check("護衛：玩家解除所有命令可遣返自動護衛",
+                Escort.DismissAutomatic(true, true, true, false) && !Escort.DismissAutomatic(true, true, false, false) &&
+                !Escort.DismissAutomatic(false, true, true, false) && !Escort.DismissAutomatic(true, false, true, false) &&
+                !Escort.DismissAutomatic(true, true, true, true), "解除其他命令不應中斷自動護衛或拖帶傷員");
+            Check("護衛：拖帶活人優先，玩家新命令仍可接手",
+                !Escort.RecallDue(false, true, false, true, false, true, true) &&
+                Escort.RecallDue(true, true, true, true, true, false, false), "拖帶遭自動取消或忽略玩家命令");
+        }
+
         /// <summary>
         /// The group "開放水域" (§10.3): the lines in every language; the publisher ticks; (a) every charge in need found by a
         /// direct scan has an offer or a dead letter; (b) the old rule sent nobody since the board took over; (c) every water
@@ -25,6 +103,9 @@ namespace CrewWorkPriorities
         private static void WaterSmoke()
         {
             WaterLines();
+            EscortDepartureChecks();
+            ExitDoorChecks();
+            LadderHatchChecks();
             if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
             if (Supplies.Settings.Enabled && Config.Enabled) { FieldSuppliesCheck(); }
             double now = GameClock.Now;
@@ -123,7 +204,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void WaterCharges(double now)
         {
-            if (!Escort.Settings.Reinforce || Escort.Settings.Reinforcements <= 0 || now - Boarding.Water.LiveSince < 5.0) { return; }
+            if (!Escort.Reinforcing || now - Boarding.Water.LiveSince < 5.0) { return; }
             var w = Weights.Default;
             float range = Fixes.WaterRange.Value * 100f;
             float near2 = range * 0.9f * range * 0.9f, far2 = range * 1.1f * range * 1.1f;

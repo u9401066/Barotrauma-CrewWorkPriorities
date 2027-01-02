@@ -49,4 +49,11 @@
   <cwpline.fight.dir.downright>abajo a la derecha</cwpline.fight.dir.downright>
   <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
   <cwpline.combat.guard>¡Hay [enemy] en [room] y [who] está ahí dentro! ¡Despejen la sala primero!</cwpline.combat.guard>
+  <cwpline.combat.lane.shift>¡[name], cambio de posición para cubrirte!</cwpline.combat.lane.shift>
+  <cwpline.combat.lane.duck>¡[name], agáchate! ¡Estás en mi línea de tiro!</cwpline.combat.lane.duck>
+  <cwpline.combat.lane.behind>¡[name], ponte detrás de mí! ¡Necesito disparar!</cwpline.combat.lane.behind>
+  <cwpline.combat.lane.clear>[name] se apartó. [gunner] tiene vía libre para disparar a [enemy].</cwpline.combat.lane.clear>
+  <cwpline.combat.post.help>¡[enemy] en [room]! Dejo el cañón para defenderme. ¿Quién me cubre?</cwpline.combat.post.help>
+  <cwpline.combat.post.cover>Cubrir al artillero en [room]</cwpline.combat.post.cover>
+  <cwpline.combat.post.answer>¡Voy a cubrir al artillero en [room]!</cwpline.combat.post.answer>
 </infotexts>

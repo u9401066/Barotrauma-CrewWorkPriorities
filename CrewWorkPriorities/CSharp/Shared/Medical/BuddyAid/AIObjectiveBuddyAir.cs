@@ -52,7 +52,8 @@ namespace CrewWorkPriorities
                 IsCompleted = true;
                 Priority = 0f;
             }
-            else if (!Config.Enabled || !BuddyAid.Settings.Enabled || BuddyAid.NeedOf(Patient) != need)
+            else if (!Config.Enabled || !BuddyAid.Settings.Enabled || BuddyAid.NeedOf(Patient) != need ||
+                (Teamwork.PressureEmergency(Patient) && !Teamwork.PressureReady(character)))
             {
                 // No longer needed, or something else is (a suit instead of a mask): a new job takes over.
                 Priority = 0f;

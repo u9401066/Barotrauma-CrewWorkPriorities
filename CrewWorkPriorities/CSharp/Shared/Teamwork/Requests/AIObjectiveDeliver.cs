@@ -1,6 +1,6 @@
 // 2.22.1 P2 (player requests): one carrier load of a player's request (SPEC §5.3): fetch each reserved stack, carry it to the
 // player, put it where it helps (an idle fabricator's input for fabricator help, the player's inventory, the input of an idle
-// machine the player has open, the feet), or put it back when the player can't be reached for a minute.
+// machine the player has open, or a confirmed set-down for requested hand cargo), or put it back if there is no safe delivery.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
         Inventory,
         /// <summary>Into the input of a fabricator or deconstructor (the one the help is for, or one the player has open).</summary>
         Input,
-        /// <summary>On the floor at the player's feet (the inventory was full).</summary>
+        /// <summary>Confirmed set-down nearby, never a receipt in the player's inventory.</summary>
         Feet,
     }
 
@@ -107,11 +107,16 @@ namespace CrewWorkPriorities
             Machine = machine;
             this.priority = priority;
             this.mayTake = mayTake ?? (i => true);
-            pending = new List<Item>(items ?? Array.Empty<Item>());
+            pending = new List<Item>();
+            foreach (var item in items ?? Array.Empty<Item>())
+            {
+                if (item != null && !pending.Contains(item)) { pending.Add(item); }
+            }
         }
 
         /// <summary>The bot and the player are still there (the player alive, connected and ours).</summary>
-        private bool RecipientHere => Recipient != null && !Recipient.Removed && !Recipient.IsDead && !Compat.Disconnected(Recipient);
+        private bool RecipientHere => Players.Present(Recipient) && Sides.IsCrew(Recipient) && character.TeamID == Recipient.TeamID &&
+            !character.IsPlayer && Config.IsManagedBot(character);
 
         /// <summary>The lease's band while it runs; 0 when done or not allowed.</summary>
         public override float GetPriority()
@@ -131,7 +136,7 @@ namespace CrewWorkPriorities
         /// <summary>One step: prune what went missing, fetch the next stack, carry, hand over or put back.</summary>
         public override void Act(float deltaTime)
         {
-            if (Finished) { return; }
+            if (Finished || handingOver) { return; }
             double now = GameClock.Now;
             if (!RecipientHere)
             {
@@ -188,6 +193,7 @@ namespace CrewWorkPriorities
                 var item = carried[i];
                 if (!item.Removed && item.GetRootInventoryOwner() == character) { continue; }
                 if (!item.Removed && item.GetRootInventoryOwner() == Recipient) { HadAlready++; } else { Missed.Add(item); }
+                CarryLedger.Release(character, item, LedgerOwner);
                 carried.RemoveAt(i);
             }
         }
@@ -257,28 +263,50 @@ namespace CrewWorkPriorities
             if (!double.IsNaN(waitSince) && now - waitSince > WaitFor) { StartReturn("走不到玩家那裡"); }
         }
 
-        /// <summary>Puts every carried stack where it helps, then finishes.</summary>
+        private bool handingOver;
+
+        /// <summary>Inventory hooks may trigger the objective again. Consume each carried item once.</summary>
         private void HandOver()
         {
-            foreach (var item in carried.ToArray())
+            if (handingOver || Finished) { return; }
+            handingOver = true;
+            try
             {
-                var where = Put(item);
-                if (where == DeliverWhere.None) { continue; }
-                // What lies in an input or at the player's feet is theirs now: the take gate holds it as a player's move
-                // (<HomeFixes playerhold>), so the floor sweep or the station's tidying never carries the delivery off.
-                if (where != DeliverWhere.Inventory) { Ownership.NoteGiven(item, Recipient); }
-                if (where == DeliverWhere.Input) { Fabrication.NoteBrought(item); }
-                Given++;
-                Where = where;
-                CarryLedger.Release(character, item, LedgerOwner);
-                carried.Remove(item);
+                foreach (var item in carried.ToArray())
+                {
+                    if (Finished) { return; }
+                    var where = Put(item);
+                    if (where == DeliverWhere.None)
+                    {
+                        if (!Finished) { StartReturn("身上放不下"); }
+                        return;
+                    }
+                    carried.Remove(item);
+                    Given++;
+                    Where = where;
+                    CarryLedger.Release(character, item, LedgerOwner);
+                    if (where != DeliverWhere.Inventory) { Ownership.NoteGiven(item, Recipient); }
+                    if (where == DeliverWhere.Input) { Fabrication.NoteBrought(item); }
+                }
+                if (carried.Count == 0 && pending.Count == 0) { Finish(""); }
             }
-            if (carried.Count == 0 && pending.Count == 0) { Finish(""); }
+            finally { handingOver = false; }
         }
 
-        /// <summary>One stack: the helped fabricator's input (while that is the place to go: never from beside a player who walked off), the inventory, an idle machine the player has open, the feet.</summary>
+        /// <summary>Only a reachable idle input with an actual receipt counts as a machine delivery.</summary>
+        private bool TryInput(Item item, Item machine)
+        {
+            if (machine == null || !Near(machine) || !machine.HasAccess(character) ||
+                IdleInput(machine) is not ItemContainer input || !input.Inventory.CanBePut(item)) { return false; }
+            if (!input.Inventory.TryPutItem(item, character) || item.Removed || item.ParentInventory != input.Inventory) { return false; }
+            IntoMachine = machine;
+            return true;
+        }
+
+        /// <summary>A full pocket never authorises a drop or a change to the player's hands.</summary>
         private DeliverWhere Put(Item item)
         {
+            if (!RecipientHere || !StillOurs(item)) { Stop("東西不見了"); return DeliverWhere.None; }
             if (ReturnAtFeet != null)
             {
                 if (!ReturnAtFeet(item) || item.GetRootInventoryOwner() != character || !Awareness.SeesGear(character, Recipient))
@@ -291,24 +319,32 @@ namespace CrewWorkPriorities
                 Tidy.Ungive(item);
                 return DeliverWhere.Feet;
             }
-            if (UseMachine() && IdleInput(Machine).Inventory.TryPutItem(item, character))
+            if (UseMachine() && TryInput(item, Machine)) { return DeliverWhere.Input; }
+            if (!StillOurs(item) || !Near(Recipient) || Recipient.IsIncapacitated) { return DeliverWhere.None; }
+            int at = AIObjectiveHandOver.ReceiptSlot(Recipient, item);
+            if (at >= 0)
             {
-                IntoMachine = Machine;
-                return DeliverWhere.Input;
+                var inv = Recipient.Inventory;
+                if (inv.TryPutItem(item, at, allowSwapping: false, allowCombine: false, user: character) && !item.Removed &&
+                    item.ParentInventory == inv && inv.GetItemAt(at) == item && item.GetRootInventoryOwner() == Recipient) { return DeliverWhere.Inventory; }
+                if (!StillOurs(item)) { return DeliverWhere.None; }
             }
-            if (Recipient.Inventory != null && Recipient.Inventory.TryPutItem(item, character, CharacterInventory.AnySlot)) { return DeliverWhere.Inventory; }
             foreach (var open in new[] { Recipient.SelectedItem, Recipient.SelectedSecondaryItem })
             {
-                if (open == null || open == Machine || HomeScope.IsHarborMachine(open) || IdleInput(open) is not ItemContainer input) { continue; }
-                if (input.Inventory.TryPutItem(item, character))
-                {
-                    IntoMachine = open;
-                    return DeliverWhere.Input;
-                }
+                if (open == null || open == Machine || HomeScope.IsHarborMachine(open)) { continue; }
+                if (TryInput(item, open)) { return DeliverWhere.Input; }
+                if (!StillOurs(item)) { break; }
             }
-            item.Drop(character);
-            return DeliverWhere.Feet;
+            return SetDownRequested(item) ? DeliverWhere.Feet : DeliverWhere.None;
         }
+
+        /// <summary>Never fetch back or put away an item taken by a third party during a delivery callback.</summary>
+        private bool StillOurs(Item item) =>
+            item != null && !item.Removed && item.GetRootInventoryOwner() == character && item.ParentInventory?.Locked != true &&
+            !item.IsSalvageMissionItem && !item.OrderedToBeIgnored && !item.IsStuckInHandSlot && !Surgery.Keeps(item) &&
+            !Escort.IsHaul(item, character) && !BulkHaul.Claims(item) && !Armory.IsIssued(item) && !Sidearm.Reserved(item) &&
+            !Armory.Promised(item) && Outfit.ReservedBy(item) == null &&
+            (ReturnAtFeet != null || (!Tidy.IsGiven(item, character) && CarryLedger.HasClaim(character, item, LedgerOwner)));
 
         /// <summary>Ends the load: the claims on what is still carried lapse (the ledger's tidying puts it away).</summary>
         private void Finish(string failure)

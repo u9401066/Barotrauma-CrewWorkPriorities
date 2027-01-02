@@ -61,6 +61,19 @@ namespace CrewWorkPriorities
         {
             check("沒有其他礦石加工或請示", Mine.oreRun == null && !CrewDecisions.Busy);
             if (Mine.oreRun != null || CrewDecisions.Busy) { return; }
+            // Compare the actual recipient with all eligible humans, including a host behind a client without a HUD.
+            var eligible = Character.CharacterList.Where(c => Players.Able(c) && c.Submarine != null && WorldState.IsAvailable(c) &&
+                (GameMain.NetworkMember == null ? c == Character.Controlled : Compat.ClientOf(c) != null) && CrewDecisions.CanShow(c)).ToList();
+            var picked = OreRespondent();
+            check("礦石請示只從可顯示視窗的在船玩家中選人", eligible.Count == 0 ? picked == null : eligible.Contains(picked));
+            if (eligible.Any(c => Speech.IsJob(c, "captain")))
+            {
+                check("可答覆的艦長優先收到礦石請示", picked != null && Speech.IsJob(picked, "captain"));
+            }
+            else if (eligible.Any(c => SettingsAccess.IsOwner(Compat.ClientOf(c))))
+            {
+                check("沒有可答覆的艦長時改交房主", picked != null && SettingsAccess.IsOwner(Compat.ClientOf(picked)));
+            }
             // Simulate outside observations, holding the other piece back as old inventory first.
             check("一塊新礦加一塊舊庫存不湊批", OfferOre(items.Take(1)) == null);
             var batch = OfferOre(items);

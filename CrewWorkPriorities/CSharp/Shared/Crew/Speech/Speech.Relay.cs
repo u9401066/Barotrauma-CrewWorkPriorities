@@ -55,6 +55,19 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("Speech.AcknowledgeSupply", e); }
         }
 
+        /// <summary>A time-sensitive combat call. Only the transport that accepted it can identify listeners.</summary>
+        internal static bool CombatCall(Character speaker, Topic topic, string words, string id, float cooldown, bool local,
+            Func<bool> wanted, Action<AIChatMessage> submitted = null, Stake stake = default)
+        {
+            try
+            {
+                ChatMessageType type = local || !ChatMessage.CanUseRadio(speaker, out _) ? ChatMessageType.Default : ChatMessageType.Radio;
+                return SayLine(speaker, Talk.Alert, topic, words, id, cooldown, 0f, type, true, true, id, stake,
+                    wanted: wanted, submitted: submitted);
+            }
+            catch (Exception e) { ModLog.Error("Speech.CombatCall", e); return false; }
+        }
+
         private static void Deliver(Line line, double now)
         {
             // Our own cooldown decides; vanilla gets the id (its own lines with that id wait) but no cooldown of its own.

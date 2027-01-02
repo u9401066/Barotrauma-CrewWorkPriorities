@@ -184,9 +184,9 @@ namespace CrewWorkPriorities
         /// <paramref name="fresh"/>: a report that only means something right now waits at most a few seconds.
         /// </summary>
         internal static bool Say(Character bot, Talk kind, Topic topic, string text, string id, float cooldown = 30f,
-            float delay = 0f, ChatMessageType? type = ChatMessageType.Radio, bool crew = false, bool fresh = false)
+            float delay = 0f, ChatMessageType? type = ChatMessageType.Radio, bool crew = false, bool fresh = false, Func<bool> wanted = null)
         {
-            try { return SayLine(bot, kind, topic, text, id, cooldown, delay, type, crew, fresh, null, default); }
+            try { return SayLine(bot, kind, topic, text, id, cooldown, delay, type, crew, fresh, null, default, wanted: wanted); }
             catch (Exception e) { ModLog.Error("Speech.Say", e); return false; }
         }
 

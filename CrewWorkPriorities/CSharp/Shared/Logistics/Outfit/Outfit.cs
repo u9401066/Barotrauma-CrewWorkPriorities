@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
             public static bool OverProfile = true;
             /// <summary>Ask before taking an otherwise eligible stocked bag from shared storage.</summary>
             public static bool AskBags = true;
+            /// <summary>Keep even a first player gift in its worn slot during everyday upgrades.</summary>
+            public static bool KeepGifts;
             /// <summary>2.21.1: a worn item that is worth clearly more to a crewmate is handed over.</summary>
             public static bool Yield = true;
             /// <summary>2.21.1: seconds a changed slot stays as it is.</summary>
@@ -57,6 +59,7 @@ namespace CrewWorkPriorities
                 SlotValue = r.Float("slotvalue", 4f, 0f, 20f);
                 OverProfile = r.Bool("overprofile", true);
                 AskBags = r.Bool("askbags", true);
+                KeepGifts = r.Bool("keepgifts", false);
                 Yield = r.Bool("yield", true);
                 Hold = r.Float("hold", 600f, 0f, 3600f);
                 PlayerWait = r.Float("playerwait", 300f, 0f, 3600f);
@@ -132,11 +135,12 @@ namespace CrewWorkPriorities
         internal static bool Swappable(Item worn, Character character) =>
             Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && !CombatGear.HoldsItem(character, worn) &&
             (worn.OwnInventory == null || worn.OwnInventory.IsEmpty() || Info(worn).Slot == InvSlotType.Bag) &&
-            Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character);
+            Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character) && !Pockets.ReservedForDuty(character, worn);
 
         /// <summary>2.21.1: Outfit's own swaps: a worn item whose pockets it can empty (ordinary pockets of any slot) may come off (2.26.2: a player's gift too, unless he insists).</summary>
         private static bool CanTakeOff(Item worn, Character character) =>
-            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && Info(worn).Slot != InvSlotType.None && !Tidy.IsOrdered(worn, character) &&
+            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && Info(worn).Slot != InvSlotType.None &&
+            MayChange(Tidy.IsGiven(worn, character), Tidy.IsOrdered(worn, character), Settings.KeepGifts, Pockets.ReservedForDuty(character, worn)) &&
             !Precious.IsPrecious(worn) && !CombatGear.HoldsItem(character, worn) &&
             !worn.GetComponents<ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty() && !Open(c));
 
@@ -156,10 +160,13 @@ namespace CrewWorkPriorities
             return state;
         }
 
+        /// <summary>Everyday changes pause during combat or damage control, including at the destination.</summary>
+        private static bool EverydayAllowed => Settings.Enabled && WorldState.Holds(Cond.Peace) && !DamageControl.Active;
+
         /// <summary>Starts a trip to put on the best clearly better item, if any, or to hand a worn one over (peace only, one at a time).</summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, Profile profile, float above, double now)
         {
-            if (!Settings.Enabled || Settings.Priority <= above || !WorldState.Holds(Cond.Peace) || DamageControl.Active) { return false; }
+            if (Settings.Priority <= above || !EverydayAllowed) { return false; }
             if (character.LockHands || character.IsIncapacitated || character.Inventory is not CharacterInventory inv) { return false; }
             // 2.21.3: a combat swap's trip or change back is pending (one clothes trip per bot: vanilla replaces it silently).
             if (CombatGear.Busy(character)) { return false; }
@@ -198,8 +205,9 @@ namespace CrewWorkPriorities
                 if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
                 // For a player's gift twice as much (Outfit.Gifts.cs).
-                float least = Threshold(info.Slot, current) * (Tidy.IsGiven(inv.GetItemInLimbSlot(info.Slot), character) ? 2f : 1f);
-                if (score - current <= least || ProfilesChoice(profile, info.Slot, inv.GetItemInLimbSlot(info.Slot), item)) { continue; }
+                var worn = inv.GetItemInLimbSlot(info.Slot);
+                if (!WorthChanging(score - current, Threshold(info.Slot, current), Tidy.IsGiven(worn, character)) ||
+                    ProfilesChoice(profile, info.Slot, worn, item)) { continue; }
                 if (Unfit(character, info) is string why)
                 {
                     NoteUnfit(character, item, why);
@@ -210,7 +218,8 @@ namespace CrewWorkPriorities
             foreach (var option in options.OrderByDescending(o => o.slot == InvSlotType.Bag && ReservedBy(o.item) == character)
                 .ThenByDescending(o => o.gain).ThenBy(o => Vector2.DistanceSquared(o.item.WorldPosition, character.WorldPosition)))
             {
-                if (Claimed(option.item, character) || WantedByOther(option.item, character)) { continue; }
+                if (Claimed(option.item, character) || WantedByOther(option.item, character) ||
+                    Pockets.ReservedForDuty(character, option.item, ownWear: true)) { continue; }
                 if (BetterFor(option.item, character, option.gain, now) is Character other)
                 {
                     NoteLeft(character, option.item, other, now);
@@ -239,7 +248,7 @@ namespace CrewWorkPriorities
             state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot)
             {
                 With = swap ? yieldTo : null,
-                ConfirmYield = yieldTo == null ? null : () => StillFair(character, yieldTo, slot, worn, target, swap)
+                ConfirmChange = () => yieldTo == null ? StillBetter(character, slot, worn, target) : StillFair(character, yieldTo, slot, worn, target, swap)
             };
             // The other one doesn't set out for something else meanwhile.
             if (swap) { Get(yieldTo).NextScan = GameClock.Now + ScanInterval * 2.0; }

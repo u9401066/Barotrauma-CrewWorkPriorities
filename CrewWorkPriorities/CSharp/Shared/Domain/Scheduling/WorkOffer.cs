@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         ForPlayer = 64,
         /// <summary>One patient's direct medicine batch or its collection, pinned to the attending medic.</summary>
         PatientMedicine = 128,
+        /// <summary>Direct bedside surgery for the patient named by the job, after the surgeon's appraisal.</summary>
+        PatientSurgery = 256,
     }
 
     /// <summary>How a task behaves when its holder leaves.</summary>

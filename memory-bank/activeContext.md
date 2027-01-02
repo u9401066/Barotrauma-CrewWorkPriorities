@@ -1,5 +1,13 @@
 # Active Context
 
+- 2027-01-02 • Check 2.28.6 in solo play and with two connected players. Switch control during a pending request, disconnect its recipient and verify the next decision and the number of orders. Repeat surgery with the final mod set.
+
+- 2027-01-02 • Personal inventory on dev-2.28. Check interruptions, protected contents, handovers and gear requests together. Use `cwp_carry` and `cwp_board goals supply` during the next live round.
+
+Check the clinic handoff with NTCS 2.1.2, confirm player takeover, and compare treatment selection cost in a busy round. In a boarding test, record the operator, room, responder, blocker, actual movement and the next shot. Check the gun order after the room clears.
+
+Replay the automatic escort departure on K-01 Nautilus and the interior follow on ADVBS-013. Check multiplayer merging, low air, order changes and the handoff from a pinned guard to the return trip. The live game still uses the released build.
+
 Check Medical Records persistence across a campaign restart. Recheck the optional medical packs when their item effects change. Automatic cautery needs a magazine check and a comparison with available dressings before it can be reconsidered.
 
 2.28.5 needs a player check of the Workshop image on mobile and a single-player restart after updating mods. Use cwp_mods to review affected features. A first run establishes a baseline.

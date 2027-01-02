@@ -57,6 +57,14 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             long started = Perf.Begin();
+            // Suppress only the threatened controls, even for a persistent gun order. Neither a lease nor a
+            // fixed band may restore that operate objective until the local danger has cleared.
+            if (__instance is AIObjectiveOperateItem && Gunnery.PausesGun(__instance))
+            {
+                Set(__instance, ref __result, 0f);
+                Perf.End(Perf.Priorities, started);
+                return;
+            }
             float vanilla = __result;
             Rank(__instance, ref __result);
             // 2.23.0 K4: a resident's chore ranks above idling and tidying, below everything else of its own (StationHands).

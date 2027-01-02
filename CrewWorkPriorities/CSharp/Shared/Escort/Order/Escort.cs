@@ -102,10 +102,15 @@ namespace CrewWorkPriorities
 
             var charges = new HashSet<Character>();
             CheckReturns();
+            ClearDismissals();
             foreach (var c in Character.CharacterList)
             {
                 if (!c.IsBot || c.Removed || c.IsDead) { continue; }
                 var escort = Of(c);
+                if (escort is { Auto: false, IsDragging: false } && (!Settings.Enabled || (escort.Charge != null && Gone(escort.Charge))))
+                {
+                    ReturnIfFree(c, (c.AIController as HumanAIController)?.ObjectiveManager, Settings.Enabled ? "陪同對象已經不在了" : "陪同出艙已關閉", escort);
+                }
                 if (Settings.Enabled && escort?.OutsideWithTeam == true && Config.IsManagedBot(c) &&
                     escort.Charge is Character leader && !leader.Removed && !leader.IsDead && !AboardNow(c))
                 {

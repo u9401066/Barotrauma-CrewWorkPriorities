@@ -283,6 +283,8 @@
   <cwp.setting.homefixes.stock.desc>Когда подлодка стоит дома, запасы ниже цели пополняются.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>Заявки экипажа на снаряжение</cwp.setting.homefixes.gearorders>
   <cwp.setting.homefixes.gearorders.desc>Нужны автопроизводство и вторая очередь задач. Экипаж запрашивает снаряжение и улучшения. Охрана проверяет запасы, совместимость и рецепты. На боеприпасы и длинноствольное оружие нужны отдельные разрешения на одну партию.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearwishdelay>Повтор запроса снаряжения (сек.)</cwp.setting.homefixes.gearwishdelay>
+  <cwp.setting.homefixes.gearwishdelay.desc>Минимальное время до повторного запроса того же предмета или позиции комплекта тем же членом экипажа после пропуска или одобрения. После отказа он ждёт следующей стыковки.</cwp.setting.homefixes.gearwishdelay.desc>
   <cwp.setting.homefixes.medorders>Запрос медика перед отплытием</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>Включено по умолчанию. Нужны изготовление лекарств и второй этап доски задач. На дружественной станции медик проверяет запасы и запрашивает разрешение на пополнение. Отключите для автопополнения. На лечение и операции не влияет.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Автоизготовление (дома и в море)</cwp.setting.homefixes.craft>
@@ -977,6 +979,8 @@
   <cwp.setting.outfit.slotvalue.desc>Сколько очков к оценке одежды или сумки добавляет каждая обычная ячейка для вещей.</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.askbags>Спрашивать разрешение взять сумку с вещами</cwp.setting.outfit.askbags>
   <cwp.setting.outfit.askbags.desc>Если подходящей пустой сумки нет, экипаж может попросить сумку с вещами из общего шкафа. При отключении берут только пустые сумки.</cwp.setting.outfit.askbags.desc>
+  <cwp.setting.outfit.keepgifts>Не снимать подарки игроков</cwp.setting.outfit.keepgifts>
+  <cwp.setting.outfit.keepgifts.desc>При обычной смене экипировки оставлять надетые подарки игроков. Если отключить, для замены потребуется двойной прирост оценки. Предметы, которые игрок велел носить, всегда остаются на месте.</cwp.setting.outfit.keepgifts.desc>
   <cwp.setting.outfit.overprofile>Профиль как минимум</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>Защитная одежда из профиля — это минимум: броню получше надеть можно.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Уступать другим</cwp.setting.outfit.yield>

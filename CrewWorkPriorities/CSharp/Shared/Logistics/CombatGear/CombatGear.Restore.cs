@@ -100,6 +100,8 @@ namespace CrewWorkPriorities
             if (RoomDanger(bot, bot.CurrentHull, bot.WorldPosition) is string danger) { return $"房間危險（{danger}）"; }
             if (DivingGear.WornDivingGear(bot, out _) != null || DivingGear.IsDivingGear(bot.Inventory?.GetItemInLimbSlot(r.Slot))) { return "穿著潛水裝"; }
             if (Outfit.HasTrip(bot)) { return "平時換裝進行中"; }
+            if (bot.Inventory?.GetItemInLimbSlot(r.Slot) == r.Armour &&
+                (Tidy.IsGiven(r.Armour, bot) || Pockets.ReservedForDuty(bot, r.Armour))) { return "任務保留"; }
             return null;
         }
 

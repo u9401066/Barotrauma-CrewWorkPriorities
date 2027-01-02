@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
         {
             // 2.22.9 K3 (D1): with the Gun kind off the battle stations send nobody (vanilla's gunners only).
             if (g?.Item == null || !PostsOn || posts.Count >= Settings.CombatGunners) { return false; }
-            if (g.Item.Removed || g.Item.Condition <= 0f || TurretAmmo.IsDry(g.Item) || Taken(g, null)) { return false; }
+            if (PostBlocked(g, now) || g.Item.Removed || g.Item.Condition <= 0f || TurretAmmo.IsDry(g.Item) || Taken(g, null)) { return false; }
             if (failed.TryGetValue(g.Item, out double until) && now < until) { return false; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return false; }

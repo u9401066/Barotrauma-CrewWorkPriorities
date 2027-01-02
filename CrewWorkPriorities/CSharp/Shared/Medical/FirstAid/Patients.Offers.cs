@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
         /// (recheck 3, r3b-1: only while someone is at work on it, Surgery.AtWork; an incision left alone keeps its Treat). 2.22.10.2
         /// C0 (SPEC K2.5): asked through Surgery.HandsOn, which K2 narrows to the hands at the patient (fetching tools doesn't count).
         /// 2.26.0: and while all their wounds are only being watched (<see cref="OnlyWatched"/>). 2.27.0: and while they are out in the
-        /// water (<see cref="BeyondReach"/>). A working escort already at their side also covers this pass only.
+        /// water or at a detached site (<see cref="BeyondReach"/>). A working escort at their side covers this pass only.
         /// </summary>
         internal static bool BoardOffer(Character p, out WorkOffer offer)
         {
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         {
             WorkFeed.Publish(offer);
             bool idle = offer.Advisory && Leases.Holder(offer.Key) == null && !PlayerHolds(p, out _);
-            var waits = !idle ? TreatBar.None : BeyondReach(p) ? TreatBar.OutOfReach : OnlyWatched(p) ? TreatBar.Watching : TreatBar.None;
+            var waits = !idle || MedicDuty.EscortHand(p) != null ? TreatBar.None : OnlyWatched(p) ? TreatBar.Watching : BeyondReach(p) ? TreatBar.OutOfReach : TreatBar.None;
             WorkFeed.Block(offer.Key, waits == TreatBar.None ? null : CarePlan.BarWords(waits), WhyId.Rule);
             careOffers[p.ID] = (p, offer);
         }

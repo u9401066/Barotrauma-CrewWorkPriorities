@@ -3,7 +3,7 @@
 
 Every key of the settings schema, by the settings window's tab, in the order the schema creates them. The notes are the first sentence of the key's note in `CrewWorkPriorities/priorities.xml` (Traditional Chinese, the in-game documentation), falling back to the in-game tooltip. **Off means vanilla** for every Feature switch. 每個設定鍵依設定視窗的分頁列出；備註取自 `priorities.xml` 該鍵說明的第一句，缺少時取設定視窗的說明。功能開關關掉＝原版。
 
-774 keys: Feature 333, Ops 19, Value 377, Restore 45; 45 kept restore switches, 129 retired keys (both below).
+776 keys: Feature 334, Ops 19, Value 378, Restore 45; 45 kept restore switches, 129 retired keys (both below).
 
 Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep or a diagnostic; **Value** a number, word or list; **Restore** a kept switch whose false still runs the older CWP rule until 2.23 decides. Applies: now, next round or next launch.
 
@@ -556,6 +556,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<HomeFixes stock>` | Feature | true |  | now / 立即 | Restock at home | 在家補到目標量 | 停靠在家時，低於目標量的庫存補滿。 |
 | `<HomeFixes craft>` | Feature | true |  | now / 立即 | Auto-craft (at home and at sea) | 自動製作（在家與海上） | 還不夠的庫存，材料夠而且救命的東西用不到時，就做出來：在家停靠時，以及 2.22.7 起在海上（平靜時）補庫存帳的缺口。 |
 | `<HomeFixes gearorders>` | Feature | true |  | now / 立即 | Crew equipment requests | 船員裝備請製 | gearorders：平時缺裝備或能升級才請示，安全官按可動用的槍彈及已學配方分別請製一批。 |
+| `<HomeFixes gearwishdelay>` | Value | 180 | 30–1800 | now / 立即 | Equipment request delay (seconds) | 裝備願望再詢問間隔（秒） | gearwishdelay：同一人的同品或同一配裝需求，略過或同意後至少等幾秒再問（30–1800）。 |
 | `<HomeFixes medorders>` | Feature | true |  | now / 立即 | Pre-departure medicine requests | 醫官出航前備藥請示 | medorders：停靠友站時醫官先清點，日常補藥先請示，關閉後恢復自動備藥。 |
 | `<HomeFixes deconbin>` | Feature | true |  | now / 立即 | Deconstruct bin | 指定拆解箱 | 玩家放進拆解箱（cwp_storage decon）的東西送去拆解台。 |
 | `<StockFixes ledger>` | Feature | true |  | now / 立即 | Stock ledger | 庫存帳 | ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買 |
@@ -651,6 +652,7 @@ Kinds: **Feature** adds a behaviour (false = vanilla for it); **Ops** is upkeep 
 | `<Outfit slotvalue>` | Value | 4 | 0–20 | now / 立即 | Slot value | 每格的價值 | 評估衣物和提袋時，每多一格一般收納空間就增加這麼多評分。 |
 | `<Outfit overprofile>` | Feature | true |  | now / 立即 | Profile as a floor | 設定檔只是下限 | 設定檔裡的防護裝備是下限，有更好的可以換。 |
 | `<Outfit askbags>` | Feature | true |  | now / 立即 | Ask to take stocked bags | 領用有物資的背包前請示 | askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。 |
+| `<Outfit keepgifts>` | Feature | false |  | now / 立即 | Keep worn gifts | 保留玩家贈送的穿戴裝備 | keepgifts：開啟後，穿在身上的玩家贈物連日常升級也不換。 |
 | `<Outfit yield>` | Feature | true |  | now / 立即 | Hand over to others | 讓給更需要的人 | 和看得見或能通報需求的同伴當面交換，雙方保留各自物品。贈物只供本人升級替換，重複交付就一直穿著。 |
 | `<Outfit hold>` | Value | 600 | 0–3600 | now / 立即 | Keep a slot (s) | 一格維持幾秒 | 某個裝備格換過物品後，至少等這麼久才再次更換，避免反覆換裝。 |
 | `<Outfit playerwait>` | Value | 300 | 0–3600 | now / 立即 | Leave players' items (s) | 玩家動過的東西多久不碰（秒） | 玩家剛拿過或放下的衣物，在這段時間內不會被船員自動拿去穿。 |

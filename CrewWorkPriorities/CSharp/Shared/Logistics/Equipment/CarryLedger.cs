@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// 攜帶帳本 (2.20.7, the carry ledger). Every item that comes onto a managed bot (into its slots, or into a bag it
     /// carries) is written down where every put into an inventory passes (<see cref="Ownership.PutPrefix"/>): who took it
     /// and for what (the CWP trip, or vanilla's task), when, and where it sits. A feature that wants the bot to keep a
-    /// thing says so with a claim (<see cref="Claim(Character, Item, string, string, Func{bool})"/>: until a time, while a
+    /// thing says so with a claim (<see cref="Claim(Character, Item, string, string, Func{bool}, bool)"/>: until a time, while a
     /// condition holds, or for good); what vanilla took for a task of its own is claimed until that task is over and a
     /// minute more (a fight: a minute after the fight). Tidying is the one that puts things back (<see cref="Tidy"/>): what
     /// has no live claim, and isn't kept by tidying's own list (<see cref="Tidy.KeptWhy"/>, still the fallback while the
@@ -56,6 +56,16 @@ namespace CrewWorkPriorities
             /// <summary>The condition it lasts while (then <see cref="Grace"/> more seconds).</summary>
             public Func<bool> Holds;
             public double Grace;
+            /// <summary>An escort may pack its own supplies without releasing them to other work.</summary>
+            public bool MayPack;
+            /// <summary>A trip to put on this piece must not block its own final equip.</summary>
+            public bool OwnWear;
+            /// <summary>Identity of the exact objective that picked this item up, never its display name.</summary>
+            internal object TaskIdentity;
+
+            /// <summary>Permissions are per claim: a second, non-portable duty still wins on the same item.</summary>
+            internal bool Blocks(double now, bool packing, bool ownWear) =>
+                Live(now) && !(packing && MayPack) && !(ownWear && OwnWear);
             /// <summary>When it stopped holding (NaN while it still holds).</summary>
             public double Ended = double.NaN;
 
@@ -93,6 +103,25 @@ namespace CrewWorkPriorities
             /// <summary>The slot or bag it sits in now.</summary>
             public string Where;
             public readonly List<CarryClaim> Claims = new List<CarryClaim>();
+
+            /// <summary>A completed pickup can pass custody to its longer-lived record without clearing unrelated claims.</summary>
+            internal void CompletePickup(object task)
+            {
+                if (task != null) { Claims.RemoveAll(c => ReferenceEquals(c.TaskIdentity, task)); }
+            }
+
+            /// <summary>A later, portable duty cannot override someone else's active hold.</summary>
+            internal bool Blocks(double now, bool packing, bool ownWear) => Blocks(now, packing, ownWear, null);
+
+            internal bool Blocks(double now, bool packing, bool ownWear, object ownRun)
+            {
+                foreach (var claim in Claims)
+                {
+                    if (ownRun != null && ReferenceEquals(claim.TaskIdentity, ownRun)) { continue; }
+                    if (claim.Blocks(now, packing, ownWear)) { return true; }
+                }
+                return false;
+            }
         }
 
         private static Dictionary<Item, Entry> entries => Lasting.entries;
@@ -103,7 +132,7 @@ namespace CrewWorkPriorities
         internal static Entry EntryOf(Item item, Character bot)
         {
             if (item == null || !entries.TryGetValue(item, out var e)) { return null; }
-            return e.Bot == bot ? e : null;
+            return e.Bot == bot && !item.Removed && item.GetRootInventoryOwner() == bot ? e : null;
         }
 
         /// <summary>
@@ -157,6 +186,8 @@ namespace CrewWorkPriorities
                 else if (before is Character other && other != taker)
                 {
                     entry.Taker = $"從 {other.Name} 身上拿的";
+                    // Some handovers are performed by the receiver. Keep them for exactly the same interval.
+                    if (Config.IsManagedBot(other)) { entry.Claims.Add(new CarryClaim { Owner = "交接", Reason = entry.Taker, Since = now, Until = now + HandOverHold }); }
                 }
                 else
                 {
@@ -203,8 +234,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Claims <paramref name="item"/> on <paramref name="bot"/> while <paramref name="holds"/> is true, and <c>grace</c> seconds more.</summary>
-        internal static void Claim(Character bot, Item item, string owner, string reason, Func<bool> holds) =>
-            AddClaim(bot, item, new CarryClaim { Owner = owner, Reason = reason, Holds = holds, Grace = Settings.Grace });
+        internal static void Claim(Character bot, Item item, string owner, string reason, Func<bool> holds, bool mayPack = false) =>
+            AddClaim(bot, item, new CarryClaim { Owner = owner, Reason = reason, Holds = holds, Grace = Settings.Grace, MayPack = mayPack });
 
         /// <summary>The item already carries a claim of this owner (live or not).</summary>
         internal static bool HasClaim(Character bot, Item item, string owner)
@@ -233,6 +264,13 @@ namespace CrewWorkPriorities
             e.Claims.Add(claim);
             claimed++;
         }
+
+        /// <summary>Every claim has to allow an exceptional move, even if a newer claim permits it.</summary>
+        internal static bool Blocks(Character bot, Item item, double now, bool packing, bool ownWear) =>
+            Blocks(bot, item, now, packing, ownWear, null);
+
+        internal static bool Blocks(Character bot, Item item, double now, bool packing, bool ownWear, AIObjective ownRun) =>
+            EntryOf(item, bot)?.Blocks(now, packing, ownWear, ownRun) == true;
 
         /// <summary>The live claim that keeps the item now (the latest), or null.</summary>
         internal static CarryClaim LiveClaim(Character bot, Item item, double now)

@@ -82,4 +82,5 @@
   <cwpline.care.runner.handoff>[runner]，我接手救[p]了，[item]改送給我！</cwpline.care.runner.handoff>
   <cwpline.care.runner.handoffrelay>[runner]，[medic]接手救[p]了，[item]改送給[medic]！</cwpline.care.runner.handoffrelay>
   <cwpline.care.runner.handoffack>收到，[item]改送給[medic]！</cwpline.care.runner.handoffack>
+  <cwpline.care.surgery.incomplete>[patient]的手術已經結束，傷勢還沒解除，需要再評估。</cwpline.care.surgery.incomplete>
 </infotexts>

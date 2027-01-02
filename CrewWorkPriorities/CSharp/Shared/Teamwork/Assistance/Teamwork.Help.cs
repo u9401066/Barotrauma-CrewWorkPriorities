@@ -132,6 +132,7 @@ namespace CrewWorkPriorities
         internal static void HelpJobs(double now)
         {
             Escort.PublishSorties(now);
+            CloseCombat.PublishPostHelp(now);
             if (helpNeeds.Count == 0) { return; }
             helpGone.Clear();
             bool on = HelpOnBoard && Config.Enabled && Config.IsAuthority && Settings.Enabled;

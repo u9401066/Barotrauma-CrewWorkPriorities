@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             if (worn != null)
             {
                 var current = Loadout.WornItem(owner, worn);
+                if (current != null && (Tidy.IsGiven(current, owner) || Pockets.ReservedForDuty(owner, current))) { return false; }
                 if (current != null && (DivingGear.IsDivingGear(current) || current.OwnInventory != null || (!e.Matches(current) && !worn.Replace))) { return false; }
                 if (e.Matches(current)) { old = current; }
                 if (owner.Inventory.FindAllItems(e.Matches, recursive: true).Any(i => i != current && i.Condition > 0 && worn.FitsSlot(i))) { return false; }
@@ -93,6 +94,7 @@ namespace CrewWorkPriorities
             foreach (var i in items)
             {
                 if (!e.Matches(i) || i.Condition <= 0 || i.GetRootInventoryOwner() == owner || (worn != null && !worn.FitsSlot(i))) { continue; }
+                if (SupplySource.Claimed(i, out _) || Pockets.ReservedForDuty(owner, i)) { continue; }
                 if (Loadout.UnsafeLoad(i) || (Precious.IsPrecious(i) && !e.Items.Contains(i.Prefab.Identifier))) { continue; }
                 if (Improves(e, old, i.Prefab, i.Quality, owner) && Loadout.MayFetch(i, owner, exchange: true) && !BulkHaul.Claims(i) &&
                     !Outfit.IsReserved(i, owner) && !Armory.IsLocked(i, owner) && !Fabrication.PlayerMade(i) && TakeGate.Judge(i) == PlayerFirstVerdict.Free) { return false; }
@@ -102,23 +104,28 @@ namespace CrewWorkPriorities
 
         internal static Batch Equipment(Character owner, List<Character> crew, double now)
         {
-            if (!Aboard(owner) || Occupied(owner) || Config.GetProfile(owner) is not Profile profile) { return null; }
+            if (!GearOn || !Aboard(owner) || Occupied(owner) || Config.GetProfile(owner) is not Profile profile) { return null; }
+            var wishes = Mine.production.Wishes;
             var fabs = OurFabs();
             var free = FreeMachines(fabs);
             if (free.Count == 0) { return null; }
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear).OrderByDescending(e => e.Priority))
             {
                 var q = new Batch { Owner = owner, Entry = entry };
-                if (Mine.production.Later.GetValueOrDefault(q.Key) > now || !NeedGear(owner, entry, out q.Old)) { continue; }
+                if (!wishes.Ready(owner.ID, entry.Key, null, now) || !NeedGear(owner, entry, out q.Old)) { continue; }
                 var options = Choices(entry);
                 if (entry.ReferenceWork != 0f) { options = options.OrderByDescending(p => Loadout.ToolScore(entry, p, 0)); }
                 else if (entry.PreferValue) { options = options.OrderByDescending(p => Value(p, 0)); }
                 foreach (var product in options)
                 {
+                    // A lower-ranked substitute must not bypass a declined item or a preferred item already on its way.
+                    if (!wishes.Ready(owner.ID, entry.Key, product.Identifier.Value, now) ||
+                        wishes.Listed(product.Identifier.Value) || SupplyPending(product, now)) { break; }
                     foreach (var recipe in product.FabricationRecipes.Values)
                     {
                         q.Recipe = recipe;
-                        if (IndependentRuns(q, fabs) && Quote(q, free, crew, null)) { return q; }
+                        if (!IndependentRuns(q, fabs)) { break; }
+                        if (Quote(q, free, crew, null)) { return q; }
                     }
                 }
             }
@@ -189,7 +196,7 @@ namespace CrewWorkPriorities
             var claimed = Fabrication.ClaimedItems();
             AddOrderClaims(claimed, q);
             if (exclude != null) { claimed.UnionWith(exclude); }
-            var pool = PoolFor(bot, q.Recipe, floors, claimed);
+            var pool = PoolFor(bot, q.Recipe, floors, claimed, q.Entry != null);
             var missionGoods = MedicalCrafting.MissionGoods();
             pool.RemoveAll(i => MedicalCrafting.MissionItem(i.Illegitimate, i.IgnoreByAI(bot), missionGoods.Contains(i.Prefab.Identifier)) ||
                 q.Unreachable.Contains(i) || i == q.Old || Outfit.IsReserved(i, bot) || bot.HasEquippedItem(i) || Armory.IsLocked(i, bot));
@@ -212,8 +219,7 @@ namespace CrewWorkPriorities
             if (q.Armament != null) { return StillNeedsArms(q); }
             if (!q.Medical)
             {
-                return Config.GetProfile(q.Owner) is Profile profile && profile.Carry.Cast<GearEntry>().Concat(profile.Wear).Contains(q.Entry) &&
-                    NeedGear(q.Owner, q.Entry, out var old) && old == q.Old && Improves(q.Entry, old, q.Product, q.Quality, q.Owner);
+                return !SupplyPending(q.Product, GameClock.Now) && GearNeeded(q);
             }
             var match = MedicalCrafting.PortBatches(maker ?? q.Owner, fabs, q.Product).FirstOrDefault(t => t.Recipe.RecipeHash == q.Recipe.RecipeHash);
             limits = match.Limits;
@@ -238,7 +244,13 @@ namespace CrewWorkPriorities
                     i.GetRootInventoryOwner() != bot || i.OrderedToBeIgnored || SupplySource.Claimed(i, out _) ||
                     Fabrication.PlayerMade(i) || Outfit.IsReserved(i, bot) || Armory.IsLocked(i, bot))) { return false; }
             }
-            else if (!NeedGear(q.Owner, q.Entry, out var old) || q.Old != old || !Improves(q.Entry, old, q.Product, q.Quality, q.Owner)) { return false; }
+            else
+            {
+                if (SupplyPending(q.Product, GameClock.Now) || !GearNeeded(q)) { return false; }
+                var mission = MedicalCrafting.MissionGoods();
+                if (q.Maker != bot || q.Run == null || items.Any(i => !GearPart(i, bot, true, q.Run) || MedicalCrafting.MissionItem(i.Illegitimate,
+                    i.OrderedToBeIgnored, mission.Contains(i.Prefab.Identifier)))) { return false; }
+            }
             var claimed = Fabrication.ClaimedItems();
             claimed.ExceptWith(items);
             AddOrderClaims(claimed, q);
@@ -249,7 +261,8 @@ namespace CrewWorkPriorities
                 if (!q.Medical && StockLedger.PlansAtSea) { reserve = Math.Max(reserve, (int)Math.Round(Fixes.SeaKeep.Value)); }
                 if (reserve <= 0) { continue; }
                 int left = Materials(p.Identifier).Count(i => !items.Contains(i) && !claimed.Contains(i) && Fabrication.Usable(i, bot) &&
-                    TakeGate.Judge(i) == PlayerFirstVerdict.Free && !Fabrication.PlayerMade(i));
+                    TakeGate.Judge(i) == PlayerFirstVerdict.Free && !Fabrication.PlayerMade(i) &&
+                    (q.Entry == null || GearPart(i, bot, false)));
                 if (left < reserve) { return false; }
             }
             return Fabrication.Gather(q.Recipe, items, claimed, out var actual).Count == 0 && actual.Count == items.Count;

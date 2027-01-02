@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             {
                 var bot = lease.Bot;
                 var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
-                if (!lease.Live || !Leases.OwnSortie(lease.Kind) || manager == null) { continue; }
+                if (!lease.Live || !Leases.OwnSortie(lease) || manager == null) { continue; }
                 if (Escort.AutoOf(bot) is not { OnStandby: false } || Escort.HasPlayerOrders(manager)) { continue; }
                 looked++;
                 if (lease.State == LeaseState.Parked && lease.Cause == Leases.ParkCause.Ordered && now - lease.ParkedAt > 5.0)

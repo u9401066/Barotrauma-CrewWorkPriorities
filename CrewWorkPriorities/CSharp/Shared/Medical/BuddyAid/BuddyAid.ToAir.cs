@@ -136,6 +136,19 @@ namespace CrewWorkPriorities
                 var patient = __instance.Target;
                 if (rescuer == null || patient == null || patient == rescuer || patient.IsDead || !patient.IsIncapacitated || __instance.SubObjectives.Any()) { return; }
                 if (!Config.IsManagedBot(rescuer) || rescuer.Submarine == null || patient.CurrentHull is not Hull room || !HomeScope.IsLifeHome(room.Submarine)) { return; }
+                // A suit run or treatment does not outrank a short safe escape. Never send an exposed rescuer in.
+                if (Teamwork.PressureEmergency(patient))
+                {
+                    var exit = Teamwork.PressureReady(rescuer) && !Teamwork.PressureCarryRunning(patient) ? Teamwork.PressureExit(patient) : null;
+                    if (Teamwork.CanEvacuate(rescuer, patient, exit))
+                    {
+                        __instance.safeHull = exit;
+                        if (assigned.Count > 64) { assigned.Clear(); }
+                        assigned[__instance] = exit;
+                    }
+                    else if (assigned.Remove(__instance, out var previous) && __instance.safeHull == previous) { __instance.safeHull = null; }
+                    return;
+                }
                 // 2.21.1: down in the reach of something aboard that harms them (an Ignis Latex Canister): out of it first.
                 if (DragOut(__instance, rescuer, patient, GameClock.Now)) { return; }
                 if (!Airless(room.OxygenPercentage, patient.AnimController.HeadInWater) || HasAir(patient)) { return; }
@@ -175,7 +188,8 @@ namespace CrewWorkPriorities
                 drags++;
                 Log.Line($"[CWP 互助] {rescuer.Name}：{patient.Name} 倒在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%）→ " +
                     $"先拖到 {Storage.HullName(target)}（氧氣 {target.OxygenPercentage:0}%，約 {distance / 100f:0} 公尺），再急救", Color.LightBlue);
-                Speech.Say(rescuer, Talk.Report, Topic.Buddy, $"{patient.DisplayName}那裡沒有空氣，我先把他拖到{Storage.HullName(target)}！", $"cwptoair{patient.ID}", 30f, crew: true);
+                Speech.Say(rescuer, Talk.Report, Topic.Buddy, $"{patient.DisplayName}那裡沒有空氣，我先把他拖到{Storage.HullName(target)}！", $"cwptoair{patient.ID}", 30f, crew: true,
+                    wanted: () => !patient.Removed && !patient.IsDead && patient.IsIncapacitated && !__instance.Abandon && __instance.safeHull == target);
             }
             catch (Exception e) { ModLog.Error("BuddyAid.ToAir", e); }
         }

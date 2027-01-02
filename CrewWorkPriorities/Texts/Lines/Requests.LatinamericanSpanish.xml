@@ -20,7 +20,7 @@
   <cwpline.request.fabgo>Voy a buscar [lack].</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>La ayuda con el fabricador está desactivada (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>Ya están todos los ingredientes para [item].</cwpline.request.fabnone>
-  <cwpline.request.feet>[player], tienes el inventario lleno. Dejé [item] ×[n] a tus pies.</cwpline.request.feet>
+  <cwpline.request.feet>[player], dejé [item] ×[n] a tus pies.</cwpline.request.feet>
   <cwpline.request.few>Solo encontré [item] ×[n]. Te llevo lo que hay.</cwpline.request.few>
   <cwpline.request.gone>[item] ya no está.</cwpline.request.gone>
   <cwpline.request.have>Ya tienes [item].</cwpline.request.have>

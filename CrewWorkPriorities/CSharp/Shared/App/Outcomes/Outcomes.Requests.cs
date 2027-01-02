@@ -32,11 +32,12 @@ namespace CrewWorkPriorities
                 foreach (var r in PlayerRequests.Requests())
                 {
                     looked++;
-                    bool waiting = double.IsNaN(r.RepliedAt);
-                    double age = (waiting ? now : r.RepliedAt) - r.AskedAt;
+                    double age = r.ReplyDelay(now);
                     if (age > ReplyWithin)
                     {
-                        into.Add(new Violation(Id, $"{r.Serial}:回覆", $"I11 #{r.Serial} {r.Player} 要 {r.Words}：{(waiting ? $"{age:0} 秒了還沒回覆" : $"{age:0} 秒才回覆")}",
+                        string delay = !double.IsNaN(r.RepliedAt) ? $"{age:0} 秒才回覆"
+                            : !double.IsNaN(r.WithdrawnAt) ? $"撤回前 {age:0} 秒沒有回覆" : $"{age:0} 秒了還沒回覆";
+                        into.Add(new Violation(Id, $"{r.Serial}:回覆", $"I11 #{r.Serial} {r.Player} 要 {r.Words}：{delay}",
                             WorkClass.Support, Audit.Mechanism.Request));
                     }
                     if (!r.Closed && now - r.AskedAt > ServedWithin && !r.Held && r.Delivered == 0 && !r.Reasoned)

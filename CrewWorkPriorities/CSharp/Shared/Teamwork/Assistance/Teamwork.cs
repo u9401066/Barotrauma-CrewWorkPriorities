@@ -126,7 +126,8 @@ namespace CrewWorkPriorities
                 if (job.Kind == Kind.Stretcher && job.Helper?.SelectedCharacter == job.Client) { job.Helper.DeselectCharacter(); }
                 if (running) { job.Objective.Abandon = true; manager.Objectives.Remove(job.Objective); }
                 jobs.Remove(job);
-                bool ok = job.Objective.IsCompleted && !job.Objective.Abandon;
+                bool ok = job.Objective.IsCompleted && !job.Objective.Abandon &&
+                    (job.Objective is not AIObjectiveHandOver run || (run.HandedOver && run.Recipient == job.Client));
                 if (!ok && job.Kind == Kind.Supply) { RetryLostFuel(job, now); }
                 // 2.22.10.2 K3 (CHALLENGE-2 E7): a carry that ended without bringing the patient is not done (CarryHanded).
                 string notBrought = job.Kind == Kind.Stretcher ? CarryHanded(job.Objective as AIObjectiveToBed, job.Client, ok) : null;
@@ -141,8 +142,7 @@ namespace CrewWorkPriorities
                         MedBrief.HandedOver(job.Helper, job.Client, job.Target);
                     }
                 }
-                // 2.22.10.2 K3: a hand-over whose recipient had no room put it in a cabinet there or at their feet (done, said so).
-                string why = ok ? (job.Objective is AIObjectiveHandOver { SetDown: string setDown } ? $"完成（{setDown}）" : "完成") : notBrought != null ? notBrought : !running && now - job.Started >= JobTimeout ? "超時" :
+                string why = ok ? "完成" : notBrought != null ? notBrought : !running && now - job.Started >= JobTimeout ? "超時" :
                     manager == null || !WorldState.IsAvailable(job.Helper) ? "幫手無法行動" : "沒完成（被更急的事叫走或做不到）";
                 Log.Line($"[CWP 協作] {KindNames[(int)job.Kind]}：{job.Helper?.Name} → {job.Client?.Name}（{job.What}）{why}", ok ? Color.LightGreen : Color.Orange);
             }

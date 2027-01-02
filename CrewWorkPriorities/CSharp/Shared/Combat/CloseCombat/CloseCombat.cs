@@ -171,6 +171,7 @@ namespace CrewWorkPriorities
                 var blocker = LaneVerdict(bot, enemy, weapon, component, now, out string reason, out bool duck, out bool cached);
                 firingFromMemo = cached;
                 // A clear shot, but enough others are firing at this one inside the sub (or this bot just hit a crewmate): hold.
+                if (blocker == null && component is RangedWeapon && ShiftingShot(bot)) { return false; }
                 string held = blocker == null && component is RangedWeapon ? ShooterHeld(bot, enemy, now) : null;
                 Count(held != null ? "射手已滿" : blocker == null ? "開火" : $"隊友{reason}");
                 if (held != null)
@@ -198,7 +199,7 @@ namespace CrewWorkPriorities
                     return true;
                 }
                 HoldAim(__instance, bot, now);
-                Hold(bot, blocker, enemy, "開火", reason, duck, now);
+                HoldGunLane(bot, blocker, enemy, component as RangedWeapon, reason, duck, now, fresh: !cached);
                 return false;
             }
             catch (Exception e)
@@ -239,7 +240,7 @@ namespace CrewWorkPriorities
             if (lastWarn.TryGetValue(friend, out double warned) && now - warned < WarnRepeat) { return; }
             string text = action == "揮擊"
                 ? $"{friend.Name}，閃開！你擋在我和{enemy.DisplayName}中間，我揮下去會砍到你。"
-                : reason == "在爆炸範圍內"
+                : reason == BlastHeld
                     ? $"{friend.Name}，離{enemy.DisplayName}遠一點！我這發會爆炸，會炸到你。"
                     : duck
                         ? $"{friend.Name}，蹲下！你擋到我的射線，蹲低我就能從你頭上開槍。"

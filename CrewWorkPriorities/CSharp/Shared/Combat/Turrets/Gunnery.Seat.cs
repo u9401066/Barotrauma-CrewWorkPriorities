@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             if (watcher != null && watcher != holder) { StepDown(holder, now); }
             if (relieved != null && RelievedEnds(holder, now) is string why) { EndRelieved(why); }
             var next = WatchOn ? ShipWatch.ToSeat : null;
-            if (next == null)
+            if (next == null || DefendingPost(next))
             {
                 Release(holder == null ? "沒有人值班" : "不在船上");
                 return;

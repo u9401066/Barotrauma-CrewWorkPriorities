@@ -91,6 +91,8 @@ namespace CrewWorkPriorities
             for (var holder = item; holder != null; holder = holder.Container)
             {
                 if (Tidy.IsGiven(holder, bot)) { return "玩家給的"; }
+                if (AIObjectiveHandOver.Committed(bot, holder)) { return "勤務保留"; }
+                if (holder != item && Pockets.HeldForDuty(bot, holder, packing: true)) { return "勤務保留的容器"; }
             }
             if (Escort.IsHaul(item, bot)) { return "陪同帶回的（陪同自己收）"; }
             // 2.22.10.2 K3 (SPEC K3.2): a surgery tool an operation keeps is not carried back to a cabinet mid-operation (12-21:
@@ -100,13 +102,14 @@ namespace CrewWorkPriorities
             if (BulkHaul.Claims(item) || Storage.InMovingCrate(item)) { return "整箱搬運中"; }
             claim = LiveClaim(bot, item, now);
             if (claim != null) { return $"{claim.Owner}：{claim.Reason}"; }
-            if (kept.TryGetValue(item, out var why)) { return why; }
+            if (kept != null && kept.TryGetValue(item, out var why)) { return why; }
+            if (Pockets.HeldForDuty(bot, item)) { return "勤務保留"; }
             // What it holds is kept (a medkit with the medic's medicine); a gun only for what a player mounted on it, not for its rounds or a battery (2.26.2).
             var gun = Weapons.IsWeapon(item) ? Weapons.Get(item) : null;
-            if (item.OwnInventory != null && item.OwnInventory.FindAllItems(i => gun != null
+            if (item.OwnInventory?.FindItem(i => Pockets.HeldForDuty(bot, i) || AIObjectiveHandOver.Committed(bot, i) || (gun != null
                 ? Tidy.IsGiven(i, bot) && !Weapons.TaggedFor(i.Prefab, gun)
-                : kept.ContainsKey(i) || Surgery.Keeps(i) || LiveClaim(bot, i, now) != null || Tidy.IsGiven(i, bot),
-                recursive: true).Count > 0) { return "裝著要留的東西"; }
+                : kept?.ContainsKey(i) == true || Tidy.IsGiven(i, bot)),
+                recursive: true) != null) { return "裝著要留的東西"; }
             return null;
         }
 

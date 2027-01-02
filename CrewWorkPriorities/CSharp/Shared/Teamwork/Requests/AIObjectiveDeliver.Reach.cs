@@ -5,6 +5,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -30,7 +31,9 @@ namespace CrewWorkPriorities
         {
             null => false,
             Item item => !item.Removed && character.CanInteractWith(item, checkLinked: false),
-            _ => Vector2.DistanceSquared(character.WorldPosition, target.WorldPosition) < HandRange * HandRange,
+            Character client => !client.Removed && Vector2.DistanceSquared(character.WorldPosition, client.WorldPosition) < HandRange * HandRange &&
+                character.CanSeeTarget(client),
+            _ => false,
         };
 
         /// <summary>A walk ended: there, or (vanilla also ends one at a thing it can't use) as a failed one: the patience runs, the next walk waits a little.</summary>
@@ -79,6 +82,48 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>Only an active, explicitly requested one-item load can authorise a set-down.</summary>
+        internal Func<Item, bool> RequestedCargo;
+
+        /// <summary>Crates, suits and ammunition boxes may lack a pocket slot. Empty hands are never presumed.</summary>
+        internal static bool HandCargo(bool requested, IEnumerable<InvSlotType> slots)
+        {
+            if (!requested) { return false; }
+            bool hands = false;
+            foreach (var slot in slots)
+            {
+                if (slot == InvSlotType.Any) { return false; }
+                if ((slot & (InvSlotType.LeftHand | InvSlotType.RightHand)) != 0) { hands = true; }
+            }
+            return hands;
+        }
+
+        /// <summary>Protect the box and everything it would move, at planning time and again before releasing it.</summary>
+        internal static bool ProtectedCargo(Item item)
+        {
+            bool Protected(Item i) => i.IsSalvageMissionItem || HomeScope.Foreign(i) || i.OrderedToBeIgnored;
+            return Protected(item) || item.OwnInventory?.FindItem(Protected, recursive: true) != null;
+        }
+
+        /// <summary>A drop callback is not evidence. The same item must be loose within reach in the original room.</summary>
+        internal static bool Landed(bool loose, bool sameRoom, float distanceSquared) =>
+            loose && sameRoom && distanceSquared < HandRange * HandRange;
+
+        private bool SetDownRequested(Item item)
+        {
+            if (RequestedCargo == null || Finished || !Config.IsAuthority || !Config.Enabled || !Fixes.Requests.On ||
+                !RecipientHere || !StillOurs(item) || !HandCargo(RequestedCargo(item), item.AllowedSlots) ||
+                ProtectedCargo(item) || item.HiddenInGame || item.NonInteractable || item.ParentInventory != character.Inventory ||
+                character.IsIncapacitated || character.LockHands || character.IsClimbing || character.AnimController.InWater ||
+                character.CurrentHull is not Hull room || room != Recipient.CurrentHull || !HomeScope.IsHome(character.Submarine) ||
+                !Players.Able(Recipient) || !Near(Recipient) || CombatGear.RoomDanger(character, room, character.WorldPosition) != null) { return false; }
+            item.Drop(character);
+            return !Finished && !item.Removed && RecipientHere && RequestedCargo(item) && Near(Recipient) &&
+                Landed(item.ParentInventory == null && item.GetRootInventoryOwner() is not Character,
+                    Recipient.CurrentHull == room && Hull.FindHull(item.WorldPosition, room, useWorldCoordinates: true) == room,
+                    Vector2.DistanceSquared(item.WorldPosition, Recipient.WorldPosition)) && Recipient.CanSeeTarget(item);
+        }
+
         /// <summary>The player can't be reached: carry the load back where it came from.</summary>
         private void StartReturn(string why)
         {
@@ -96,7 +141,8 @@ namespace CrewWorkPriorities
         {
             // The very inventory it came from: a machine's own (Item.OwnInventory) is its input, and what it made isn't for that.
             var shelf = carried.Count > 0 && origins.TryGetValue(carried[0], out var from) ? from : null;
-            if (shelf?.Owner is not Item home || home.Removed)
+            if (shelf?.Owner is not Item home || home.Removed || shelf.Locked || !home.HasAccess(character) ||
+                home.GetRootInventoryOwner() is Character || !home.IsInteractable(character))
             {
                 Finish(Failure);
                 return;
@@ -117,7 +163,8 @@ namespace CrewWorkPriorities
             }
             foreach (var item in carried.ToArray())
             {
-                if (origins.TryGetValue(item, out var its) && its == shelf && shelf.TryPutItem(item, character))
+                if (StillOurs(item) && origins.TryGetValue(item, out var its) && its == shelf && shelf.TryPutItem(item, character) &&
+                    !item.Removed && item.ParentInventory == shelf)
                 {
                     carried.Remove(item);
                     ReturnedTo = home;

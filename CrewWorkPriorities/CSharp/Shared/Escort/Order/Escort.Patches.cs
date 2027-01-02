@@ -174,11 +174,15 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void SetOrderPostfix(AIObjectiveManager __instance, Character ___character, Order order, AIObjective __result, OrderState __state)
         {
-            EscortAfter(__instance, ___character, __state.Escort);
+            EscortAfter(__instance, ___character, __state.Escort, order);
             Minds.SetOrderPostfix(__instance, ___character, order, __result, __state.Ack);
             TellTaken(___character, __state.By);
             if (___character != null && Config.IsAuthority) { ShipEvents.Publish(ShipEventKind.OrderChanged, ___character.ID, ___character.CurrentHull?.ID ?? 0); }
         }
+
+        /// <summary>Vanilla clears every order only for a dismissal without an option. An automatic guard has no order icon.</summary>
+        internal static bool DismissAutomatic(bool fromPlayer, bool dismissal, bool emptyOption, bool carrying) =>
+            fromPlayer && dismissal && emptyOption && !carrying;
 
         /// <summary>Before the bot's orders change: the escort order it has now (to tell a dismissal afterwards).</summary>
         private static void EscortBefore(AIObjectiveManager __instance, out AIObjectiveEscort __state)
@@ -197,15 +201,33 @@ namespace CrewWorkPriorities
         /// doesn't leave a wreck or ruin, so it stood there for minutes (2.20.5: 2 and 6 minutes, at 20 % air). Never from
         /// our own shuttle or drone out on a trip (<see cref="IsOwnVessel"/>): it would swim off mid-trip.
         /// </summary>
-        private static void EscortAfter(AIObjectiveManager __instance, Character ___character, AIObjectiveEscort __state)
+        private static void EscortAfter(AIObjectiveManager __instance, Character ___character, AIObjectiveEscort __state, Order order)
         {
             try
             {
                 var bot = ___character;
-                if (__state == null || bot == null || !Settings.Enabled || !Settings.DismissHome || !Config.IsManagedBot(bot) || bot.IsDead || bot.IsIncapacitated) { return; }
-                if (Of(__instance) != null || HasActiveOrders(__instance) || !IsAway(bot) || IsOwnVessel(bot.Submarine)) { return; }
+                if (!Config.IsAuthority || !Config.Enabled || !Config.IsManagedBot(bot)) { return; }
+                var active = Of(__instance);
+                if (active?.Charge is Character leader) { Mine.declined.Remove((bot, leader)); }
+                if (active != null) { return; }
+                if (__state == null)
+                {
+                    if (order != null && sorties.TryGetValue(bot, out var automatic) &&
+                        DismissAutomatic(Players.Is(order.OrderGiver), order.IsDismissal, order.Option == Identifier.Empty, CarryingPatient(automatic)))
+                    {
+                        if (!Gone(automatic.Charge) && IsAway(automatic.Charge)) { Mine.declined.Add((bot, automatic.Charge)); }
+                        StopSortie(automatic, __instance, "有別的指令", ordered: true, returnHome: Settings.DismissHome);
+                    }
+                    return;
+                }
+                var charge = __state.Charge;
+                if (order?.IsDismissal == true && Players.Is(order.OrderGiver) && !Gone(charge) && IsAway(charge))
+                {
+                    Mine.declined.Add((bot, charge));
+                }
+                if (!Settings.Enabled || !Settings.DismissHome || HasActiveOrders(__instance)) { return; }
                 string where = bot.CurrentHull == null ? "在船外" : $"在{bot.Submarine?.Info?.Name ?? "別的地點"}";
-                Stranded.SendHome(__instance, bot, $"被解除陪同（{where}）", "收到，我先回船上。");
+                ReturnIfFree(bot, __instance, $"被解除陪同（{where}）");
             }
             catch (Exception e) { ModLog.Error("Escort.SetOrder", e); }
         }

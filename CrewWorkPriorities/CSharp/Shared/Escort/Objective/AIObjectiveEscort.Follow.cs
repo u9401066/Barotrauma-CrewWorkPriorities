@@ -28,9 +28,15 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo EnsureFollow()
         {
             if (follow != null && !subObjectives.Contains(follow)) { follow = null; }
+            // Combat may call this outside ActFollow. Never let that fallback bypass the airlock check.
+            if (SeaRoute(Charge) && !ReadyForWater())
+            {
+                RemoveSubObjective(ref follow);
+                return null;
+            }
             bool mimic = MimicDiver(missionStation != null, missionStation != null && DryStationWalk(Charge));
-            // Changing the flag alone would leave the old go-to's diving-gear subobjective running.
-            if (follow != null && follow.Mimic != mimic) { RemoveSubObjective(ref follow); }
+            // A split or a respawn can change the leader without changing the route or the phase.
+            if (follow != null && (follow.Mimic != mimic || !ReferenceEquals(follow.Target, Charge))) { RemoveSubObjective(ref follow); }
             if (follow != null || GameClock.Now < followRetry) { return follow; }
             int index = Math.Max(0, Escort.TeamOf(Charge).OrderBy(e => e.character.ID).ToList().FindIndex(e => e == this));
             TryAddSubObjective(ref follow,
@@ -70,16 +76,27 @@ namespace CrewWorkPriorities
         {
             ClearJobs(Job.Follow);
             var charge = Charge;
-            // The destination may have become a dry docked room since this way out was started.
-            if (leave != null && DryStationWalk(charge)) { EndExit(); }
+            bool sea = SeaRoute(charge);
+            // A return, recall or new docking can invalidate an exit while the bot is walking to the button.
+            // Once through the hatch let LeaveSub clear it and shut it behind the team.
+            if (character.CurrentHull != null)
+            {
+                if (leave != null && !sea) { EndExit(); }
+                if (HomeScope.IsHome(character.Submarine) &&
+                    (TeamRecalled || Supplies.IsLeaving(character) || (sea && !ReadyForWater())))
+                {
+                    ClearJobs();
+                    JobDone();
+                    return;
+                }
+            }
             // Vanilla only finds the way from a room to someone out in the water within 5 m of the hull (it swims to the
             // nearest gap); farther out it plans a path it never finds and stands there ("沒法到那兒！"). So first out
             // through a way out: the one the charge took, or the nearest to them. Once on the way out it goes all the way:
             // handed back to vanilla with its head through the hatch, it swam back in and started over (25 s at one hatch).
-            if ((leave != null && subObjectives.Contains(leave)) || NeedsWayOut(charge))
+            if ((leave != null && subObjectives.Contains(leave)) || (sea && NeedsWayOut(charge)))
             {
-                RemoveSubObjective(ref follow);
-                ActExit(deltaTime);
+                ActExit();
                 return;
             }
             EndExit();
@@ -284,12 +301,21 @@ namespace CrewWorkPriorities
         private int exits;
         private const double StraightAfterExit = 4.0;
 
-        /// <summary>Aboard (suited, or not needing a suit) while the charge is away and too far for vanilla's gap seeking.</summary>
+        /// <summary>Recheck the route at the hatch, independently of the distance that started the trip.</summary>
+        internal static bool ExitStillNeeded(bool leaderAway, bool connected, bool recalled) =>
+            leaderAway && !connected && !recalled;
+
+        private bool SeaRoute(Character charge)
+        {
+            if (charge == null || charge.Removed || charge.IsDead || character.CurrentHull == null ||
+                character.Submarine == null || !HomeScope.IsHome(character.Submarine)) { return false; }
+            bool connected = charge.Submarine != null && (character.Submarine == charge.Submarine || character.Submarine.IsConnectedTo(charge.Submarine));
+            return ExitStillNeeded(InSortie(charge), connected, TeamRecalled || Supplies.IsLeaving(character));
+        }
+
+        /// <summary>On a sea route, use a dedicated exit if the charge is too far for vanilla's gap seeking.</summary>
         private bool NeedsWayOut(Character charge)
         {
-            if (charge == null || character.CurrentHull == null || !HomeScope.IsHome(character.Submarine) || !InSortie(charge)) { return false; }
-            // Docked to where the charge is: the docking hatch joins the paths.
-            if (charge.Submarine != null && (character.Submarine == charge.Submarine || character.Submarine.IsConnectedTo(charge.Submarine))) { return false; }
             // Vanilla gave up on the way to them a moment ago ("沒法到那兒"): out through the exit even when they're close.
             double now = GameClock.Now;
             if (now < followRetry && now >= noSuitUntil && HumanAIController.HasDivingSuit(character)) { return true; }
@@ -299,7 +325,7 @@ namespace CrewWorkPriorities
         private void EndExit() => RemoveSubObjective(ref leave);
 
         /// <summary>Out through the exit the charge took (the last room of ours they were in), else the one nearest to them.</summary>
-        private void ActExit(float deltaTime)
+        private void ActExit()
         {
             if (leave != null && !subObjectives.Contains(leave)) { leave = null; }
             if (leave == null && GameClock.Now < leaveRetry)
@@ -309,17 +335,21 @@ namespace CrewWorkPriorities
                 ForceWalkTemporarily = goTo != null && !goTo.ShouldRun(true);
                 return;
             }
+            // During the retry window the same vanilla objective must keep its path from one frame to the next.
+            RemoveSubObjective(ref follow);
             ForceWalkTemporarily = false;
             var charge = Charge;
             TryAddSubObjective(ref leave,
                 () => new AIObjectiveLeaveSub(character, objectiveManager, () => Charge?.WorldPosition ?? character.WorldPosition,
                     () => Escort.IsExit(lastChargeHull) ? lastChargeHull : null,
                     // No distance in it: the same line is said once (it said it 11 times, each a few metres different).
-                    $"{charge.Name} 已經在外面{(++exits > 1 ? $"（第 {exits} 次出艙）" : "")}"),
+                    $"{charge.Name} 已經在外面{(++exits > 1 ? $"（第 {exits} 次出艙）" : "")}",
+                    needed: () => !Abandon && Charge == charge && SeaRoute(charge) && ReadyForWater()),
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref leave);
-                    straightUntil = GameClock.Now + StraightAfterExit;
+                    if (character.CurrentHull == null) { straightUntil = GameClock.Now + StraightAfterExit; }
+                    else { nextEval = 0.0; }
                 },
                 onAbandon: () =>
                 {

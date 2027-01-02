@@ -150,8 +150,13 @@ namespace CrewWorkPriorities
         internal static WorkOffer SurgicalOffer(WorkKey key, string label, int site, WorkClass cls, float clock, Stake? care, out float lives)
         {
             Stake? stated = cls == WorkClass.Life && care is Stake s && s.Layer == Layer.Life ? s : (Stake?)null;
-            var offer = new WorkOffer(key, label, "Surgery", LeaseRules.ClassValue(cls), clock, site, cls,
-                WorkNeeds.BothHands, Continuity.Discrete, ttl: 3f, stake: stated);
+            // The very patient awaiting an operation can keep the only medic on standby. Beat the incumbent's
+            // 44 points plus stickiness, as for a direct medicine batch, without inventing a deadline or a life stake.
+            bool bedside = cls == WorkClass.Support && key.Kind == WorkKind.Job && key.Sub == OperateSource;
+            float value = LeaseRules.ClassValue(cls) + (bedside ? MedBrief.StandbyPriority : 0f);
+            var needs = bedside ? WorkNeeds.BothHands | WorkNeeds.PatientSurgery : WorkNeeds.BothHands;
+            var offer = new WorkOffer(key, label, "Surgery", value, clock, site, cls,
+                needs, Continuity.Discrete, ttl: 3f, stake: stated);
             var resolved = Stakes.Resolve(offer, 0);
             lives = resolved.Lives * resolved.Q;
             return offer;

@@ -34,8 +34,9 @@ namespace CrewWorkPriorities
             seconds = float.PositiveInfinity;
             exitHull = 0;
             var charge = cover.Player;
-            if (charge == null || charge.Removed || charge.IsDead) { return "不需要支援了"; }
+            if (!Escort.Reinforcing || charge == null || charge.Removed || charge.IsDead || Escort.Declined(bot, charge)) { return "不需要支援了"; }
             if (bot == null || bot == charge || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return "不能派"; }
+            if (cover.Episode?.HoldOnly == true && Leases.Holder(offer.Key)?.Bot != bot) { return "不需要再派人"; }
             if (Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "自己受傷"; }
             for (int i = 1; i <= cover.Hands; i++)
             {
@@ -214,7 +215,8 @@ namespace CrewWorkPriorities
                 }
                 foreach (int id in drop)
                 {
-                    Withdraw(covers[id], 0, live ? "不需要支援了" : "船外增援關閉");
+                    var cover = covers[id];
+                    Withdraw(cover, 0, live ? cover.Episode?.EndReason ?? "不需要支援了" : "船外增援關閉");
                     covers.Remove(id);
                     samples.Remove(id);
                 }
@@ -246,8 +248,14 @@ namespace CrewWorkPriorities
             /// <summary>A live water offer or a dead letter exists for <paramref name="charge"/> now (the shadow comparison and the self-check).</summary>
             public static bool Covers(Character charge)
             {
-                // 2.25.1: a party's offers are its first member's.
-                charge = PartyOf(charge)?[0] ?? charge;
+                if (PartyOf(charge) is not List<Character> group) { return CoveredDirectly(charge); }
+                foreach (var member in group) { if (CoveredDirectly(member)) { return true; } }
+                return false;
+            }
+
+            private static bool CoveredDirectly(Character charge)
+            {
+                if (charge != null && Escort.ActiveReinforcements(charge) > 0) { return true; }
                 if (charge == null || !covers.TryGetValue(charge.ID, out var cover) || cover.Vessel != 0) { return false; }
                 for (int i = 1; i <= cover.Hands; i++)
                 {

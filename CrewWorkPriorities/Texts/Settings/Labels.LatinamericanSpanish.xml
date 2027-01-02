@@ -283,6 +283,8 @@
   <cwp.setting.homefixes.stock.desc>Al atracar en la base, se reponen las existencias que no alcanzan su objetivo.</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>Solicitudes de equipo de la tripulación</cwp.setting.homefixes.gearorders>
   <cwp.setting.homefixes.gearorders.desc>Requiere fabricación automática y tareas de segunda fase. La tripulación puede solicitar equipo o mejoras. Seguridad comprueba las reservas, la compatibilidad y las recetas. La munición y las armas largas se autorizan por separado, un lote cada vez.</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearwishdelay>Espera entre solicitudes de equipo (s)</cwp.setting.homefixes.gearwishdelay>
+  <cwp.setting.homefixes.gearwishdelay.desc>Si omites o apruebas una solicitud, ese tripulante esperará al menos este tiempo para volver a pedir el mismo objeto o cubrir la misma necesidad. Si la rechazas, esperará hasta el próximo atraque.</cwp.setting.homefixes.gearwishdelay.desc>
   <cwp.setting.homefixes.medorders>Petición de suministros médicos antes de partir</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>Activada por defecto. Requiere fabricación médica y la segunda fase del tablero. En puertos aliados, el médico revisa las existencias y pide permiso para reponerlas. Desactívala para reponer automáticamente. Los tratamientos y las operaciones continúan.</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>Fabricación automática en la base y en alta mar</cwp.setting.homefixes.craft>
@@ -977,6 +979,8 @@
   <cwp.setting.outfit.slotvalue.desc>Puntos que aporta cada espacio de uso general al valorar una prenda o mochila.</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.askbags>Pedir permiso para usar bolsas con suministros</cwp.setting.outfit.askbags>
   <cwp.setting.outfit.askbags.desc>Si no hay una bolsa vacía adecuada, la tripulación puede pedir una con suministros del armario común. Al desactivar esta opción, solo tomará bolsas vacías.</cwp.setting.outfit.askbags.desc>
+  <cwp.setting.outfit.keepgifts>Conservar el equipo regalado</cwp.setting.outfit.keepgifts>
+  <cwp.setting.outfit.keepgifts.desc>Al cambiarse de ropa, la tripulación conserva el equipo puesto que le regaló un jugador. Si se desactiva, la mejora debe ser el doble de la habitual. Siempre se respeta la orden de usar una prenda.</cwp.setting.outfit.keepgifts.desc>
   <cwp.setting.outfit.overprofile>Protección mínima del perfil</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>El perfil fija una protección mínima. El bot puede cambiar a una armadura mejor.</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>Ceder equipo a quien más lo necesite</cwp.setting.outfit.yield>

@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             {
                 if (!Here(r.Player))
                 {
-                    Close(r, "玩家不在了");
+                    Drop(r, "玩家不在了");
                     continue;
                 }
                 Plan(r);

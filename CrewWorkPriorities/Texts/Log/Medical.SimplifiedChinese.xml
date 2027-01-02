@@ -44,11 +44,11 @@
   <cwplog.dd4bdd20>[0] 回去工作 [1] 秒又退下，生命没有再掉（[2]% → [3]%）：恢复和受伤的判断互相矛盾（机制：伤兵状态机）</cwplog.dd4bdd20>
   <!-- Medical/Casualty/Casualty.cs -->
   <cwplog.082a94be>伤势严重（[0]；生命 [1]%，Neurotrauma 的伤不扣生命</cwplog.082a94be>
-  <cwplog.0ba55427>，船上没有能治疗的人，靠自己身上的药</cwplog.0ba55427>
   <cwplog.27abf205>[0] 不再和 [1] 缠斗 → 撤退</cwplog.27abf205>
   <cwplog.38cfd941>[0] [1]，在 [2]）→ 先退下来[3]</cwplog.38cfd941>
   <cwplog.5f8f79d1>重伤（生命 [0]%、出血 [1][2][3]</cwplog.5f8f79d1>
   <cwplog.9dc5b40c>找 [0] 治疗，手上的工作先放着</cwplog.9dc5b40c>
+  <cwplog.be7f1900>，没有能走到的照顾者，先靠身上的药</cwplog.be7f1900>
   <!-- Medical/Clinic/OutpostClinic.Advice.cs -->
   <cwplog.41ebf43a>诊所：[0]：[1]；这里的诊所治得好，合计约 [2] 马克（bot 不花钱，付不付由你）</cwplog.41ebf43a>
   <cwplog.ba1a6640>[0]（[1]，约 [2] 马克）</cwplog.ba1a6640>
@@ -416,6 +416,7 @@
   <cwplog.87c01bfe>走不到病人身边</cwplog.87c01bfe>
   <cwplog.ab240742>medical.xml 没有开刀的资料</cwplog.ab240742>
   <cwplog.ab894526>[0] 放弃替 [1] [2]：[3]</cwplog.ab894526>
+  <cwplog.e89d9739>[0] 的手术未完成，[1]</cwplog.e89d9739>
   <!-- Medical/Surgery/Surgery.Outsiders.cs -->
   <cwplog.292fc973> → 只能先输血、补液撑着</cwplog.292fc973>
   <cwplog.6a71c705>[0] [1] 要开刀（[2]），但做不了：[3][4][5]</cwplog.6a71c705>
@@ -436,6 +437,9 @@
   <!-- Medical/Surgery/Surgery.StationCare.cs -->
   <cwplog.01d31251>[0] 在哨站受伤 [1] 秒没人照顾：[2][3]</cwplog.01d31251>
   <cwplog.14e81d17>（原因变了）</cwplog.14e81d17>
+  <!-- Medical/Surgery/Surgery.Steps.cs -->
+  <cwplog.07e8be96> ✗ 仍存在</cwplog.07e8be96>
+  <cwplog.8e9a5d58> 放弃</cwplog.8e9a5d58>
   <!-- Medical/Surgery/Surgery.Transfer.cs -->
   <cwplog.22d2bf1c>停下，不拖 [0] 了</cwplog.22d2bf1c>
   <cwplog.754b8c11>没把 [0] 拖到病床</cwplog.754b8c11>

@@ -243,6 +243,9 @@ switch, with its default and note, is in the [settings reference](docs/generated
   made. Blood is drawn from fitting donors, typed and given.
 - **Move Up (2.28.1)**. On the host or with full admin rights, use `cwp_board battle start` for a temporary watch. Use `cwp_board battle` to check the order and all guns, `cwp_board team` to see escort equipment and returns, and `cwp_board emergency` to check each rescue role.
 - **Security briefing (2.28.1).** Run `cwp_board assault ship` for a vessel or `cwp_board assault station` for an outpost. Use `cwp_board assault prepare station` to follow a confirmed hostile station. The officer reports the watch, escorts, armory and gear. Choose the team with *Escort me outside*. [Usage and limits](docs/TESTING.md#security-briefing)
+- **Boarding defense (2.28.6).** Gunners can leave an attacked periscope and call for cover. If a teammate blocks a shot, crew try to clear the line inside the room. Players keep control of their movement. The shooter holds fire until the line and blast area are clear.
+- **Medical standby (2.28.6).** A qualified medic on standby can take a surgery job. On a detached station, a nearby escort with supplies can help a conscious teammate in critical condition.
+- **Outside escorts (2.28.6).** Use *Escort me outside* to take a guard along on a quiet trip. Automatic reinforcements respond to danger and casualties. Nearby players share a reinforcement limit. A guard dismissed by a player stays off that player's trip unless called again or needed to rescue a casualty.
 - **Sharing air.** An escort keeps enough oxygen for the return trip. If the recipient changes tanks or reaches breathable air, the escort cancels the handoff.
 
 - **When breathing stops (2.27.1, with Neurotrauma):** a crewmate can fetch an Ambu Bag with a usable tank while the primary rescuer is on the way.
@@ -455,6 +458,22 @@ page (`docs/images/cards/`). The Mermaid sources, with the files each was checke
 | [![The station is home](docs/images/station-home.png)](docs/images/station-home.png)<br/>**The station is home:** the household list, who does what, an attack, and what is your call. | |
 
 ## Settings
+
+**Personal gear and equipment requests (2.28.6)**
+
+Open **ESC → CWP Settings → Logistics**, search for a setting and apply your changes. These rules cover crew bots managed by CWP on the player's team.
+
+| Goal | Controls |
+|---|---|
+| Keep a tool between steps | Carry grace defaults to 60 seconds. Active or paused jobs and pending deliveries can keep the item longer. Inspect the reason with `cwp_carry`. |
+| Pack and return items | Enable Pockets for accessible belts, backpacks and suitable pouches. Tidy handles surplus returns to cabinets during quiet periods. |
+| Lend supplies | Crew ask reachable teammates for spares. If only a player has the item, Ask players gives them 45 seconds by default to hand it over. Handover waits for a suitable free slot. |
+| Tune everyday upgrades | Least gain defaults to 3 points and the slot hold to 600 seconds. Raise the gain to skip marginal upgrades or the slot value to favour storage. Enable Keep worn gifts to retain clothing you gave a bot. |
+| Share clothing and bags | Hand over to others allows an in-person exchange after learning of a need. Disable Ask to take stocked bags to limit automatic collection to empty bags. |
+| Follow equipment requests | Enable Auto-craft and Crew equipment requests, and keep work board chores enabled under Advanced. Crew use their job profiles and feasible recipes. Check `cwp_board goals supply`. Only approved requests start gathering materials. Skipping or approving delays repeat requests by at least 180 seconds by default. Declining lasts until the next docking. |
+
+For an individual assistant, put the [personal gear example](docs/gear-request.example.xml) inside the root of the host's `ModConfigs/CrewWorkPriorities/settings.xml`. Substitute their exact name and merge into an existing `Character` entry if present. This assistant prefers helmets in the listed order and seeks a cutter by performance in quiet periods. Crew check stock before proposing a missing item or an upgrade. Personal profiles take precedence over jobs. Medical supplies and ammunition have separate replenishment rules.
+
 
 - **The window:** press ESC. The pause menu has a **CWP Settings** (CWP 設定) button under vanilla's Settings. It has tabs
   per system and a search; its first row is your own language. Changes wait until Apply. In a lobby or a round the same window is

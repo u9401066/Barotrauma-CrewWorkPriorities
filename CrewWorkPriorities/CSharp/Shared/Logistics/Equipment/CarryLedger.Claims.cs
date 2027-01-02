@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                 if (Executor.Trips.TryGet(o, out var info))
                 {
                     entry.Taker = info.Describe();
-                    AddTaskClaim(entry, manager, o, "CWP", info.Describe(), false, now);
+                    AddTaskClaim(entry, manager, o, "CWP", info.Describe(), false, now, info.Kind == GearKind.Wear);
                     return;
                 }
                 if (o is AIObjectiveCombat) { fight = true; }
@@ -96,10 +96,20 @@ namespace CrewWorkPriorities
         /// The task's claim: while <paramref name="task"/> is still somewhere in the bot's objectives (and, for a fight, while
         /// the crew is in combat), then the grace period. The task's own end events date the end exactly.
         /// </summary>
-        private static void AddTaskClaim(Entry entry, AIObjectiveManager manager, AIObjective task, string owner, string reason, bool fight, double now)
+        private static void AddTaskClaim(Entry entry, AIObjectiveManager manager, AIObjective task, string owner, string reason, bool fight, double now, bool ownWear = false)
         {
-            var claim = new CarryClaim { Owner = owner, Reason = reason, Since = now, Grace = Settings.Grace };
-            claim.Holds = () => Alive(manager, task) || (fight && WorldState.InCombat);
+            var claim = new CarryClaim
+            {
+                Owner = owner, Reason = reason, Since = now, Grace = Settings.Grace, OwnWear = ownWear,
+                TaskIdentity = task,
+                MayPack = task is AIObjectiveEscort || ownWear
+            };
+            // Only the original holder's exact parked objective can bridge a temporary removal from the manager.
+            var lease = Leases.CurrentOf(entry.Bot);
+            if (lease?.Objective != task) { lease = null; }
+            claim.Holds = () => Alive(manager, task) || (fight && WorldState.InCombat) ||
+                (lease != null && lease.Live && lease.Bot == entry.Bot && lease.Objective == task &&
+                    lease.State == LeaseState.Parked && !task.Abandon && !task.IsCompleted);
             entry.Claims.Add(claim);
         }
 

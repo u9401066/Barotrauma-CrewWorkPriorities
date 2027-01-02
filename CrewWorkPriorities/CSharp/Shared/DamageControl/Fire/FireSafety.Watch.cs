@@ -26,6 +26,9 @@ namespace CrewWorkPriorities
         {
             // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-frame, per-bot patch.
             long sampled = Perf.SampleBegin(BotFrameSlot);
+            // A short dodge yields to all three safety writers below, including fire and doorway avoidance.
+            try { CloseCombat.ClearLanePostfix(__instance); }
+            catch (Exception e) { ModLog.Error("CloseCombat.ClearLane", e); }
             try { WatchBot(__instance); }
             catch (Exception e) { ModLog.Error("FireSafety.BotUpdate", e); }
             try { LevelDangers.SteerPostfix(__instance); }

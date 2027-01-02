@@ -126,7 +126,8 @@ namespace CrewWorkPriorities
         private static bool StillFair(Character giver, Character receiver, InvSlotType slot, Item worn, Item replacement, bool swap)
         {
             double now = GameClock.Now;
-            if (!Settings.Enabled || !Settings.Yield || !Teammate(receiver, giver) || Armory.LeftBe(giver) != null ||
+            if (!EverydayAllowed || !Settings.Yield || Ownership.Dressed(giver) || Ownership.Dressed(receiver) ||
+                !Teammate(receiver, giver) || Armory.LeftBe(giver) != null ||
                 worn == null || worn.Removed || giver.Inventory?.GetItemInLimbSlot(slot) != worn || Tidy.IsGiven(worn, giver) ||
                 replacement == null || replacement.Removed || Config.GetProfile(giver) is not Profile profile ||
                 LeftAlone(giver, profile, slot, worn, now, out float floor) || !Suits(giver, profile, slot, worn, replacement, floor, Get(giver), now) ||

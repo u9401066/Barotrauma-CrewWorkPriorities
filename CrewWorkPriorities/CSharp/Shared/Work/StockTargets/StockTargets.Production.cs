@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
             {
                 view.Add(GoalKind.Supply, waiting.Owner.ID, $"{waiting.Owner.Name} 的 {waiting.Product.Name}", "等待玩家核准", null, false);
             }
+            ShowWishes(view, p);
             foreach (var batch in p.Active) { ShowBatch(view, batch); }
         }
 
@@ -279,6 +280,19 @@ namespace CrewWorkPriorities
         /// <summary>Only work already in the machine survives the owner's temporary inability to act. Collection still needs a fit owner.</summary>
         internal static bool KeepOrder(bool onShip, bool available, bool started) => onShip && (available || started);
 
+        /// <summary>Receipt still counts when the player or another duty has claimed the same garment since fabrication started.</summary>
+        internal static bool MayWearReceipt(bool applicable, bool sameItem, bool given, bool reserved) =>
+            applicable && sameItem && !given && !reserved;
+
+        private static bool WearStillWanted(Batch q, WearEntry wear)
+        {
+            var owner = q.Owner;
+            if (!Current(q) || Ownership.Dressed(owner) || CombatGear.Holds(owner, wear.Slot) || !Pockets.Accessible(owner, q.Output)) { return false; }
+            var worn = Loadout.WornItem(owner, wear);
+            return MayWearReceipt(WorldState.Holds(wear.When), worn == q.Old, Tidy.IsGiven(worn, owner),
+                worn != null && Pockets.ReservedForDuty(owner, worn)) && Improves(wear, worn, q.Output.Prefab, q.Output.Quality, owner);
+        }
+
         private static void FollowBatch(Production p, Batch q, double now)
         {
             bool available = WorldState.IsAvailable(q.Owner);
@@ -332,7 +346,7 @@ namespace CrewWorkPriorities
                     Outfit.Unreserve(q.Output, q.Owner);
                     p.Active.Remove(q);
                     if (!stop && available && q.Entry is WearEntry wear && q.Owner.AIController is HumanAIController ai && wear.FitsSlot(q.Output) &&
-                        Loadout.WornItem(q.Owner, wear) == q.Old && MayRequest)
+                        WearStillWanted(q, wear))
                     {
                         ai.TakeItem(q.Output, q.Owner.Inventory, equip: true, wear: true, dropOtherIfCannotMove: false, allowSwapping: true, storeUnequipped: false);
                     }
@@ -352,7 +366,7 @@ namespace CrewWorkPriorities
                     stop |= now - q.IdleSince > 2 || q.Fab.fabricatedItem != null;
                 }
             }
-            else { stop |= !InScope(q); }
+            else if (!stop) { stop = !InScope(q) || (q.Entry != null && !ReviewWish(q, now)); }
             if (!stop) { return; }
             p.Active.Remove(q);
             if (!q.Medical) { foreach (var output in q.Outputs) { Outfit.Unreserve(output, q.Owner); } }

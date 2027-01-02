@@ -277,6 +277,7 @@
   <cwptext.3ef3efcc>[0] только что берет это на себя (замены не будет [1] с, covertenure)</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
   <cwptext.3bb8aae8>вернуть на борт: [0] без сознания ([1])</cwptext.3bb8aae8>
+  <cwptext.884607a8>Время ожидания подкрепления истекло</cwptext.884607a8>
   <cwptext.a93fdf56>больше людей не нужно</cwptext.a93fdf56>
   <cwptext.ab820972>подмога снаружи: [0] ([1])</cwptext.ab820972>
   <cwptext.e303b911>число помощников уменьшено</cwptext.e303b911>
@@ -286,6 +287,10 @@
   <cwptext.a5d539fa>на другой подлодке</cwptext.a5d539fa>
   <cwptext.af0aa30b>в обломках</cwptext.af0aa30b>
   <cwptext.e8eb16ec>на аванпосте</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterParty.cs -->
+  <cwptext.569359b4>Угроза устранена</cwptext.569359b4>
+  <cwptext.7a8b4395>Контакт с противником потерян. Время ожидания подкрепления истекло</cwptext.7a8b4395>
+  <cwptext.dd9602fd>На месте достаточно людей</cwptext.dd9602fd>
   <!-- Combat/Boarding/Boarding.WaterWay.cs -->
   <cwptext.7b554dbd>подкрепление снаружи выключено</cwptext.7b554dbd>
   <cwptext.a8c90130>подмога больше не нужна</cwptext.a8c90130>
@@ -325,6 +330,8 @@
   <cwptext.fa105952>не наведено</cwptext.fa105952>
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwptext.49d034e6>на себя</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.PostHelp.cs -->
+  <cwptext.f4dbb727>прикрытие</cwptext.f4dbb727>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwptext.513bab98>вплотную</cwptext.513bab98>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
@@ -954,7 +961,6 @@
   <cwptext.6e94888c>готовность</cwptext.6e94888c>
   <cwptext.88b601a4>лечение</cwptext.88b601a4>
   <cwptext.99cbeae7>работа в домашнем порту</cwptext.99cbeae7>
-  <cwptext.f4dbb727>прикрытие</cwptext.f4dbb727>
   <cwptext.fd812fa0>вытащить</cwptext.fd812fa0>
   <!-- Domain/Supply/SupplyRules.cs -->
   <cwptext.151535da>заперто</cwptext.151535da>
@@ -1046,7 +1052,7 @@
   <cwptext.db869662>, потеря сознания примерно через [0] с</cwptext.db869662>
   <cwptext.dc0144fc>паралич примерно через [0] с,</cwptext.dc0144fc>
   <cwptext.f4d17550>[0] долго не протянет ([1][2]), а лечить здесь некому. До подлодки [3] м, сейчас же назад! Если что, дотащу.</cwptext.f4d17550>
-  <!-- Escort/Order/Escort.Patches.cs -->
+  <!-- Escort/Order/Escort.Recall.cs -->
   <cwptext.3d496446>Принято, возвращаюсь на подлодку.</cwptext.3d496446>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwptext.aac94e54>охранник</cwptext.aac94e54>
@@ -1182,17 +1188,18 @@
   <cwptext.af5b8092>лекарства нет; болезнь телепортации: больше не телепортироваться, очень медленно проходит сама</cwptext.af5b8092>
   <cwptext.e89096c2>не лечение: сканер на людей не действует; телепорт возвращает человека на подлодку и вызывает болезнь телепортации</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
-  <cwptext.9fd1a818>этого паразита ничем не убрать; при 50 и ниже сам убывает на 0,1 в секунду</cwptext.9fd1a818>
-  <cwptext.ed7ae94e>Хаск мутирует. Предупредите команду поблизости.</cwptext.ed7ae94e>
-  <cwptext.9775f248>Паразит прицепился к голове. Срочно позовите напарника, чтобы снять его.</cwptext.9775f248>
-  <cwptext.788f71ab>При заражении хаском ниже 100 каликсанид может ослабить чёрный токсин, но навредить носителю симбионта.</cwptext.788f71ab>
-  <cwptext.b3f1b9cf>Для остановки кровотечения лазерной винтовке нужен магазин. Даже при успехе остаются ожоги. Решение за игроком.</cwptext.b3f1b9cf>
   <cwptext.5ec56f48>Заражение может не пройти само. Следите за кровопотерей и внутренними повреждениями.</cwptext.5ec56f48>
+  <cwptext.9fd1a818>этого паразита ничем не убрать; при 50 и ниже сам убывает на 0,1 в секунду</cwptext.9fd1a818>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>порох: по ошибке доступен в окне здоровья; на человеке сразу взрывается (ожог 80 и оглушение 6 в радиусе 2,5 м)</cwptext.2b12e771>
+  <!-- Integrations/EKMods/medical.xml -->
+  <cwptext.b3f1b9cf>Для остановки кровотечения лазерной винтовке нужен магазин. Даже при успехе остаются ожоги. Решение за игроком.</cwptext.b3f1b9cf>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>материал химического оружия, жжёт или заражает (помечен medical, доступен в окне здоровья), это не лекарство</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.788f71ab>При заражении хаском ниже 100 каликсанид может ослабить чёрный токсин, но навредить носителю симбионта.</cwptext.788f71ab>
+  <cwptext.9775f248>Паразит прицепился к голове. Срочно позовите напарника, чтобы снять его.</cwptext.9775f248>
+  <cwptext.ed7ae94e>Хаск мутирует. Предупредите команду поблизости.</cwptext.ed7ae94e>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>планшет с историей болезни не лечит: на пациенте он лишь открывает запись тому, кто его применил (у бота нет экрана, ничего не будет)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1848,6 +1855,7 @@
   <cwptext.570f069c>слишком далеко</cwptext.570f069c>
   <cwptext.6930ebb4>нет годного снаряжения</cwptext.6930ebb4>
   <cwptext.a7165636>нет в исправном виде: [0]</cwptext.a7165636>
+  <cwptext.f15e08c8>Сначала перенести пострадавшего в безопасное место</cwptext.f15e08c8>
   <cwptext.ff5b207f>не на пристыкованной подлодке</cwptext.ff5b207f>
   <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
   <cwptext.1072cf25>эту дверь резать нельзя</cwptext.1072cf25>
@@ -2377,8 +2385,9 @@
   <cwptext.e23bbe16>нет медика</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Жду операцию уже [0] мин, никто не пришел, возвращаюсь к работе.</cwptext.9851edea>
-  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
   <cwptext.3ada593d>[0] уже занимается</cwptext.3ada593d>
+  <cwptext.f5c6d4a5>уже есть открытый надрез (сделан не ботом), не трогаем</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>в стазис-мешке, снаружи или не из команды</cwptext.33388bb0>
   <cwptext.398a41a4>у койки, но safesurgery еще нет</cwptext.398a41a4>
@@ -2392,7 +2401,6 @@
   <cwptext.9bfcf48a>чтобы оперировать игрока на месте, потеря сознания должна быть достаточно глубокой ([0], нужно 0.5)</cwptext.9bfcf48a>
   <cwptext.a34f2118>это игрок (нужно лечь на койку или стол, встать рядом либо быть без сознания)</cwptext.a34f2118>
   <cwptext.bdc33be7>в помещении опасно ([0])</cwptext.bdc33be7>
-  <cwptext.f5c6d4a5>уже есть открытый надрез (сделан не ботом), не трогаем</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
   <cwptext.0223f272>у медика ранения</cwptext.0223f272>
   <cwptext.0b3c35c2>пациент в сознании (открытая рана не защищена)</cwptext.0b3c35c2>

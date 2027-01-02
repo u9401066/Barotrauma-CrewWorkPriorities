@@ -1,5 +1,32 @@
 # Testing
 
+## Play modes in 2.28.6
+
+Use a disposable sandbox. Record the crew member, item, question number and final holder. Compare the server board with the actual item location and each player's screen.
+
+| Mode | Action | Pass condition |
+|---|---|---|
+| Solo | Switch characters during a request and replay the old approval. Give the original clothing back or reserve it during fabrication. | The old ticket expires. At most one order starts. Delivery preserves protected clothing. No ticket survives a round change. |
+| Host and remote player | Disable the captain's panel and keep the host's enabled. Trigger cargo clearance, ore processing and passenger care. Then reverse the roles. | One eligible recipient gets the question. Other players cannot answer for them or edit settings without permission. The medic must be audible. |
+| Dedicated server | Start empty, join with two players, disconnect the recipient, reconnect and replay the old reply. Try skip and a visible timeout separately. | Silence grants nothing. A lost last-dose request allows reassessment after 15 seconds. A skip or visible timeout waits 120 seconds. Count one job at most. |
+| Delivery | Ask for a hand-only metal crate and a pocket tool. Repeat with full pockets, separate rooms, a change of control and a new item holder. | Only a requested hand-only item can be placed safely nearby. Verify its position. A full pack does not cause a drop. A floor delivery is distinct from inventory receipt. |
+
+Run `cwp:decisions` with the test harness for one-use replies. Check actual connections, panels and changes of control separately.
+
+**Personal inventory and requests.** Reserve the contents of a worn bag for a job and interrupt the carrier. Check that the item survives tidying, an upgrade and a loan request. Resume or cancel the job and wait through its grace period. Test a direct handover, an accessible pouch, a full recipient, a changed owner and a cancelled exchange. Confirm the final owner before reporting success. Test two loadout entries for one product, a pending order, a declined request and a skipped request with a custom retry delay.
+
+**Clinic standby and field care.** In an isolated NTCS sandbox with a single qualified medic run `cwp:scenario operate cavity standby time=150`. Require a real medical standby lease, then a surgery lease for the same medic. Verify a conscious patient with infection 56 gets to bed, the spray is loaded with saline, cleaning finishes and the wound is closed. Check the patient again after the procedure. Repeat with missing supplies, a player taking over and a new intruder. Keep blocked cases visible. Check that a critical, conscious expedition member at a detached beacon gets a local helper if one is available. Self-aid may recheck within five seconds, with all treatment guards intact. A busy medic aboard must stay aboard.
+
+**Pressure and ladder passages.** Put a protected helper near a downed, unprotected passenger already receiving treatment. Try an open route and a blocked route to an adjacent room. Check the carry, cancellation of redundant gear delivery, refusal by unprotected helpers and cancellation of stale calls. Stall a climber 90 pixels from an open hatch. Only advance toward the same ladder in a safe room. Test a closed hatch, a fire and another ladder.
+
+**Round diagnostics.** Withdraw a request by leaving a fabricator before the deadline and let time elapse. Verify no late reply. Repeat with a truly late reply. Release and reassign a button door, check the current holder and verify an obsolete grant fails the identity check.
+
+**Boarders at the gun controls.** During an external contact, put a visible intruder beside a crewed periscope. Check that the gunner leaves the controls, no replacement runs into that room, and a safe post elsewhere remains manned. Check a local call, a radio call and an unreachable helper. Observe actual movement and resumption of fire with two armed crew blocking each other. A player, a downed ally or a rescuer in the line must keep the shot blocked. Test a sealed door, fire and water behind the blocker, a bystander crossing after aim, manual gun orders, threat clearance and the disabled settings. Verify return to duty and a second attack.
+
+**Automatic escort regression.** Compare an explicit escort order in calm water with automatic cover in danger. Place two players together and threaten the rear one. Check that assignment, lane and route refer to the person needing cover. With 18–23 seconds to reach the player and a short break in contact, verify that a progressing responder keeps the same assignment through the airlock. Confirmed clearance, the player's return, new orders, a departure ban or disabling the feature must prevent a new departure for that call. Also check oxygen, pressure protection, dry stations, beacon airlocks, loss of the leader and casualty retrieval. Verify exit, arrival and safe return in addition to grants.
+
+Start two groups with two automatic guards each and one extra manual guard. Merge at a two-person reinforcement limit. Check that two automatic guards remain, the manual order survives and a casualty being hauled is never dropped. Incapacitate one guard and verify a replacement is possible. Lower the limit to one while giving an excess guard a player order. Check the order wins. After boarding cover becomes a companion, check for a live pinned job without recurring no-bid messages. Return with a working SMG. Confirm there is no immediate upgrade and no new gun requests the old weapon's ammunition.
+
 **Mod update checks (2.28.5)**. Run `pwsh -File tools/samples/mod-impact-tests.ps1`. In an isolated setup, enable Mod list check and a test mod. Wait for the first background check to finish and confirm the baseline with `cwp_mods`. Change one recipe in the test mod, restart the game or server, and check the item ID in the summary and `reports/mod-impact.txt`. Restart again without edits. Confirm the unchanged mod is skipped and `reports/mod-impact-last.txt` still shows the previous change.
 
 **2.28.4 coordination**. Use an empty sandbox with at least two bots. Run `cwp:scenario goals medicine` for patient-specific production and pickup versus clinic restocking. Run `cwp:scenario fuelrelay reserve` for claim release during simulated station stock changes. Run `cwp:decisions` for the speech gate. On a client check routine introductions, immediate urgent prompts and unobstructed reply buttons.

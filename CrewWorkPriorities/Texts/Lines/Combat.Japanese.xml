@@ -48,4 +48,11 @@
   <cwpline.fight.dir.downright>右下</cwpline.fight.dir.downright>
   <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
   <cwpline.combat.guard>[room]に[enemy]が入った！中に[who]がいる、先に敵を片付けるぞ！</cwpline.combat.guard>
+  <cwpline.combat.lane.shift>[name]、位置を変えて援護する！</cwpline.combat.lane.shift>
+  <cwpline.combat.lane.duck>[name]、しゃがめ！ 射線に入ってるぞ！</cwpline.combat.lane.duck>
+  <cwpline.combat.lane.behind>[name]、後ろに下がれ！ 撃てないぞ！</cwpline.combat.lane.behind>
+  <cwpline.combat.lane.clear>[name]が移動し、[gunner]から[enemy]への射線が通った。</cwpline.combat.lane.clear>
+  <cwpline.combat.post.help>[room]に[enemy]だ！ 砲を離れて応戦する。誰か援護を頼む！</cwpline.combat.post.help>
+  <cwpline.combat.post.cover>[room]の砲手を援護する</cwpline.combat.post.cover>
+  <cwpline.combat.post.answer>[room]の砲手を援護しに行く！</cwpline.combat.post.answer>
 </infotexts>

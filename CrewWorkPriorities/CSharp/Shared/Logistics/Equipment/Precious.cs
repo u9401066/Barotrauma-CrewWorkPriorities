@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
         private sealed class Home
         {
             public ItemContainer Container;
+            public ItemContainer Destination;
             public Character Bot;
             public AIObjective Objective;
             public int Attempts;
@@ -190,6 +191,7 @@ namespace CrewWorkPriorities
             if (crisis && !wasCrisis) { RecordHomes(); }
             wasCrisis = crisis;
             ClaimCarried();
+            CheckReturns(crisis);
             if (homes.Count == 0 || crisis || GameClock.Now - DamageControl.CrisisEnded < ReturnDelay) { return; }
             ReturnItems(GameClock.Now);
         }
@@ -217,6 +219,28 @@ namespace CrewWorkPriorities
             }
         }
 
+        private static bool Busy(Character bot, Item item, double now) =>
+            Pockets.Reassigned(bot, item) || CarryLedger.EntryOf(item, bot)?.Claims.Exists(c => c.Owner != "珍貴工具" && c.Live(now)) == true;
+
+        /// <summary>Abandon only this return. A handover or renewed crisis is not a failed path to the cabinet.</summary>
+        private static void CheckReturns(bool crisis)
+        {
+            foreach (var pair in homes)
+            {
+                var h = pair.Value;
+                if (h.Objective == null) { continue; }
+                var item = pair.Key;
+                if (Executor.Delivered(item, h.Destination) && !Storage.InTransit(h.Destination.Item)) { continue; }
+                if (!crisis && !item.Removed && Config.IsManagedBot(h.Bot) && item.GetRootInventoryOwner() == h.Bot &&
+                    h.Destination?.Item != null && !h.Destination.Item.Removed && !Storage.InTransit(h.Destination.Item) &&
+                    HomeScope.MayStore(item, h.Destination.Item) && !Busy(h.Bot, item, GameClock.Now)) { continue; }
+                if (!h.Objective.IsCompleted && !h.Objective.Abandon) { h.Objective.Abandon = true; }
+                h.Objective = null;
+                h.Destination = null;
+                h.NextTry = GameClock.Now + ReturnRetry;
+            }
+        }
+
         private static void ReturnItems(double now)
         {
             foreach (var pair in homes.ToList())
@@ -233,7 +257,7 @@ namespace CrewWorkPriorities
                 if (item.GetRootInventoryOwner() is not Character bot || !Config.IsManagedBot(bot) || Config.GetProfile(bot) == null ||
                     (item.Container != null && IsPrecious(item.Container)))
                 {
-                    if (home.Objective != null && item.GetRootInventoryOwner() is not Character && item.Container != null)
+                    if (home.Objective != null && Executor.Delivered(item, home.Destination) && !Storage.InTransit(home.Destination.Item))
                     {
                         Log.Line($"[CWP] {home.Bot?.Name} 把 {item.Name} 放回 {item.Container.Name} @ {Storage.HullName(item.Container.CurrentHull)}", Color.LightGreen);
                     }
@@ -260,12 +284,12 @@ namespace CrewWorkPriorities
                     }
                     home.NextTry = now + ReturnRetry;
                 }
-                if (now < home.NextTry || !WorldState.IsAvailable(bot) || Escort.HasActiveOrders(manager)) { continue; }
+                if (now < home.NextTry || !WorldState.IsAvailable(bot) || Escort.HasActiveOrders(manager) || Busy(bot, item, now)) { continue; }
                 if (Executor.Trips.Active(manager, out _) != null) { continue; }
                 // Its home by the storage plan (the ownership boundary is inside it), else the container it came from, if
                 // that is of its own place (its record says so unless it was carried across) and has room.
                 var target = Storage.HomeFor(item, bot);
-                if (target == null && HomeScope.MayStore(item, home.Container.Item) && home.Container.Inventory.CanBePut(item)) { target = home.Container; }
+                if (target == null && !Storage.InTransit(home.Container.Item) && HomeScope.MayStore(item, home.Container.Item) && home.Container.Inventory.CanBePut(item)) { target = home.Container; }
                 if (target == null)
                 {
                     homes.Remove(item);
@@ -277,7 +301,8 @@ namespace CrewWorkPriorities
                     RemoveEmpty = false,
                     AllowToFindDivingGear = false
                 };
-                Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Return, $"{item.Name}→{target.Item.Name}", Armory.Settings.ReturnPriority, Cond.None));
+                if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Return, $"{item.Name}→{target.Item.Name}", Armory.Settings.ReturnPriority, Cond.None))) { continue; }
+                home.Destination = target;
                 home.Objective = objective;
                 home.Bot = bot;
             }

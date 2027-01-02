@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
             internal readonly Dictionary<string, double> Later = new Dictionary<string, double>();
             internal readonly List<Batch> Active = new List<Batch>();
             internal Batch Pending;
+            internal readonly GearWishList<Batch> Wishes = new GearWishList<Batch>();
+            internal double NextWish, NextGearAsk;
             internal (Character Officer, Item Ammo, WeaponInfo Gun, int Version, double Until) Prepared;
             internal double PendingUntil;
             internal bool WaitingForPlayer;
@@ -43,7 +45,7 @@ namespace CrewWorkPriorities
             internal List<Item> Pledged;
             internal AIObjectiveFabricate Run;
             internal BoardJob Work;
-            internal double Until, IdleSince, RetryAt, ReadyAt;
+            internal double Until, IdleSince, RetryAt, ReadyAt, ReviewWishAt;
             internal Character Previous;
             internal bool Launched, CanRelay;
             internal readonly HashSet<Item> Unreachable = new HashSet<Item>();
@@ -143,9 +145,10 @@ namespace CrewWorkPriorities
                 if (p.Port) { MedicalCrafting.NewVisit(); }
                 p.Reported = false;
                 p.NextKit = 0;
-                if (p.Port) { p.Later.Clear(); }
+                if (p.Port) { p.Later.Clear(); p.Wishes.NewVisit(now); }
             }
             FollowProduction(p, now);
+            UpdateWishes(p, now);
             if (p.Pending != null && (now >= p.PendingUntil || !InScope(p.Pending))) { p.Pending = null; }
             if (now < p.Next || !MayRequest || CrewDecisions.Busy) { return; }
             p.Next = now + 8;
@@ -181,17 +184,24 @@ namespace CrewWorkPriorities
                 p.NextArmory = now + 45;
                 q = ArmoryOrder(crew, now);
             }
-            if (q == null && GearOn)
-            {
-                var owner = crew[p.Cursor++ % crew.Count];
-                q = Equipment(owner, crew, now);
-            }
+            if (q == null && GearOn && now >= p.NextGearAsk) { q = OfferWish(p, now); }
             if (q == null || !Vacant(p, q)) { return; }
             bool Valid() => Mine.production == p && Vacant(p, q) && Current(q) && player == Respondent() &&
+                (q.Entry == null || p.Wishes.Offered == q) &&
                 (!q.Medical || (p.Pending == q && MedicalCrafting.CanReview(q.Owner)));
-            CrewDecisions.Ask(q.Medical ? "medorders" : "gearorders", q.Owner, q.Ask, Valid,
-                choice => { if (Valid()) { AnswerBatch(q, choice); } }, recipient: player,
-                interrupted: () => p.Next = GameClock.Now + 20);
+            void Interrupted()
+            {
+                if (q.Entry == null) { p.Next = GameClock.Now + 20; return; }
+                p.Wishes.End(q);
+                p.NextGearAsk = GameClock.Now + 20;
+            }
+            bool asked = CrewDecisions.Ask(q.Medical ? "medorders" : "gearorders", q.Owner, q.Ask, Valid,
+                choice =>
+                {
+                    if (Valid()) { AnswerBatch(q, choice); }
+                    if (q.Entry != null) { p.Wishes.End(q); }
+                }, recipient: player, interrupted: Interrupted);
+            if (!asked && q.Entry != null) { Interrupted(); }
         }
 
         internal static bool AllowsBatch(byte choice, Func<bool> stillValid) => choice == 1 && stillValid();
@@ -203,8 +213,17 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             if (q == null || !Vacant(p, q) || !Current(q) || choice < 1 || choice > 3 || p.Later.GetValueOrDefault(q.Key) > now) { return false; }
             if (p.Pending == q) { p.Pending = null; }
-            p.Next = now + 30;
-            p.Later[q.Key] = choice == 2 ? double.PositiveInfinity : now + 180;
+            if (q.Entry != null)
+            {
+                if (!p.Wishes.Ready(q.Owner.ID, q.Entry.Key, q.Product.Identifier.Value, now)) { return false; }
+                p.Wishes.Remember(q.Owner.ID, q.Entry.Key, q.Product.Identifier.Value, choice, now, Fixes.GearWishDelay.Value);
+                p.NextGearAsk = now + 30;
+            }
+            else
+            {
+                p.Next = now + 30;
+                p.Later[q.Key] = choice == 2 ? double.PositiveInfinity : now + 180;
+            }
             if (q.PreparedAmmo != null && choice != 1) { ReleasePreparation(p); }
             if (q.Medical && choice != 1) { MedicalCrafting.HoldKit(q.Product.Identifier); }
             if (!AllowsBatch(choice, () => Confirm(q, approve: true)))

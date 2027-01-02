@@ -1,10 +1,10 @@
 // 2.22.6 K2 (SPEC-2.22.6 §3.11 P4): the pause after giving up, in the failure memory: a FailMemory entry (EndCause.RescuePause)
-// with the same length as before (<RescueGate wait>, passed as FailMemory.Note's seconds); 2.22.9 (D1, rescueboard retired):
+// with <RescueGate wait> as its upper bound (FailMemory.Note's seconds); 2.22.9 (D1, rescueboard retired):
 // the old waitUntil table is deleted. The entry has its own sub-key of the patient's Treat key
 // (PauseSub): the pause only ever held the rescue gate's verdict (CPR, air and a drag still go at once), so it must not hold
 // the Treat lease itself, and the board's own back-off on the Treat key (TreatBackOff, K1) does not overwrite it. When the
-// pause began is kept here (pauseSince) for the one exception it always had: a watch that turned to "treat" since then
-// (Watch.EndedAfter) ends it at once.
+// pause began is kept here (pauseSince): a watch turning to "treat" ends it at once. A conscious bot now in critical
+// condition can reassess its own treatment sooner, even if the original failure was a minor injury.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -45,17 +45,30 @@ namespace CrewWorkPriorities
                 // errand brings it over the dock to this rescuer: no pause, so its gate keeps asking for (and keeps up) that errand.
                 if (Resuscitation.AcrossErrand(rescuer, patient)) { return; }
                 double now = GameClock.Now;
-                NotePause(rescuer, patient, now);
+                float wait = PauseFor(rescuer, patient);
+                NotePause(rescuer, patient, now, wait);
                 waits++;
-                Note(rescuer, patient, now, patient.IsIncapacitated ? DownNote(rescuer, patient) : $"放棄了，{Settings.Wait:0} 秒內不再去");
+                Note(rescuer, patient, now, patient.IsIncapacitated ? DownNote(rescuer, patient) : $"放棄了，{wait:0} 秒內不再去");
             }
             catch (Exception e) { ModLog.Error("RescueGate.Abandon", e); }
         }
 
-        /// <summary>The pause begins: <see cref="Settings.Wait"/> seconds in the failure memory, its start kept here.</summary>
-        private static void NotePause(Character rescuer, Character patient, double now)
+        /// <summary>Only the opportunity to reassess changes. Retry still requires Allow, current supplies and a
+        /// positive MedicalKnowledge score, including the ban on ineffective item/affliction pairs.</summary>
+        private const float CriticalRetry = 5f;
+
+        internal static float SelfAidWait(float configured, bool self, bool awake, bool critical) =>
+            self && awake && critical ? Math.Min(configured, CriticalRetry) : configured;
+
+        private static float PauseFor(Character rescuer, Character patient) =>
+            SelfAidWait(Settings.Wait, rescuer == patient, !patient.IsIncapacitated,
+                rescuer == patient && !patient.IsIncapacitated && Triage.Critical(patient));
+
+        /// <summary>Record both the bounded delay and its start, for a later change of condition.</summary>
+        private static void NotePause(Character rescuer, Character patient, double now, float wait)
         {
-            FailMemory.Note(rescuer, PauseKey(patient), EndCause.RescuePause, now, seconds: Settings.Wait);
+            FailMemory.Note(rescuer, PauseKey(patient), EndCause.RescuePause, now, seconds: wait);
+            if (rescuer == patient) { cache.Remove((rescuer, patient)); }
             if (pauseSince.Count > 256) { DropEndedPauses(now); }
             pauseSince[(rescuer, patient)] = now;
             Forget(rescuer, patient);
@@ -66,7 +79,13 @@ namespace CrewWorkPriorities
         {
             if (rescuer == null || patient == null || !FailMemory.IsHeld(rescuer, PauseKey(patient), now)) { return null; }
             // An entry without its start (noted before a reload of this table): as if it began a whole pause ago.
-            return pauseSince.TryGetValue((rescuer, patient), out double since) ? since : now - Settings.Wait;
+            if (!pauseSince.TryGetValue((rescuer, patient), out double since)) { return now - Settings.Wait; }
+            if (rescuer == patient && now - since >= CriticalRetry && now - since >= PauseFor(rescuer, patient))
+            {
+                ForgetPause(rescuer, patient);
+                return null;
+            }
+            return since;
         }
 
         /// <summary>The pause ends now (a watch turned to "treat", or a Treat lease was granted): forgotten in both places.</summary>

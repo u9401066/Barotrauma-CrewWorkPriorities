@@ -48,4 +48,11 @@
   <cwpline.fight.dir.downright>вправо и вниз</cwpline.fight.dir.downright>
   <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
   <cwpline.combat.guard>[enemy] в отсеке: [room]. Там [who], сначала убираем врага!</cwpline.combat.guard>
+  <cwpline.combat.lane.shift>[name], сменю позицию и прикрою тебя!</cwpline.combat.lane.shift>
+  <cwpline.combat.lane.duck>[name], пригнись! Ты на линии огня!</cwpline.combat.lane.duck>
+  <cwpline.combat.lane.behind>[name], за спину мне! Дай выстрелить!</cwpline.combat.lane.behind>
+  <cwpline.combat.lane.clear>[name] уступает дорогу. [gunner] может вести огонь по цели [enemy].</cwpline.combat.lane.clear>
+  <cwpline.combat.post.help>[room], здесь [enemy]! Отхожу от орудия, отбиваюсь. Кто прикроет?</cwpline.combat.post.help>
+  <cwpline.combat.post.cover>Прикрыть стрелка в отсеке [room]</cwpline.combat.post.cover>
+  <cwpline.combat.post.answer>Иду в отсек [room] прикрыть стрелка!</cwpline.combat.post.answer>
 </infotexts>

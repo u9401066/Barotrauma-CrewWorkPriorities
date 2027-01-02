@@ -277,6 +277,7 @@
   <cwptext.3ef3efcc>[0] just took over (no change within [1] s, covertenure)</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
   <cwptext.3bb8aae8>bringing home [0], who is down ([1])</cwptext.3bb8aae8>
+  <cwptext.884607a8>Reinforcement wait expired</cwptext.884607a8>
   <cwptext.a93fdf56>no more people needed</cwptext.a93fdf56>
   <cwptext.ab820972>support outside for [0] ([1])</cwptext.ab820972>
   <cwptext.e303b911>fewer supporters set</cwptext.e303b911>
@@ -286,6 +287,10 @@
   <cwptext.a5d539fa>on another sub</cwptext.a5d539fa>
   <cwptext.af0aa30b>in a wreck</cwptext.af0aa30b>
   <cwptext.e8eb16ec>at an outpost</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterParty.cs -->
+  <cwptext.569359b4>Threat cleared</cwptext.569359b4>
+  <cwptext.7a8b4395>Lost contact with the enemy. Reinforcement wait expired</cwptext.7a8b4395>
+  <cwptext.dd9602fd>Enough crew on site</cwptext.dd9602fd>
   <!-- Combat/Boarding/Boarding.WaterWay.cs -->
   <cwptext.7b554dbd>reinforcements outside are off</cwptext.7b554dbd>
   <cwptext.a8c90130>no support needed any more</cwptext.a8c90130>
@@ -325,6 +330,8 @@
   <cwptext.fa105952>not aimed</cwptext.fa105952>
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwptext.49d034e6>themselves</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.PostHelp.cs -->
+  <cwptext.f4dbb727>cover</cwptext.f4dbb727>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwptext.513bab98>right up close</cwptext.513bab98>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
@@ -954,7 +961,6 @@
   <cwptext.6e94888c>stand by</cwptext.6e94888c>
   <cwptext.88b601a4>treat</cwptext.88b601a4>
   <cwptext.99cbeae7>home port work</cwptext.99cbeae7>
-  <cwptext.f4dbb727>cover</cwptext.f4dbb727>
   <cwptext.fd812fa0>drag out</cwptext.fd812fa0>
   <!-- Domain/Supply/SupplyRules.cs -->
   <cwptext.151535da>locked</cwptext.151535da>
@@ -1046,7 +1052,7 @@
   <cwptext.db869662>, out cold in about [0] s</cwptext.db869662>
   <cwptext.dc0144fc>can't move in about [0] s,</cwptext.dc0144fc>
   <cwptext.f4d17550>[0] can't take much more ([1][2]) and nobody here can treat it. The sub is [3] m away: back now! If they go down, I'll drag them.</cwptext.f4d17550>
-  <!-- Escort/Order/Escort.Patches.cs -->
+  <!-- Escort/Order/Escort.Recall.cs -->
   <cwptext.3d496446>Got it, heading back to the sub.</cwptext.3d496446>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwptext.aac94e54>guard</cwptext.aac94e54>
@@ -1182,17 +1188,18 @@
   <cwptext.af5b8092>no medicine; teleport sickness: stop teleporting, it goes away very slowly by itself</cwptext.af5b8092>
   <cwptext.e89096c2>not a treatment: the scanner does nothing to people; the teleporter sends its target back to the sub and causes teleport sickness</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
-  <cwptext.9fd1a818>nothing removes this parasite; at 50 or less it goes down by 0.1 a second by itself</cwptext.9fd1a818>
-  <cwptext.ed7ae94e>A husk is mutating. Warn nearby crewmates.</cwptext.ed7ae94e>
-  <cwptext.9775f248>A parasite has attached to the head. Call a crewmate to remove it immediately.</cwptext.9775f248>
-  <cwptext.788f71ab>Below 100 husk infection, calyxanide may reduce black toxin. It can harm symbiotic hosts.</cwptext.788f71ab>
-  <cwptext.b3f1b9cf>The laser rifle needs a magazine and causes burns even when it stops bleeding. Leave it to the player.</cwptext.b3f1b9cf>
   <cwptext.5ec56f48>The infestation may persist. Watch for blood loss and internal damage.</cwptext.5ec56f48>
+  <cwptext.9fd1a818>nothing removes this parasite; at 50 or less it goes down by 0.1 a second by itself</cwptext.9fd1a818>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>gunpowder: wrongly marked as usable in the health window, used on someone it explodes at once (burns 80 and stun 6 within 2.5 m)</cwptext.2b12e771>
+  <!-- Integrations/EKMods/medical.xml -->
+  <cwptext.b3f1b9cf>The laser rifle needs a magazine and causes burns even when it stops bleeding. Leave it to the player.</cwptext.b3f1b9cf>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>chemical weapon material that burns or infects (marked medical, usable in the health window), not a medicine</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.788f71ab>Below 100 husk infection, calyxanide may reduce black toxin. It can harm symbiotic hosts.</cwptext.788f71ab>
+  <cwptext.9775f248>A parasite has attached to the head. Call a crewmate to remove it immediately.</cwptext.9775f248>
+  <cwptext.ed7ae94e>A husk is mutating. Warn nearby crewmates.</cwptext.ed7ae94e>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>the medical records tablet is no treatment: used on a patient it only opens the record for the user (a bot has no screen, nothing happens)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1848,6 +1855,7 @@
   <cwptext.570f069c>too far</cwptext.570f069c>
   <cwptext.6930ebb4>no usable gear</cwptext.6930ebb4>
   <cwptext.a7165636>no usable [0]</cwptext.a7165636>
+  <cwptext.f15e08c8>Carry the patient to safety first</cwptext.f15e08c8>
   <cwptext.ff5b207f>not on a connected sub</cwptext.ff5b207f>
   <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
   <cwptext.1072cf25>can't cut this door</cwptext.1072cf25>
@@ -2377,8 +2385,9 @@
   <cwptext.e23bbe16>no medic</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>Waited [0] minutes for surgery and nobody came, going back to work.</cwptext.9851edea>
-  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
   <cwptext.3ada593d>[0] is on it</cwptext.3ada593d>
+  <cwptext.f5c6d4a5>has an open incision already (not made by a bot), left alone</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>in a stasis bag, outside or not crew</cwptext.33388bb0>
   <cwptext.398a41a4>at the bed, but no safesurgery yet</cwptext.398a41a4>
@@ -2392,7 +2401,6 @@
   <cwptext.9bfcf48a>to be operated on where they lie, a player must be out deeply enough ([0], 0.5 needed)</cwptext.9bfcf48a>
   <cwptext.a34f2118>is a player (has to lie down on or stand at the bed or table, or be down)</cwptext.a34f2118>
   <cwptext.bdc33be7>the room isn't safe ([0])</cwptext.bdc33be7>
-  <cwptext.f5c6d4a5>has an open incision already (not made by a bot), left alone</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
   <cwptext.0223f272>the medic is hurt</cwptext.0223f272>
   <cwptext.0b3c35c2>the patient woke up (the open wound isn't protected)</cwptext.0b3c35c2>

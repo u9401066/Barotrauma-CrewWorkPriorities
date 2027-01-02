@@ -29,8 +29,6 @@ namespace CrewWorkPriorities
                 public bool Need;
             }
 
-            /// <summary>Scratch: the threats of the party member in the most trouble.</summary>
-            private static List<Character> foes => Mine.foes;
             /// <summary>Scratch: the players up out there this second.</summary>
             private static readonly List<Character> awake = new List<Character>();
             /// <summary>The members of each party of two or more, by member id (this tick): the first one carries the offers.</summary>
@@ -63,43 +61,71 @@ namespace CrewWorkPriorities
                     Offer(c, r, fetch ? 1 : hands, fetch, stay, now);
                 }
                 if (awake.Count == 0) { return; }
-                foreach (var party in Party.Of(awake))
+                foreach (var party in Party.Of(awake, SameFront))
                 {
                     if (party.Count == 1) { Offer(party[0], ReadOf(party[0], reinforce, now), hands, false, stay, now); }
                     else { OfferParty(party, hands, reinforce, stay, now); }
                 }
             }
 
-            /// <summary>
-            /// A party of two or more: one set of offers, on the member who already has guards (else the lowest id), with the
-            /// reading of the one in the most trouble. A second member whose guards are already out keeps them while the party
-            /// is in need (two parties met); nobody new is sent for him.
-            /// </summary>
+            /// <summary>Do not count a diver on the other side of a closed hatch as nearby cover.</summary>
+            private static bool SameFront(Character a, Character b)
+            {
+                var here = a.CurrentHull ?? a.AnimController?.CurrentHull;
+                var there = b.CurrentHull ?? b.AnimController?.CurrentHull;
+                return here == there || (here != null && here.Submarine == there?.Submarine && LinkedOpen(here, there));
+            }
+
+            /// <summary>For equal urgency keep the existing escort pair. Otherwise use the actual threatened member.</summary>
+            internal static bool PreferCharge(bool need, float q, bool held, int id, bool otherNeed, float otherQ, bool otherHeld, int otherId)
+            {
+                if (need != otherNeed) { return need; }
+                if (need && q != otherQ) { return q > otherQ; }
+                return held != otherHeld ? held : id < otherId;
+            }
+
+            /// <summary>A lease and its escort objective represent the same hand. A companion can outlive the lease.</summary>
+            internal static int Vacancies(int hands, int held, int sent) => Math.Max(0, hands - Math.Max(held, sent));
+
+            private static int HeldCount(Character c)
+            {
+                if (!covers.TryGetValue(c.ID, out var cover)) { return 0; }
+                int count = 0;
+                for (int i = 1; i <= cover.Hands; i++) { if (Leases.Holder(KeyOf(c, i))?.Bot is Character bot && WorldState.IsAble(bot)) { count++; } }
+                return count;
+            }
+
+            /// <summary>One set of new offers per party, with the leader, lane, threats and route from the same reading.</summary>
             private static void OfferParty(List<Character> party, int hands, bool reinforce, string stay, double now)
             {
-                party.Sort((a, b) => HeldFor(a) != HeldFor(b) ? (HeldFor(a) ? -1 : 1) : a.ID.CompareTo(b.ID));
-                foreach (var c in party) { parties[c.ID] = party; }
                 Reading worst = default;
                 Character at = null;
+                int reserved = 0;
                 foreach (var c in party)
                 {
+                    parties[c.ID] = party;
+                    int held = HeldCount(c);
+                    reserved += held;
                     var r = ReadOf(c, reinforce, now);
-                    if (at != null && (!r.Need || worst.Need) && (r.Need != worst.Need || r.QRaw <= worst.QRaw)) { continue; }
+                    if (at != null && !PreferCharge(r.Need, r.QRaw, held > 0, c.ID, worst.Need, worst.QRaw, HeldFor(at), at.ID)) { continue; }
                     (at, worst) = (c, r);
-                    foes.Clear();
-                    foes.AddRange(seen);
                 }
+                int free = Vacancies(hands, reserved, Escort.TrimReinforcements(at, party, hands));
+                int index = party.IndexOf(at);
+                party[index] = party[0];
+                party[0] = at;
                 for (int i = party.Count - 1; i > 0; i--)
                 {
                     var c = party[i];
                     if (!HeldFor(c) || !covers.TryGetValue(c.ID, out var cover) || cover.Episode == null) { continue; }
-                    if (worst.Need) { cover.Episode.Needed(now, foes); }
                     var r = ReadOf(c, reinforce, now);
+                    // Never keep sending a guard for a safe member indefinitely just because the parties met.
+                    if (r.Need) { cover.Episode.Needed(now, seen); }
                     r.Need = false;
-                    Offer(c, r, hands, false, stay, now);
+                    Offer(c, r, hands, false, stay, now, 0);
                 }
-                // The nearest threats (the gunners' targets) are the last reading's: the one in the most trouble again.
-                Offer(party[0], ReadOf(at, reinforce, now), hands, false, stay, now);
+                // ReadOf repopulates the shared target list used by FieldsOfFire.
+                Offer(at, ReadOf(at, reinforce, now), hands, false, stay, now, free);
             }
 
             /// <summary>One charge read, and the rule: no threat near, or up and able to cope: no need. Down with a threat near: always (§3.1).</summary>
@@ -117,21 +143,38 @@ namespace CrewWorkPriorities
             /// (2.26.0): nothing is held once everything that made him need them is dead: on 12-23 two bots took their gear for a
             /// shark that died 0.7 s after the grant, and were called off after 10 s.
             /// </summary>
-            private static void Offer(Character c, Reading r, int hands, bool fetch, string stay, double now)
+            private static void Offer(Character c, Reading r, int hands, bool fetch, string stay, double now, int free = -1)
             {
                 covers.TryGetValue(c.ID, out var cover);
+                if (free < 0) { free = Vacancies(hands, HeldCount(c), Escort.TrimReinforcements(c, null, hands)); }
                 // Something else is near, though he copes with it: held as before, and nobody says that it is over.
                 bool over = !r.Need && r.Threats == 0 && cover?.Episode != null && cover.Episode.Over;
-                bool hold = cover?.Episode != null && HeldFor(c) && !over && now - cover.Episode.LastNeed < HoldNeed;
+                bool hold = false;
+                if (cover?.Episode is Episode ep)
+                {
+                    ep.EndReason = null;
+                    for (int i = 1; i <= cover.Hands; i++)
+                    {
+                        var lease = Leases.Holder(KeyOf(c, i));
+                        if (lease == null) { continue; }
+                        bool moving = ep.Moving(lease, now);
+                        if (KeepContact(over, now - ep.LastNeed, moving)) { hold = true; }
+                    }
+                    if (!r.Need && !hold)
+                    {
+                        ep.EndReason = over ? "威脅已清除" : r.Threats == 0 ? "敵情中斷，增援等候期滿" : "現場人手已足夠";
+                    }
+                }
                 if (!r.Need && !hold)
                 {
                     if (over) { CallOff(c, cover); }
                     return;
                 }
+                if (free == 0 && !HeldFor(c)) { return; }
                 float q = r.Need ? Math.Clamp(r.QRaw, MinQ, MaxQ) : cover.Episode.Q;
                 if (Players.Helpless(c) || r.MateDown) { q = Math.Max(q, DownedQ); }
                 // 2.22.6.1 H6 (boardwater): at an enemy vessel already contained, the stay window neither blocks nor recalls.
-                Publish(c, cover, q, r.QRaw, r.Threats, r.Need, Math.Max(1, hands), fetch, StayWaived(c) ? null : stay, now);
+                Publish(c, cover, q, r.QRaw, r.Threats, r.Need, Math.Max(1, hands), fetch, StayWaived(c) ? null : stay, now, free);
             }
 
             /// <summary>

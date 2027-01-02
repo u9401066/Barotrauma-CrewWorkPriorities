@@ -56,6 +56,11 @@ namespace CrewWorkPriorities
         /// <summary>The crew asks (the list it asks about needs &lt;StockFixes ledger advisebuy&gt;; the answer needs chat to be read, &lt;HomeFixes requests&gt;).</summary>
         internal static bool On => Settings.Mode == "ask" && PurchaseList.On && Fixes.Requests.On && Config.IsAuthority;
 
+        /// <summary>Defer an optional gear request while a player is deciding on the same purchase.</summary>
+        internal static bool Considering(string item, double now) => On && asked.Count > 0 &&
+            question.State(question.Subject, now, AskFor, 0.0, 0.0) == QuestionState.Waiting &&
+            asked.Any(line => line.Item == item && line.Count > 0);
+
         /// <summary>The question of this docking.</summary>
         private static PlayerQuestion question => Mine.question;
         /// <summary>The lines asked about.</summary>

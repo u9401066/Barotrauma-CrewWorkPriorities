@@ -71,6 +71,11 @@ namespace CrewWorkPriorities
             public double DoorSeen;
             /// <summary>The ladder or the drop it is taking after the leader (Travel.Steps.cs).</summary>
             public FloorStep Step;
+            /// <summary>First indoor crossing only, scoped to this escort and its current room.</summary>
+            public Gap Crossing;
+            public Hull From;
+            public Character Leader;
+            public double NextCrossing;
         }
 
         private static ref ConditionalWeakTable<AIObjectiveGoTo, Exit> exits => ref Mine.exits;

@@ -63,11 +63,13 @@ namespace CrewWorkPriorities
         internal static HashSet<Item> KeptFor(Character character) => new HashSet<Item>(KeptWhy(character).Keys);
 
         /// <summary>The same as <see cref="KeptFor"/>, with the reason each item is kept (in words).</summary>
-        internal static Dictionary<Item, string> KeptWhy(Character character)
+        internal static Dictionary<Item, string> KeptWhy(Character character) => KeptWhy(character, full: false);
+
+        private static Dictionary<Item, string> KeptWhy(Character character, bool full)
         {
             var profile = Config.GetProfile(character);
             if (profile == null || character.Inventory is not CharacterInventory inv || character.AIController is not HumanAIController ai) { return new Dictionary<Item, string>(); }
-            return Kept(character, profile, Loadout.CarryFor(character, profile), ai, inv, full: false);
+            return Kept(character, profile, Loadout.CarryFor(character, profile), ai, inv, full);
         }
 
         private static Dictionary<Item, string> Kept(Character character, Profile profile, IReadOnlyList<CarryEntry> carryList, HumanAIController ai, CharacterInventory inv, bool full)

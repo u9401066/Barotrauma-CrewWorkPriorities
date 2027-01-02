@@ -99,6 +99,7 @@ namespace CrewWorkPriorities
                 us.Objective = null;
                 us.Target = null;
                 us.Source = null;
+                us.Original = null;
             }
             Outfit.Settle(manager, character, now);
             Tidy.Settle(manager, character, now);
@@ -279,9 +280,10 @@ namespace CrewWorkPriorities
             {
                 if (!claimed.Add(entry.Slot)) { continue; }
                 var worn = WornItem(character, entry);
-                if (worn != null && (WearDone(character, entry, worn) || DivingGear.IsDivingGear(worn) || !(entry.Replace || Outfit.Swappable(worn, character)))) { continue; }
+                if (WearDone(character, entry, worn) || (worn != null && !Replaceable(character, entry, worn))) { continue; }
                 if (state.EquipRetry.TryGetValue(entry, out double next) && now < next) { continue; }
                 var item = character.Inventory.FindAllItems(i => entry.Matches(i) && entry.FitsSlot(i) && i.Condition > 0, recursive: true)
+                    .Where(i => Pockets.Accessible(character, i) && !Pockets.ReservedForDuty(character, i, ownWear: true))
                     .OrderByDescending(i => ScoreItem(entry, i))
                     .FirstOrDefault();
                 if (item == null) { continue; }

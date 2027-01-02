@@ -10,6 +10,16 @@ namespace CrewWorkPriorities
     /// <summary>The 2.22.6 additions to the live check: 醫藥 (care on the board), 出艙救援 and 撤離 (the kept carry).</summary>
     internal static partial class DevTest
     {
+        /// <summary>A care hold cannot own the body while a different task owns the lease.</summary>
+        private static void MedicHoldCheck()
+        {
+            Check("醫療待命不壓住另一個已派工作",
+                AIObjectiveStandBy.OwnStandby(new WorkKey(WorkKind.Standby, 7), 7) &&
+                !AIObjectiveStandBy.OwnStandby(new WorkKey(WorkKind.Standby, 7, 1), 7) &&
+                !AIObjectiveStandBy.OwnStandby(new WorkKey(WorkKind.Job, 7, (int)ErrandSource.Sidearm), 7) &&
+                !AIObjectiveStandBy.OwnStandby(new WorkKey(WorkKind.Standby, 1), 7), "同人醫療待命");
+        }
+
         /// <summary>
         /// The 2.22.6 part of the group "醫藥" (§10.3): (a) one Treat task per patient, (b) every "nobody treats" has one stated
         /// reason, (e) every Life plan has its casualty run (NOTES-K1 §3); (d) crisis crafting made only what blocked a Life step.
@@ -17,6 +27,7 @@ namespace CrewWorkPriorities
         private static void CareBoardSmoke()
         {
             CareContinuitySmoke();
+            MedicHoldCheck();
             Check("醫藥：近距只聽見一次新倒地撞擊，昏迷者不能喊話",
                 Awareness.FallHeard(true, true, true, false) && !Awareness.FallHeard(false, true, true, false) &&
                 !Awareness.FallHeard(true, false, true, false) && !Awareness.FallHeard(true, true, false, false) &&

@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         {
             var mainSub = Submarine.MainSub;
             if (!Settings.Second || !GunOn || !FreshLead || mate != null || GunOf(watch) is not Gun own || !CoversLead(own, Walk(watcher, own))) { return; }
-            var bot = Roster.Bots.Where(c => !KeepsSeat(c) && !WorldState.IsCaregiver(c) && (Config.GetProfile(c)?.Watch ?? 1f) > 0f && WorldState.IsAboard(c, mainSub) && Roster.Free(c, MateNeed, "Gunnery.Mate"))
+            var bot = Roster.Bots.Where(c => !DefendingPost(c) && !KeepsSeat(c) && !WorldState.IsCaregiver(c) && (Config.GetProfile(c)?.Watch ?? 1f) > 0f && WorldState.IsAboard(c, mainSub) && Roster.Free(c, MateNeed, "Gunnery.Mate"))
                 .OrderByDescending(c => c.GetSkillLevel(WeaponsSkill)).FirstOrDefault();
             float better = bot == null ? 0f : bot.GetSkillLevel(WeaponsSkill) - watcher.GetSkillLevel(WeaponsSkill);
             if (better <= 0f || better < Settings.SwapSkill) { return; }

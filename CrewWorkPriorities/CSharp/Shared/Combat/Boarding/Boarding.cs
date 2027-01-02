@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority) { return; }
             tick++;
             vesselAt = now;
-            bool on = WorkBoard.IsOn(WorkKind.Boarding);
+            bool on = Escort.Settings.Enabled && WorkBoard.IsOn(WorkKind.Boarding);
             if (on)
             {
                 foreach (var c in Character.CharacterList)

@@ -17,9 +17,10 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            if (!Config.IsAuthority || !Config.Enabled || !Escort.Settings.Enabled) { return; }
+            if (!Config.IsAuthority || !Config.Enabled || (!Escort.Settings.Enabled && !FinishingRescue)) { return; }
             // Priorities are only sorted once a second; the errands change faster than that.
             Evaluate(GameClock.Now);
+            if (FinishingRescue) { ActDrag(); return; }
             if (Charge == null || Charge.Removed) { ClearJobs(); return; }
             if (job != Job.Follow) { ForceWalkTemporarily = false; }
             WatchStuck(GameClock.Now);

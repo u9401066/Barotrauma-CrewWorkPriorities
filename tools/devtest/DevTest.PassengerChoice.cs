@@ -120,6 +120,14 @@ namespace CrewWorkPriorities
                     dose != null && dose.Problem == problem && dose.Medicine == id);
                 if (dose == null) { return; }
                 check("評估與等候答覆時均不授權", dose.Pending() && !Offered());
+                var lost = dose;
+                lost.Interrupted();
+                check("失聯不當作略過，十五秒後可複診且舊回覆無效", chart.Dose == null && chart.AskAfter == 0 &&
+                    Math.Abs(chart.At + RecheckAfter - GameClock.Now - 15) < 0.01 && !lost.Answer(1) && !Offered());
+                chart.At = GameClock.Now;
+                dose = Ask();
+                lost.Interrupted();
+                check("遲到的舊中斷不撤回新請示", dose != null && dose.Pending() && chart.Dose == dose && !Offered());
                 check("拒絕時不給藥，同傷情複查不再問，重送同意也無效", !dose.Answer(2) && !dose.Answer(1) && !Offered() && Ask() == null);
                 // Independent replies to the same clinical fixture.
                 chart = charts[patient] = new Chart { At = GameClock.Now };
@@ -132,6 +140,8 @@ namespace CrewWorkPriorities
                 problem.Strength = 40f;
                 dose = Ask();
                 check("肯定答覆後同幀重查可用，重複評分不消耗", dose.Answer(1) && Offered() && Offered() && !Keeps(patient, medic, id));
+                dose.Interrupted();
+                check("已核准後收到遲到的中斷不撤銷許可", dose.Granted && Offered());
                 check("許可不外溢至其他人、藥品或份數", !AllowedDose(medic, medic, id, 1) && !AllowedDose(patient, patient, id, 1) &&
                     !AllowedDose(patient, medic, "morphine".ToIdentifier(), 1) && !AllowedDose(patient, medic, id, 2));
                 TreatPatches.TypesPostfix(dose.Copy, medic, patient, default, false);

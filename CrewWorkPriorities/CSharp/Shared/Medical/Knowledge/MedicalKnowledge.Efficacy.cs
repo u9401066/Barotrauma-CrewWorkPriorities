@@ -184,6 +184,19 @@ namespace CrewWorkPriorities
             }
             if (low == null) { return; }
             int rank = Rank(kind);
+            // The same higher-ranked remedy is often compared with several candidates. Cache only the effect
+            // for this limb and this call. Re-read the score (earlier adjustments matter), never cache a decision.
+            Dictionary<(Identifier, Affliction), float> factors = null;
+            float Effect(Identifier item, Affliction a)
+            {
+                if (low.Count < 2) { return Factor(item, a, health, limb, null, steps: false); }
+                factors ??= new Dictionary<(Identifier, Affliction), float>();
+                if (!factors.TryGetValue((item, a), out float effect))
+                {
+                    factors[(item, a)] = effect = Factor(item, a, health, limb, null, steps: false);
+                }
+                return effect;
+            }
             foreach (var f in low)
             {
                 float scale = 1f;
@@ -196,7 +209,7 @@ namespace CrewWorkPriorities
                     foreach (var (item, value) in suitability)
                     {
                         if (value <= 0f || Rank(TreatmentOrigin(item, a.Identifier)) <= rank) { continue; }
-                        float score = value * Factor(item, a, health, limb, null, steps: false);
+                        float score = value * Effect(item, a);
                         if (score > proven && had(item)) { proven = score; }
                     }
                     if (proven > 0f) { scale = Math.Min(scale, Efficacy.ForeignScale(suitability[f], own, proven, weight)); }

@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
             public double LastWalking;
             public double Walked;
             public int Level;
+            public double NextHatchCheck = 2.5;
         }
 
         private static Dictionary<Character, State> states => Mine.states;
@@ -62,6 +63,12 @@ namespace CrewWorkPriorities
             }
             state.LastWalking = now;
             state.Walked += delta;
+            if (state.Level == 0 && state.Walked >= state.NextHatchCheck && character.IsClimbing)
+            {
+                // A door may still be opening at the first check. Advance at most once per stall.
+                state.NextHatchCheck = state.Walked + 0.75;
+                if (AdvanceHatch(character, ai)) { state.NextHatchCheck = double.PositiveInfinity; return; }
+            }
             // Following someone: they're getting away. Where a push has freed someone before, there is nothing to find out; but
             // who keeps snagging there all the same goes the long way (what lies there, a way round, cutting through).
             bool known = state.Level == 0 && hotspots.Count > 0 && character.CurrentHull != null && HotAt(position)?.Pushed == true && Times(character, position, now) < EarlyPushes;
@@ -139,6 +146,33 @@ namespace CrewWorkPriorities
                 Log($"{where}｜重新規劃路線仍無效 → 放棄這個目標，改做別的（重要目標稍後重試）");
             }
             states.Remove(character);
+        }
+
+        /// <summary>A stalled climber within a metre of the open hatch can aim at the next rung on the same ladder.</summary>
+        internal static bool CanPassHatch(bool open, bool sameLadder, bool safe, float side, float height, float rise) =>
+            open && sameLadder && safe && System.Math.Abs(side) <= 30f && System.Math.Abs(height) <= 100f &&
+            (height * rise >= 0f || System.Math.Abs(height) <= 35f) && System.Math.Abs(height + rise) <= 260f &&
+            System.Math.Abs(rise) >= 65f && System.Math.Abs(rise) <= 240f;
+
+        private static bool AdvanceHatch(Character bot, HumanAIController ai)
+        {
+            if (!Travel.Settings.Unsnag || !bot.IsClimbing || bot.InWater || bot.SelectedCharacter != null ||
+                bot.SelectedBy != null || bot.CurrentHull == null || !WorldState.IsCrewSub(bot.Submarine)) { return false; }
+            var path = ai.PathSteering?.CurrentPath;
+            if (path == null || path.Unreachable || path.Finished) { return false; }
+            var node = path.CurrentNode;
+            var next = path.NextNode;
+            if (node?.ConnectedDoor is not Door hatch || node.Ladders == null || next?.CurrentHull is not Hull to ||
+                node.Submarine != bot.Submarine || next.Submarine != bot.Submarine || next.ConnectedDoor != null ||
+                System.Math.Abs(next.Position.X - node.Position.X) > 25f) { return false; }
+            var offset = node.WorldPosition - bot.WorldPosition;
+            bool clear = to.FireSources.Count == 0 && to.LethalPressure <= 0f && to.WaterPercentage < 35f &&
+                to.OxygenPercentage >= 30f && !ai.UnsafeHulls.Contains(to);
+            if (!CanPassHatch(hatch.IsOpen && node.ConnectedGap?.Open >= 0.9f, node.Ladders == next.Ladders, clear,
+                offset.X, offset.Y, next.Position.Y - node.Position.Y) || !bot.CanSeeTarget(next)) { return false; }
+            // Do not move the character or open a door. Vanilla retains the path and controls the climb.
+            path.SkipToNextNode();
+            return true;
         }
 
         /// <summary>A way around whatever its body is pressed against: to its target when that is right here, else to the node it is heading for.</summary>

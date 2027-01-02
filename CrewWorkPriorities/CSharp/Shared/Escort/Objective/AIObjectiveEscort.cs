@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         public Character Dragging => IsDragging ? drag.Patient : null;
         /// <summary>Dragging the downed charge (or a crewmate) home right now.</summary>
         public bool IsDragging => job == Job.Drag && drag != null && subObjectives.Contains(drag) && !drag.Finished;
-        public bool OnStandby => phase is Phase.Standby or Phase.Idle;
+        public bool OnStandby => phase is Phase.Standby or Phase.Idle || (!Escort.Settings.Enabled && !FinishingRescue);
         public bool IsOut => phase is Phase.Gather or Phase.Follow;
         /// <summary>The charge is away (in the water, a wreck, a ruin…) and the escort with them.</summary>
         public bool InField => phase == Phase.Follow;

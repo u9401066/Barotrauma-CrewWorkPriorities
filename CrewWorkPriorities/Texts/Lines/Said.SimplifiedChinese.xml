@@ -277,6 +277,7 @@
   <cwptext.3ef3efcc>[0] 刚接手（[1] 秒内不换人，covertenure）</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
   <cwptext.3bb8aae8>接回倒下的 [0]（[1]）</cwptext.3bb8aae8>
+  <cwptext.884607a8>增援等候期满</cwptext.884607a8>
   <cwptext.a93fdf56>不需要再派人</cwptext.a93fdf56>
   <cwptext.ab820972>船外支援 [0]（[1]）</cwptext.ab820972>
   <cwptext.e303b911>支援人数调低</cwptext.e303b911>
@@ -286,6 +287,10 @@
   <cwptext.a5d539fa>在别的船</cwptext.a5d539fa>
   <cwptext.af0aa30b>在残骸</cwptext.af0aa30b>
   <cwptext.e8eb16ec>在前哨站</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterParty.cs -->
+  <cwptext.569359b4>威胁已清除</cwptext.569359b4>
+  <cwptext.7a8b4395>敌情中断，增援等候期满</cwptext.7a8b4395>
+  <cwptext.dd9602fd>现场人手已足够</cwptext.dd9602fd>
   <!-- Combat/Boarding/Boarding.WaterWay.cs -->
   <cwptext.7b554dbd>船外增援关闭</cwptext.7b554dbd>
   <cwptext.a8c90130>不需要支援了</cwptext.a8c90130>
@@ -325,6 +330,8 @@
   <cwptext.fa105952>没瞄准</cwptext.fa105952>
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwptext.49d034e6>自己</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.PostHelp.cs -->
+  <cwptext.f4dbb727>掩护</cwptext.f4dbb727>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwptext.513bab98>近身</cwptext.513bab98>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
@@ -954,7 +961,6 @@
   <cwptext.6e94888c>待命</cwptext.6e94888c>
   <cwptext.88b601a4>救治</cwptext.88b601a4>
   <cwptext.99cbeae7>母港工作</cwptext.99cbeae7>
-  <cwptext.f4dbb727>掩护</cwptext.f4dbb727>
   <cwptext.fd812fa0>拖出</cwptext.fd812fa0>
   <!-- Domain/Supply/SupplyRules.cs -->
   <cwptext.151535da>上锁</cwptext.151535da>
@@ -1046,7 +1052,7 @@
   <cwptext.db869662>，约 [0] 秒后昏迷</cwptext.db869662>
   <cwptext.dc0144fc>约 [0] 秒后就动不了，</cwptext.dc0144fc>
   <cwptext.f4d17550>[0] 撑不住了（[1][2]），这里没有能治的，船在 [3] 米外：现在回船！倒下的话我拖他。</cwptext.f4d17550>
-  <!-- Escort/Order/Escort.Patches.cs -->
+  <!-- Escort/Order/Escort.Recall.cs -->
   <cwptext.3d496446>收到，我先回船上。</cwptext.3d496446>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwptext.aac94e54>护卫</cwptext.aac94e54>
@@ -1182,17 +1188,18 @@
   <cwptext.af5b8092>没有药；传送病：别再传送，会非常慢地自己退</cwptext.af5b8092>
   <cwptext.e89096c2>不是治疗：扫描器对人没有作用；传送装置会把被使用的人传回潜艇并造成传送病</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
-  <cwptext.9fd1a818>没有任何物品清得掉这种寄生虫；50 以下每秒自己退 0.1</cwptext.9fd1a818>
-  <cwptext.ed7ae94e>皮虫正在变异，请提醒附近同伴</cwptext.ed7ae94e>
-  <cwptext.9775f248>头部遭寄生，请立即呼叫同伴协助移除</cwptext.9775f248>
-  <cwptext.788f71ab>皮虫感染低于 100 时，皮虫净可能减轻黑毒，也可能伤害共生者</cwptext.788f71ab>
-  <cwptext.b3f1b9cf>激光步枪止血需要弹匣，成功也会造成烧伤，由玩家决定是否使用</cwptext.b3f1b9cf>
   <cwptext.5ec56f48>寄生虫感染不一定会自行消退，请留意失血和内伤</cwptext.5ec56f48>
+  <cwptext.9fd1a818>没有任何物品清得掉这种寄生虫；50 以下每秒自己退 0.1</cwptext.9fd1a818>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>火药：物品误设成可以在健康界面使用，用在人身上会当场爆炸（半径 2.5 米烧伤 80、晕眩 6）</cwptext.2b12e771>
+  <!-- Integrations/EKMods/medical.xml -->
+  <cwptext.b3f1b9cf>激光步枪止血需要弹匣，成功也会造成烧伤，由玩家决定是否使用</cwptext.b3f1b9cf>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>会烧人或感染的化学武器材料（标了 medical、可以在健康界面用），不是药</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.788f71ab>皮虫感染低于 100 时，皮虫净可能减轻黑毒，也可能伤害共生者</cwptext.788f71ab>
+  <cwptext.9775f248>头部遭寄生，请立即呼叫同伴协助移除</cwptext.9775f248>
+  <cwptext.ed7ae94e>皮虫正在变异，请提醒附近同伴</cwptext.ed7ae94e>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>病历平板不是治疗：用在病人身上只会替使用者打开病历（bot 没有画面，什么都不会发生）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1848,6 +1855,7 @@
   <cwptext.570f069c>太远</cwptext.570f069c>
   <cwptext.6930ebb4>没有可用的装备</cwptext.6930ebb4>
   <cwptext.a7165636>没有可用的[0]</cwptext.a7165636>
+  <cwptext.f15e08c8>先抬人</cwptext.f15e08c8>
   <cwptext.ff5b207f>不在相连的船上</cwptext.ff5b207f>
   <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
   <cwptext.1072cf25>不能切这扇门</cwptext.1072cf25>
@@ -2377,8 +2385,9 @@
   <cwptext.e23bbe16>没有医官</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>等了 [0] 分钟没人来开刀，我先回去工作。</cwptext.9851edea>
-  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
   <cwptext.3ada593d>[0] 正在处理</cwptext.3ada593d>
+  <cwptext.f5c6d4a5>身上已有开着的切口（不是 bot 开的），不碰</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>停滞袋、船外或不是船员</cwptext.33388bb0>
   <cwptext.398a41a4>在病床旁，但还没有 safesurgery</cwptext.398a41a4>
@@ -2392,7 +2401,6 @@
   <cwptext.9bfcf48a>就地替玩家开刀要昏迷够深（[0]，要 0.5）</cwptext.9bfcf48a>
   <cwptext.a34f2118>是玩家（要躺上或站到病床、手术台旁，或已经倒下）</cwptext.a34f2118>
   <cwptext.bdc33be7>房间不安全（[0]）</cwptext.bdc33be7>
-  <cwptext.f5c6d4a5>身上已有开着的切口（不是 bot 开的），不碰</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
   <cwptext.0223f272>医官自己受伤</cwptext.0223f272>
   <cwptext.0b3c35c2>病人醒来了（撑开的部位没有保护）</cwptext.0b3c35c2>

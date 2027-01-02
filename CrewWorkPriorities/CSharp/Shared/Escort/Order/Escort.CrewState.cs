@@ -18,9 +18,11 @@ namespace CrewWorkPriorities
         {
             public const int Slot = 55;
             public readonly Dictionary<Character, Sortie> sorties = new Dictionary<Character, Sortie>();
+            public readonly List<(Sortie Hand, int Rank)> waterHands = new List<(Sortie, int)>();
+            public readonly List<BoardLease> escortLeases = new List<BoardLease>();
             public readonly Dictionary<Character, int> outstanding = new Dictionary<Character, int>();
             public readonly List<Character> offRoll = new List<Character>();
-            public readonly Dictionary<Character, double> lastNeed = new Dictionary<Character, double>();
+            public readonly HashSet<(Character Bot, Character Charge)> declined = new HashSet<(Character, Character)>();
             public readonly Dictionary<Character, double> nextSend = new Dictionary<Character, double>();
             public readonly Dictionary<Character, double> noneNoted = new Dictionary<Character, double>();
             public readonly List<Character> partyFoes = new List<Character>();

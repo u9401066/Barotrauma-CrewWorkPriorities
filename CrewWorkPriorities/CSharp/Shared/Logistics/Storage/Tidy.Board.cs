@@ -75,8 +75,14 @@ namespace CrewWorkPriorities
             var item = state.Want;
             var target = state.WantTarget;
             if (target == null || target.Removed || state.WantBox == null) { return null; }
+            if (!StillSpare(state, item, now, granting: true))
+            {
+                state.Want = state.WantTarget = null;
+                state.WantBox = null;
+                return null;
+            }
             // 2.26.0: chosen up to two scans ago: gone, or spoken for by now, and another is asked for before anybody sets out.
-            if (!Storage.HasPlace(state.WantBox, item, bot))
+            if (!HomeScope.MayStore(item, target) || Storage.InTransit(target) || !Storage.HasPlace(state.WantBox, item, bot))
             {
                 state.WantBox = Storage.HomeFor(item, bot);
                 state.WantTarget = target = state.WantBox?.Item;
@@ -86,6 +92,7 @@ namespace CrewWorkPriorities
                     return null;
                 }
             }
+            if (!StackCanGo(item, target)) { return null; }
             var objective = new AIObjectiveMoveItem(bot, item, manager, null, state.WantBox)
             {
                 TakeWholeStack = true,
@@ -100,6 +107,7 @@ namespace CrewWorkPriorities
             state.Objective = objective;
             state.Item = item;
             state.Target = target;
+            state.ReturnBox = state.WantBox;
             state.Started = now;
             state.TimedOut = false;
             state.StartGap = Vector2.Distance(bot.WorldPosition, target.WorldPosition);
@@ -112,6 +120,42 @@ namespace CrewWorkPriorities
             return act;
         }
 
+        /// <summary>Freeing a slot only makes sense while the same stack is in the main inventory and still blocks it.</summary>
+        internal static bool ReturnSlot(bool makingRoom, bool mainInventory, bool hasRoom, InvSlotType slot) =>
+            slot == InvSlotType.Any && (!makingRoom || (mainInventory && !hasRoom));
+
+        /// <summary>Recheck every stack member at grant and after interruptions. Only rebuild the loadout at grant.</summary>
+        private static bool StillSpare(State state, Item item, double now, bool granting)
+        {
+            var bot = state.Bot;
+            if (!Config.IsManagedBot(bot) || !Pockets.Accessible(bot, item) || bot.HasEquippedItem(item) ||
+                item.ParentInventory is not Inventory source || source.Locked || bot.Inventory is not CharacterInventory inv) { return false; }
+            int slot = source.FindIndex(item);
+            if (slot < 0 || slot >= source.Capacity || !ReturnSlot(state.FreeSlot, source == inv, state.FreeSlot && Pockets.FreeAnySlots(inv) > 0,
+                source == inv ? inv.SlotTypes[slot] : InvSlotType.Any)) { return false; }
+            var unit = new CarryLedger.Unit(item, item.Container, source, slot);
+            var kept = granting ? KeptWhy(bot, state.FreeSlot) : null;
+            return CarryLedger.UnitKeptBy(bot, unit, kept, now) == null;
+        }
+
+        /// <summary>A mixed stack can have goods from both the station and the ship. No member may cross that boundary.</summary>
+        private static bool StackCanGo(Item item, Item target)
+        {
+            if (target == null || target.Removed || Storage.InTransit(target) || item?.ParentInventory is not Inventory source) { return false; }
+            int slot = source.FindIndex(item);
+            if (slot < 0 || slot >= source.Capacity) { return false; }
+            foreach (var member in source.GetItemsAt(slot))
+            {
+                if (!HomeScope.MayStore(member, target)) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>A different inventory, including another crew member's bag, is never a successful return.</summary>
+        private static bool AtDestination(State state) =>
+            state.Target != null && !state.Target.Removed && state.ReturnBox?.Item == state.Target &&
+            Executor.Delivered(state.Item, state.ReturnBox) && !Storage.InTransit(state.Target);
+
         /// <summary>
         /// The run's own stop after 180 s: a timeout while it was the bot's current work (a failure), else it waited behind
         /// other work all that time (called away, not a failure). 2.26.0: or its place is gone: it keeps the thing.
@@ -120,7 +164,11 @@ namespace CrewWorkPriorities
         {
             // 2.26.2: a player is at its pockets, or was a moment ago: called away.
             if (state.Objective != null && Armory.LeftBe(state.Bot) is string left) { return left; }
-            if (state.Objective != null && Storage.LostPlace(state.Target, state.Item, state.Bot) is string lost) { return lost; }
+            if (state.Objective != null && !AtDestination(state))
+            {
+                if (!StillSpare(state, state.Item, GameClock.Now, granting: false) || !StackCanGo(state.Item, state.Target)) { return "物資已換手、另有用途或歸還地點有變"; }
+                if (Storage.LostPlace(state.Target, state.Item, state.Bot) is string lost) { return lost; }
+            }
             if (state.Objective == null || GameClock.Now - state.Started < TripTimeout) { return null; }
             var manager = (state.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             state.TimedOut = manager?.CurrentObjective == state.Objective;

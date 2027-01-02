@@ -229,6 +229,22 @@ namespace CrewWorkPriorities
                 Vector2.DistanceSquared(character.WorldPosition, patient.WorldPosition), character.ID);
         }
 
+        /// <summary>A conscious mate in trouble at a site need not collapse before a spare escort can help.
+        /// The contact, range, available treatment and single-responder checks still apply.</summary>
+        internal static bool MateBackup(bool down, bool field, bool urgent, bool treating, bool available) =>
+            down || (field && available && (urgent || treating));
+
+        private bool CoversMate(Character patient, bool urgent)
+        {
+            if (patient == Charge || Role == EscortRole.Medic || patient.IsIncapacitated) { return true; }
+            bool field = patient.CurrentHull is Hull hull && HomeScope.PlaceOf(hull.Submarine) == HomePlace.Away;
+            bool available = !Hampered(character) && !Triage.OffDuty(character) && !Supplies.IsLeaving(character) && !TeamRecalled &&
+                job is not (Job.Suit or Job.Drag or Job.GiveAir or Job.Avoid) &&
+                objectiveManager.CurrentObjective is not (AIObjectiveCombat or AIObjectiveFindSafety) &&
+                (Treating == null || Treating == patient);
+            return MateBackup(patient.IsIncapacitated, field, urgent, Treating == patient, available);
+        }
+
         private bool TakesCare(Character patient, double now, List<AIObjectiveEscort> team)
         {
             if (Casualty.Bedside(patient) is Character hand && hand != character) { return false; }
@@ -237,7 +253,7 @@ namespace CrewWorkPriorities
             var mine = CareOrder(patient, urgent);
             foreach (var other in team)
             {
-                if (other == this || (patient != Charge && !patient.IsIncapacitated && other.Role != EscortRole.Medic)) { continue; }
+                if (other == this || !other.CoversMate(patient, urgent)) { continue; }
                 if (other.CareOrder(patient, urgent).CompareTo(mine) >= 0 || !other.CanAttend(patient, now)) { continue; }
                 if (other.Treating == patient && other.objectiveManager.CurrentObjective == other) { return false; }
                 // Another role with a lower care threshold might not even start this rescue.
@@ -254,7 +270,7 @@ namespace CrewWorkPriorities
             return patient == Charge ? Math.Min(Escort.Settings.Care, Patients.CareThreshold(objectiveManager, character, Charge)) : TeamCare;
         }
 
-        /// <summary>The charge, plus hurt crewmates for a medic or a downed crewmate for backup.</summary>
+        /// <summary>The charge, a medic's teammates and any mate eligible for emergency backup.</summary>
         private Character PickPatient(double now, List<AIObjectiveEscort> team)
         {
             var candidates = Escort.MatesOf(Charge);
@@ -265,9 +281,9 @@ namespace CrewWorkPriorities
             foreach (var who in candidates)
             {
                 if (who == null || who.Removed || who.IsDead) { continue; }
-                if (who != Charge && Role != EscortRole.Medic && !who.IsIncapacitated) { continue; }
+                if (!CanAttend(who, now) || !CoversMate(who, Triage.Critical(who))) { continue; }
                 bool current = Treating == who;
-                if (!CanAttend(who, now) || !NeedsCare(who, current ? 100f : CareLimit(who)) || !TakesCare(who, now, team)) { continue; }
+                if (!NeedsCare(who, current ? 100f : CareLimit(who)) || !TakesCare(who, now, team)) { continue; }
                 if (current) { keep = true; }
                 // Whoever has the least time left.
                 double rank = Triage.Rank(who);

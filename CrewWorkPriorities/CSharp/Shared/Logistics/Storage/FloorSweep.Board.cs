@@ -40,6 +40,12 @@ namespace CrewWorkPriorities
             public Item Bag;
             /// <summary>The cabinet it goes to.</summary>
             public Item Target;
+            /// <summary>One candidate (including none) shared by bidders for this floor item.</summary>
+            public Item Preview;
+            /// <summary>When to try a fresh home search; the actual slot is rechecked for each bid.</summary>
+            public double ProbeAfter;
+            /// <summary>Give a different key holder first try next scan after a personal miss.</summary>
+            public Character Missed;
             /// <summary>The run's objective.</summary>
             public AIObjective Objective;
             /// <summary>When the run started.</summary>
@@ -148,8 +154,40 @@ namespace CrewWorkPriorities
             if (!CanCarry(bot, inv, s.Item)) { return Appraisal.Blocked("身上放不下"); }
             if (s.Bot != bot && !Storage.MayPut(bot, s.Item, GameClock.Now)) { return Appraisal.Blocked("打不開能放它的櫃子"); }
             var hull = s.Item.CurrentHull ?? s.Item.Container?.CurrentHull;
+            if (s.Bot == null && !BidPlace(bot, s, hull, GameClock.Now)) { return Appraisal.Blocked("沒有地方放"); }
             return BoardJobs.ChoreAppraisal(bot, hull, Weights.Default.DefaultWork, WorkClass.Chore, s.Item.ID);
         }
+
+        /// <summary>
+        /// MayPut only remembers openers by kind. Probe once per floor scan, not once per bot, and never
+        /// promise space on a bid. A grant still runs PlaceFor for the winner's own home and current rules.
+        /// </summary>
+        private static bool BidPlace(Character bot, Sweep s, Hull hull, double now)
+        {
+            if (!Storage.Settings.Enabled) { return false; }
+            if (now >= s.ProbeAfter)
+            {
+                if (s.Missed == bot && now < s.ProbeAfter + 1.1) { return false; }
+                s.ProbeAfter = now + ScanInterval;
+                s.Preview = Storage.ContainerFor(bot, s.Item);
+                // A lock or a failed route can be personal. Never record a failed trip for an unawarded bid.
+                s.Missed = s.Preview == null && !Storage.RoomPromised(s.Item) && !Storage.KnownNoPlace(s.Item) ? bot : null;
+            }
+            return SlotReady(bot, s.Item, hull, s.Preview);
+        }
+
+        /// <summary>A live slot, including cargo exclusions and incoming trips, on a reachable second leg.</summary>
+        private static bool SlotReady(Character bot, Item item, Hull from, Item target)
+        {
+            if (target == null || target.Removed || target == item.Container || target.CurrentHull == null) { return false; }
+            bool open = !Storage.Unreachable(bot, target) && target.IsInteractable(bot) && target.HasAccess(bot);
+            return CanBidSlot(open, open && Storage.HasPlace(target.GetComponent<ItemContainer>(), item, bot),
+                HullChart.Seconds(from, target.CurrentHull));
+        }
+
+        /// <summary>A cached opener alone cannot qualify a trip.</summary>
+        internal static bool CanBidSlot(bool open, bool unclaimed, float seconds) =>
+            open && unclaimed && seconds >= 0f && seconds < float.PositiveInfinity;
 
         /// <summary>
         /// The grant (or the old pick): the item still due and not being carried, fewer than <see cref="MaxJobs"/> other
@@ -169,6 +207,7 @@ namespace CrewWorkPriorities
                 if (!Storage.RoomPromised(item)) { FailMemory.Note(bot, KeyOf(item), EndCause.NoPlace, now, "沒有地方放", (float)FailBackoff); }
                 return null;
             }
+            if (!SlotReady(bot, item, item.CurrentHull ?? item.Container?.CurrentHull, target)) { return null; }
             var bag = item.ParentInventory != null ? item.Container : null;
             // A move of our own, like reshelving: picks it up (into the hands if it only goes there) and puts it in.
             var objective = new AIObjectiveMoveItem(bot, item, manager, null, target.GetComponent<ItemContainer>())

@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             TryAddSubObjective(ref goTo,
                 () => new AIObjectiveGoTo(target, character, objectiveManager, repeat: true, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: CloseEnough)
                 {
-                    AllowGoingOutside = true,
+                    AllowGoingOutside = false,
                     SpeakIfFails = false,
                     DebugLogWhenFails = false
                 },

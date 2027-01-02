@@ -1,43 +1,38 @@
-[b]2.28.5 · Mod update checks[/b]
+[b]2.28.6 · Crew handovers and gear requests[/b]
 
-[b]Mod changes[/b]
-The host saves a baseline on first use. After mod updates, restart and run F3 → cwp_mods. Check reports/mod-impact.txt for item IDs, tags, recipes, medical effects, components and the CWP features worth testing. XML only. Scripts are outside its scope.
+[b]New[/b]
+Open F3 and enter cwp_board goals supply to see pending gear requests. Crew check existing orders before asking. In Logistics, you can protect gear you gave them and change how long they wait after an approval or a skip. The default is 180 seconds.
 
-EK laser cautery is left to players. Barotraumatic parasite reports now distinguish the two conditions. Improved Husks reports warn about symbiosis risks.
+[b]Improved[/b]
+Crew hold on to tools for interrupted work. A courier checks that the recipient actually has the item before reporting success. Use cwp_carry to see why an item is being kept.
 
-[b]Gear comparison[/b]
-Hover over a shop purchase or fabrication recipe to compare base stats with similar gear in use. Disable the card under Logistics.
-
-[b]Crew coordination[/b]
-Urgent crafting and medicine pickup now appear under the patient's care goal. Routine stock stays with the clinic. Runners recheck station welding fuel before pickup and release stale claims.
-
-A runner already carrying out a turret supply order gets up to 15 seconds to finish in a safe room after a boss warning. A known breach, flooding, poor air or pressure risk takes priority.
-
-[b]Decisions[/b]
-Routine requests wait for a crew introduction. Urgent questions keep their existing timing. Comparison cards leave the reply buttons clear.
+[b]Fixed[/b]
+A requested hand-only crate can be set down safely nearby. The courier says where it was left. Ordinary supplies stay with the courier if your pack is full.
+Ore and last-dose questions go to a player who can receive them. If the recipient disconnects, the medic can review the case again after 15 seconds. Cargo requests still respect command permissions.
+Gunners can leave a threatened periscope and call for cover. Bots in the way can duck or step aside. The shooter checks again before firing. Players keep control of their movement.
+Outside escorts follow the player in danger, check air and pressure protection, and account for guards already on the way.
+Qualified medics can take surgery cases from standby. On a detached station, nearby escorts can aid conscious teammates in critical condition.
 
 [b]Before updating[/b]
-Use the same version on server and clients. Comparisons need client-side LuaCs C#. A dash means no reliable comparison. Talents and scripted effects can change actual results.
+Run the same version on the server and clients. In solo play use your own settings. In multiplayer the server runs crew tasks. Surgery still depends on supplies, patient condition and a safe place to operate.
 
-[b]2.28.5 模組更新檢查[/b]
+[hr]
+[b]2.28.6 · 船員交接與裝備請製[/b]
 
-[b]模組變更[/b]
-單人遊戲或伺服器首次執行會建立基準。模組更新後重啟，在 F3 輸入 cwp_mods。reports/mod-impact.txt 列出物品 ID、標籤、配方、醫療效果與元件的變動，並建議複查相關 CWP 功能。只檢查 XML，未涵蓋腳本。
+[b]新增[/b]
+按 F3 輸入 cwp_board goals supply，查看哪些裝備正在等你決定。船員請製前會核對既有訂單。後勤設定可保留你送給船員的穿戴裝備，並調整同意或略過後再次詢問的間隔，預設 180 秒。
 
-船員不會自動拿 EK 雷射步槍止血，玩家仍可使用。Barotraumatic 的兩種寄生狀態分開說明。Improved Husks 的黑毒提示補充共生風險。
+[b]改善[/b]
+工作中斷時，船員會留住還要用的工具。跑腿的船員確認對方真的收到物品，才會回報完成。用 cwp_carry 可查看保留原因。
 
-[b]裝備比較[/b]
-滑鼠停在商店購買列或製造配方，對照身上同類裝備的基礎數值和差值。可在「後勤」關閉。
-
-[b]分工[/b]
-急製藥物、領取成品與救護按同一位患者追蹤，日常備藥仍歸診所。取用站點焊料前再查存量，條件改變就釋放認領。
-
-送彈途中響起強敵預警，若船艙安全，原送彈員最多可先用 15 秒完成交付。已知破口、進水、缺氧或壓力風險會讓自救優先。
-
-[b]請示[/b]
-一般請示先由船員發話，急件照原時機處理。比較卡會避開回覆按鈕。
+[b]修正[/b]
+你點名要的手持大箱可在安全時放在腳邊，船員會說明落點。一般物品遇到背包已滿仍由船員保管。
+拆礦和乘客用藥改找能收到視窗的玩家。若請示中斷，醫官最快 15 秒後可重新評估。貨架騰位仍會核對指揮權限。
+砲手遭近身攻擊時可離開潛望鏡並呼叫掩護。擋住射線的船員會嘗試蹲低或讓路，射手重新確認安全才開火。玩家仍自行移動。
+離船增援會跟隨實際遇險的玩家，核對供氧與耐壓，並計入已出動的護衛。
+合格醫官可從待命轉入手術。未靠接的站點內，附近的護衛也能協助仍清醒的危重隊友。
 
 [b]更新提醒[/b]
-主機與玩家請使用同版。比較功能需用戶端開啟 LuaCs C#。橫線代表無法可靠比較，天賦和腳本可能改變實際效果。
+主機與所有玩家請使用相同版本。單人遊戲沿用自己的設定，多人遊戲由伺服器執行船員任務。手術仍要符合器材、病況及現場安全條件。
 
 [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md]Full changes[/url] · [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md]完整紀錄[/url]

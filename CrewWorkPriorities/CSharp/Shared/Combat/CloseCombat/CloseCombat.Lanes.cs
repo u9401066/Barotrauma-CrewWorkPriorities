@@ -162,7 +162,8 @@ namespace CrewWorkPriorities
                 // guard emptied an SMG into a boarder 1.6 m away while an assistant fought it hand to hand; 15 hits, dead).
                 if (component is RangedWeapon && Settings.TooClose && TooClose(c, enemy, muzzle, heading))
                 {
-                    inLane.Add((c, false));
+                    // Too close to fire past even if the head drops. Require a real step.
+                    inLane.Add((c, true));
                     tangled = true;
                     continue;
                 }
@@ -172,7 +173,7 @@ namespace CrewWorkPriorities
             if (inLane.Count == 0) { return null; }
             float accepted = AcceptedRisk(crowd, Settings.FriendlyRisk, Settings.CrowdRisk);
             // A player, the one escorted, someone down, anyone next to the muzzle or the target: no chance at all is taken (2.20.2).
-            if (tangled || (accepted > 0f && inLane.Any(f => NoRisk(bot, f.C, muzzle)))) { accepted = 0f; }
+            if (tangled || LaneRequested(bot) || (accepted > 0f && inLane.Any(f => NoRisk(bot, f.C, muzzle)))) { accepted = 0f; }
             if (component is RangedWeapon gun && accepted > 0f &&
                 Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length, crowd) <= RiskPerShot(gun, accepted))
             {

@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
 
         private static int Pack(Character character, CharacterInventory inv, int max, double now)
         {
-            var bags = Bags(character, inv);
+            var bags = PackingBags(character, inv);
             if (bags.Count == 0) { return 0; }
             HashSet<Item> kept = null;
             int moves = 0;
@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
         {
             if (character?.Inventory is not CharacterInventory inv || item == null || item.Removed) { return false; }
             if (item.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(item)) { return true; }
-            return Settings.Enabled && BestBag(Bags(character, inv), item, out _) != null;
+            return Settings.Enabled && BestBag(PackingBags(character, inv), item, out _) != null;
         }
 
         /// <summary>Empty slots in the bot's bags that take ordinary small items.</summary>
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv) { return 0; }
             int free = 0;
-            foreach (var bag in Bags(character, inv))
+            foreach (var bag in PackingBags(character, inv))
             {
                 for (int i = 0; i < bag.Inventory.Capacity; i++)
                 {
@@ -152,11 +152,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A claimed item is not a spare, even in a kit, or inside something else offered for loan.</summary>
-        internal static bool Protected(Character bot, Item item) =>
+        internal static bool Protected(Character bot, Item item, bool packing = false) => Protected(bot, item, packing, null);
+
+        private static bool Protected(Character bot, Item item, bool packing, AIObjective ownRun, bool namedUpgrade = false) =>
             bot == null || item == null || item.Removed || item.Illegitimate || item.OrderedToBeIgnored || item.NonInteractable || item.HiddenInGame || item.IsSalvageMissionItem ||
-            Tidy.IsGiven(item, bot) || Surgery.Keeps(item) || Precious.IsPrecious(item) || Escort.IsHaul(item, bot) || Escort.IsKit(item, bot) ||
-            CarryLedger.LiveClaim(bot, item, GameClock.Now) != null || BulkHaul.Claims(item) || Outfit.ReservedBy(item) != null ||
-            Armory.IsIssued(item) || Armory.Promised(item) || Sidearm.Reserved(item) || Sidearm.LockOf(bot) == item;
+            Tidy.IsGiven(item, bot) || (!namedUpgrade && Precious.IsPrecious(item)) || HeldForDuty(bot, item, packing, false, ownRun);
 
         /// <summary>
         /// Open only pockets that packing can actually use. A medicine kit can be inside a belt, but
@@ -174,10 +174,26 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The contents of a packed tool travel with it. Never strip a gift or a supply for another job.</summary>
-        internal static bool CanOffer(Character bot, Item item)
+        internal static bool CanOffer(Character bot, Item item) => CanOffer(bot, item, null);
+
+        /// <summary>Only the claiming task can use its pickup. Other claims, bags and contents stay protected.</summary>
+        internal static bool CanOffer(Character bot, Item item, AIObjective ownRun) => MayMove(bot, item, ownRun, false);
+
+        /// <summary>Reserved special tools stay with their crisis. A tag alone never opts into a precious tool.</summary>
+        internal static bool UpgradeAllowed(bool precious, bool named, bool hasHome) => !precious || (named && !hasHome);
+
+        /// <summary>An explicitly requested tool can be accepted or returned by its fetch trip, never lent on that basis.</summary>
+        internal static bool CanUseUpgrade(Character bot, Item item, AIObjective ownRun, GearEntry entry) =>
+            ownRun is AIObjectiveGetItem fetch && item != null && (fetch.TargetItem == null || fetch.TargetItem == item) &&
+            UpgradeAllowed(Precious.IsPrecious(item), entry.Items.Contains(item.Prefab.Identifier), Precious.HasHome(item)) &&
+            MayMove(bot, item, ownRun, entry.Items.Contains(item.Prefab.Identifier));
+
+        private static bool MayMove(Character bot, Item item, AIObjective ownRun, bool namedUpgrade)
         {
+            if (ownRun is AIObjectiveFabricate run && (run.Started || run.Abandon ||
+                !run.Ingredients.Any(i => ReferenceEquals(i, item)))) { return false; }
             if (bot?.Inventory == null || item == null || item.Removed || bot.HeldItems.Contains(item) ||
-                bot.HasEquippedItem(item) || ItemBans.Banned(item.Prefab) || Protected(bot, item) || !Accessible(bot, item)) { return false; }
+                bot.HasEquippedItem(item) || ItemBans.Banned(item.Prefab) || Protected(bot, item, false, ownRun, namedUpgrade) || !Accessible(bot, item)) { return false; }
             for (var bag = item.Container; bag != null; bag = bag.Container)
             {
                 if (bot.HeldItems.Contains(bag) || Protected(bot, bag)) { return false; }
@@ -221,7 +237,7 @@ namespace CrewWorkPriorities
         /// <summary>Automatic tidying also leaves the hands and items vanilla intends to equip alone.</summary>
         private static bool Packable(Item item, Character character)
         {
-            if (!BagCargo(item) || item.IgnoreByAI(character) || character.HasEquippedItem(item)) { return false; }
+            if (!BagCargo(item) || item.IgnoreByAI(character) || character.HasEquippedItem(item) || KeepInPlace(character, item)) { return false; }
             if (character.AIController is HumanAIController ai && ai.unequippedItems.Contains(item)) { return false; }
             return true;
         }
@@ -231,7 +247,9 @@ namespace CrewWorkPriorities
         {
             if (character?.Inventory is not CharacterInventory inv || item == null || item.Removed) { return false; }
             if (!Settings.Enabled) { return false; }
-            var bag = BestBag(Bags(character, inv), item, out int at);
+            // An explicit hand release may still need the bag to avoid dropping the held item.
+            if (item.ParentInventory == inv && !character.HasEquippedItem(item) && KeepInPlace(character, item)) { return false; }
+            var bag = BestBag(PackingBags(character, inv), item, out int at);
             return Put(bag, item, at, character);
         }
 
@@ -242,7 +260,7 @@ namespace CrewWorkPriorities
         internal static Item PackOne(Character character, params Item[] keep)
         {
             if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv) { return null; }
-            var bags = Bags(character, inv);
+            var bags = PackingBags(character, inv);
             if (bags.Count == 0) { return null; }
             for (int slot = 0; slot < inv.Capacity; slot++)
             {
@@ -266,7 +284,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Use the same actual slot for planning and placement. Fill matching stacks and dedicated slots first.
         /// Prefer a dedicated insert to a mixed bag, preserving ordinary slots for supplies that need them.</summary>
-        private static ItemContainer BestBag(List<ItemContainer> bags, Item item, out int at)
+        private static ItemContainer BestBag(List<ItemContainer> bags, Item item, out int at, bool emptyOnly = false)
         {
             at = -1;
             if (!BagCargo(item)) { return null; }
@@ -284,7 +302,8 @@ namespace CrewWorkPriorities
                     bool ordinary = Storage.Ordinary(bag, i);
                     mixed |= ordinary;
                     var first = bag.Inventory.GetItemAt(i);
-                    if ((first != null && first.Prefab != item.Prefab) || !bag.Inventory.CanBePutInSlot(item, i)) { continue; }
+                    if (!SlotAllowed(InvSlotType.Any, first != null, emptyOnly, first?.Prefab == item.Prefab) ||
+                        !bag.Inventory.CanBePutInSlot(item, i)) { continue; }
                     int rank = (ordinary ? 0 : 4) + (first == null ? 0 : 2);
                     if (rank > score) { score = rank; slot = i; }
                 }

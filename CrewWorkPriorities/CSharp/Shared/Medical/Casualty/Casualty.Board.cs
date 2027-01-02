@@ -33,8 +33,10 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Character Partner(Character patient)
         {
-            if (patient != null && WorkBoard.IsOn(WorkKind.Treat) && OpenWork.CareHolder(Leases.Holder(Patients.TreatKey(patient))) is Character holder &&
-                holder != patient && !IsWounded(holder) && HomeScope.IsAtHome(holder))
+            // Never start a second trip back to the ship while an escort or self-aid is treating someone at a site.
+            if (patient == null || Patients.BeyondReach(patient)) { return null; }
+            if (WorkBoard.IsOn(WorkKind.Treat) && OpenWork.CareHolder(Leases.Holder(Patients.TreatKey(patient))) is Character holder &&
+                holder != patient && !IsWounded(holder) && HomeScope.IsAtHome(holder) && Patients.CanReach(holder, patient))
             {
                 return holder;
             }

@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                     Wear = true,
                     EquipSlotType = wear.Slot,
                     // 2.26.2: nor what somebody gave up for a crewmate (a guard fetched the helmet he had just given away).
-                    ItemFilter = item => wear.FitsSlot(item) && IsRestockSource(item, character) && !Outfit.IsReserved(item, character),
+                    ItemFilter = item => wear.FitsSlot(item) && IsRestockSource(item, character) && !Pockets.ReservedForDuty(character, item, ownWear: true),
                     GetItemPriority = item => ScoreItem(wear, item)
                 };
             }
@@ -90,6 +90,19 @@ namespace CrewWorkPriorities
                     AllowToFindDivingGear = DamageControl.Flooding || IsMedical(entry),
                     ItemFilter = item => entry.Matches(item) && !UnsafeLoad(item) && IsRestockSource(item, character),
                     GetItemPriority = item => ReadyScore(entry, item, character)
+                };
+            }
+            if (!fill && entry is WearEntry requested && objective is AIObjectiveGetItem fetch)
+            {
+                // A player, a rescue or an equipment order can take the slot while the bot walks.
+                var original = WornItem(character, requested);
+                fetch.AbortCondition = _ =>
+                {
+                    var target = fetch.TargetItem;
+                    if (target != null && WornItem(character, requested) == target) { return false; }
+                    return WornItem(character, requested) != original || (original != null && !Replaceable(character, requested, original)) ||
+                        (target != null && (Pockets.ReservedForDuty(character, target, ownWear: true) ||
+                            (target.GetRootInventoryOwner() is Character holder && holder != character)));
                 };
             }
             gs.Objective = objective;
@@ -109,8 +122,12 @@ namespace CrewWorkPriorities
         /// (else vanilla drops them on the floor).
         /// </summary>
         private static bool ComesOff(Character character, WearEntry entry, Item worn) =>
-            !DivingGear.IsDivingGear(worn) && (entry.Replace || Outfit.Swappable(worn, character)) &&
-            worn.AllowedSlots.Contains(InvSlotType.Any) && character.Inventory.IsAnySlotAvailable(worn);
+            Replaceable(character, entry, worn) && worn.AllowedSlots.Contains(InvSlotType.Any) && character.Inventory.IsAnySlotAvailable(worn);
+
+        /// <summary>A profile's replace flag only overrides everyday clothing preferences.</summary>
+        private static bool Replaceable(Character character, WearEntry entry, Item worn) =>
+            entry.Replace ? !DivingGear.IsDivingGear(worn) && !CombatGear.HoldsItem(character, worn) &&
+                !Tidy.IsGiven(worn, character) && !Pockets.ReservedForDuty(character, worn) : Outfit.Swappable(worn, character);
 
         /// <summary>The best thing for the need that our station gives this bot (nobody else on the way to it), the nearest of equals; null: none.</summary>
         private static Item StationPick(Character character, GearEntry entry, bool fill, ItemContainer container) =>

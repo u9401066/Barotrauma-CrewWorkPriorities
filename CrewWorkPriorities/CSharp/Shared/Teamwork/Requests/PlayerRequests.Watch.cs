@@ -20,6 +20,13 @@ namespace CrewWorkPriorities
         public readonly double AskedAt;
         /// <summary>Game seconds of the first answer (NaN: none).</summary>
         public readonly double RepliedAt;
+        /// <summary>When the player cancelled, moved on or left (NaN while an answer is still owed).</summary>
+        public readonly double WithdrawnAt;
+
+        /// <summary>Freeze unanswered time on withdrawal. A genuinely late answer or withdrawal still counts.</summary>
+        internal double ReplyDelay(double now) =>
+            (!double.IsNaN(RepliedAt) ? RepliedAt : !double.IsNaN(WithdrawnAt) ? WithdrawnAt : now) - AskedAt;
+
         /// <summary>Done one way or the other.</summary>
         public readonly bool Closed;
         /// <summary>A bot held one of its leases.</summary>
@@ -32,13 +39,14 @@ namespace CrewWorkPriorities
         public readonly int Loads;
 
         /// <summary>Builds a view.</summary>
-        public RequestView(int serial, string player, string words, double askedAt, double repliedAt, bool closed, bool held, bool reasoned, int delivered, int loads)
+        public RequestView(int serial, string player, string words, double askedAt, double repliedAt, bool closed, bool held, bool reasoned, int delivered, int loads, double withdrawnAt)
         {
             Serial = serial;
             Player = player ?? "";
             Words = words ?? "";
             AskedAt = askedAt;
             RepliedAt = repliedAt;
+            WithdrawnAt = withdrawnAt;
             Closed = closed;
             Held = held;
             Reasoned = reasoned;
@@ -111,7 +119,7 @@ namespace CrewWorkPriorities
         /// <summary>Every request of this round, as the monitor sees it.</summary>
         internal static IEnumerable<RequestView> Requests() =>
             book.Select(r => new RequestView(r.Serial, r.Player?.Name, r.Words, r.AskedAt, r.RepliedAt, r.Closed, r.EverHeld, r.Reasoned,
-                r.Parts.Sum(p => p.Delivered), LoadsOf(r).Count()));
+                r.Parts.Sum(p => p.Delivered), LoadsOf(r).Count(), r.WithdrawnAt));
 
         /// <summary>The refused pick-ups since the last call (the I12 monitor drains them).</summary>
         internal static List<RefusedPickUp> TakeRefusedPickUps()

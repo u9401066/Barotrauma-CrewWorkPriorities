@@ -160,7 +160,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool SourceOk(Item item, Character player)
         {
-            if (HomeScope.Foreign(item)) { return false; }
+            if (HomeScope.Foreign(item) || item.IsSalvageMissionItem ||
+                (!item.AllowedSlots.Contains(InvSlotType.Any) && AIObjectiveDeliver.ProtectedCargo(item))) { return false; }
             if (item.GetComponent<Pickable>() == null || item.GetRootInventoryOwner() is Character) { return false; }
             if (item.GetComponent<Holdable>() is Holdable held && held.Attached) { return false; }
             var place = HomeScope.PlaceOf((item.RootContainer ?? item).Submarine);
@@ -259,6 +260,11 @@ namespace CrewWorkPriorities
             var player = r.Player;
             var objective = new AIObjectiveDeliver(bot, manager, load.Items, player, r.Task == HomeTask.FabHelp ? r.Fabricator : null,
                 Fixes.DeliverPriority.Value, item => TakeGate.May(item, bot, Audit.Mechanism.Request, player));
+            if (r.Task == HomeTask.Deliver && load.BothHands && load.Items.Count == 1)
+            {
+                objective.RequestedCargo = item => !r.Closed && !load.Finished && load.Objective == objective && load.Bot == bot &&
+                    load.Items[0] == item && (r.Client == null || Compat.ClientOf(player) == r.Client);
+            }
             // V1 order: a player's request (chat command) answered (2.22.10 C0 tag)
             manager.AddObjective(objective);
             load.Bot = bot;
@@ -353,7 +359,7 @@ namespace CrewWorkPriorities
                     SayTo(r, load.Bot, "request.input", "[item] ×[n] 放進 [machine] 了。", ("item", item), ("n", n), ("machine", o.IntoMachine?.Name ?? ""));
                     break;
                 case DeliverWhere.Feet:
-                    SayTo(r, load.Bot, "request.feet", "[player]，背包滿了，[item] ×[n] 放在你腳邊。", ("item", item), ("n", n), ("player", r.Player.DisplayName));
+                    SayTo(r, load.Bot, "request.feet", "[player]，[item] ×[n] 放在你腳邊。", ("item", item), ("n", n), ("player", r.Player.DisplayName));
                     break;
                 default:
                     SayTo(r, load.Bot, "request.done", "[player]，[item] ×[n] 放進你背包了。", ("item", item), ("n", n), ("player", r.Player.DisplayName));

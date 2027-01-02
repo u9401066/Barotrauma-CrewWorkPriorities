@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
                     ? $"傷勢嚴重（{signs.Text}；生命 {vitality:0}%，Neurotrauma 的傷不扣生命"
                     : $"重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}{(Triage.Describe(c) is string left ? $"、{left}" : "")}{(signs.Serious ? $"、{signs.Text}" : "")}";
                 Log.Line($"[CWP 傷兵] {c.Name} {how}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
-                    (medic != null ? $"找 {medic.Name} 治療，手上的工作先放著" : "，船上沒有能治療的人，靠自己身上的藥"), Color.Orange);
+                    (medic != null ? $"找 {medic.Name} 治療，手上的工作先放著" : "，沒有能走到的照顧者，先靠身上的藥"), Color.Orange);
                 if (machine) { MachineStart(c, cause, vitality, $"{how}）"); }
                 Speech.Say(c, Talk.Help, Topic.Medic, quiet
                     ? (medic != null ? $"我身體很不對勁（{signs.Text}），先退下來找{medic.DisplayName}看！" : $"我身體很不對勁（{signs.Text}），先退下來！")
@@ -169,12 +169,13 @@ namespace CrewWorkPriorities
             }
 
             // To the medic and wait there (not while walking to a treatment bed: Surgery).
-            if (Surgery.Walking(c))
+            if (Surgery.Walking(c) || Partner(c) == null)
             {
+                // A dock may have separated since the last grant. Release both the trip and its pinned offer.
                 if (state.Seek != null) { manager.Objectives.Remove(state.Seek); state.Seek = null; }
+                EndSeek(c, null);
                 return;
             }
-            if (Partner(c) == null) { return; }
             if (state.Seek == null || !manager.Objectives.Contains(state.Seek))
             {
                 state.Seek = new AIObjectiveSeekCare(c, manager);
@@ -247,7 +248,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == patient || !WorldState.IsCaregiver(c) || !WorldState.IsAvailable(c) || IsWounded(c)) { continue; }
-                if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || !Patients.CanReach(c, patient)) { continue; }
                 if (!WorldState.HasHands(c, both: true)) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition);
                 if (d < bestDistance)

@@ -82,4 +82,5 @@
   <cwpline.care.runner.handoff>[runner], I'm taking over for [p]. Bring the [item] to me!</cwpline.care.runner.handoff>
   <cwpline.care.runner.handoffrelay>[runner], [medic] is treating [p] now. Take the [item] to [medic]!</cwpline.care.runner.handoffrelay>
   <cwpline.care.runner.handoffack>Got it, taking the [item] to [medic]!</cwpline.care.runner.handoffack>
+  <cwpline.care.surgery.incomplete>Surgery on [patient] is over. The condition persists. I'll reassess.</cwpline.care.surgery.incomplete>
 </infotexts>

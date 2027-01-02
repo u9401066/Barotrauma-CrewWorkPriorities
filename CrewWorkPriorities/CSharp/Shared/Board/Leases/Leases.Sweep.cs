@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             // 2.22.6.1 H7 (<IncidentFixes ownsortie>): the board's own cover sortie is not a player's order. A Boarding or
             // Extract grant starts the bot's sortie (Escort.SendGuard: an Auto escort, which Escort.HasActiveOrders counts), so on
             // 12-18 such a lease was parked 「玩家命令」 a second after its grant and the board drew the next bot (7 in 3 s).
-            bool ordered = Fixes.OwnSortie.On && OwnSortie(lease.Kind) ? Roster.PlayerOrdered(manager) : Roster.Ordered(manager);
+            bool ordered = Fixes.OwnSortie.On && OwnSortie(lease) ? Roster.PlayerOrdered(manager) : Roster.Ordered(manager);
             bool reflex = Roster.InReflex(bot);
             var spec = Executor.Spec(lease.Kind);
             // 2.21.1 (WP9): vanilla's events on the objective (armed again), whether it is selected now, and what ended it by itself.
@@ -107,8 +107,10 @@ namespace CrewWorkPriorities
             if (lease.Live && lease.State == LeaseState.Travelling) { Watchdog(lease, bot, manager, now); }
         }
 
-        /// <summary>2.22.6.1 H7: the kinds whose grant starts the holder's escort sortie (Boarding, its water cover too, and Extract).</summary>
-        internal static bool OwnSortie(WorkKind kind) => kind == WorkKind.Boarding || kind == WorkKind.Extract;
+        /// <summary>Also recognise the pinned continuation after a boarding guard changes to a regular escort.</summary>
+        internal static bool OwnSortie(BoardLease lease) =>
+            lease.Kind == WorkKind.Boarding || lease.Kind == WorkKind.Extract ||
+            (lease.Kind == WorkKind.Job && (BoardJobs.OfLease(lease) ?? BoardJobs.Of(lease.Key))?.OwnSortie == true);
 
         /// <summary>
         /// 2.22.6.1 H7 review: the bot holds a live Boarding or Extract lease (any state), so the escort sortie it runs is the
@@ -119,7 +121,7 @@ namespace CrewWorkPriorities
             if (bot == null || !byBot.TryGetValue(bot, out var list)) { return false; }
             foreach (var l in list)
             {
-                if (l.Live && OwnSortie(l.Kind)) { return true; }
+                if (l.Live && OwnSortie(l)) { return true; }
             }
             return false;
         }
@@ -185,7 +187,7 @@ namespace CrewWorkPriorities
             var need = lease.Need;
             // 2.22.6.1 H7 (ownsortie): the sortie the lease's own grant started is no order: only a player's own order keeps it
             // parked (the free test's order check counts every escort sortie, Escort.HasActiveOrders).
-            if (Fixes.OwnSortie.On && OwnSortie(lease.Kind))
+            if (Fixes.OwnSortie.On && OwnSortie(lease))
             {
                 if ((lease.Bot?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager manager && Roster.PlayerOrdered(manager)) { return false; }
                 need = new FreeNeed(need.Kind, need.Class, need.BusyAbove, need.Site, need.Flags | FreeFlags.AllowOrdered, need.Claims);

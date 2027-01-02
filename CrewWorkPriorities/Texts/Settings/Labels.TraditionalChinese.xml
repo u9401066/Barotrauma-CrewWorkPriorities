@@ -283,6 +283,8 @@
   <cwp.setting.homefixes.stock.desc>停靠在家時，低於目標量的庫存補滿。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>船員裝備請製</cwp.setting.homefixes.gearorders>
   <cwp.setting.homefixes.gearorders.desc>啟用自動製作及派工板第二階段後，缺裝備或有升級機會才請示。安全官會核對公庫、槍彈相容性與配方。備彈和長槍分別請示，每次同意只做一批。</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearwishdelay>裝備願望再詢問間隔（秒）</cwp.setting.homefixes.gearwishdelay>
+  <cwp.setting.homefixes.gearwishdelay.desc>略過或同意後，同一名船員為同一物品或配裝需求再請示前，至少要等這麼久。拒絕後要等下次靠港。</cwp.setting.homefixes.gearwishdelay.desc>
   <cwp.setting.homefixes.medorders>醫官出航前備藥請示</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>預設開啟。須開啟醫療製作與派工板第二階段。停靠友站時清點藥品，日常備藥先請示。關閉後恢復自動補藥。病患急需的用藥與手術照常。</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>自動製作（在家與海上）</cwp.setting.homefixes.craft>
@@ -977,6 +979,8 @@
   <cwp.setting.outfit.slotvalue.desc>評估衣物和提袋時，每多一格一般收納空間就增加這麼多評分。</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.askbags>領用有物資的背包前請示</cwp.setting.outfit.askbags>
   <cwp.setting.outfit.askbags.desc>沒有合適空包時，船員可以請示領用共用櫃裡已裝物資的背包。關閉後只自動領空包。</cwp.setting.outfit.askbags.desc>
+  <cwp.setting.outfit.keepgifts>保留玩家贈送的穿戴裝備</cwp.setting.outfit.keepgifts>
+  <cwp.setting.outfit.keepgifts.desc>開啟後，日常換裝會保留玩家送的穿戴裝備。關閉時須達到兩倍換裝門檻才會更換。玩家指定保留的裝備始終不換。</cwp.setting.outfit.keepgifts.desc>
   <cwp.setting.outfit.overprofile>設定檔只是下限</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>設定檔裡的防護裝備是下限，有更好的可以換。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>讓給更需要的人</cwp.setting.outfit.yield>

@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
         public static readonly Switch HomeCraft = Add("HomeFixes", "craft", true, "自動製作（在家與海上）");
         /// <summary>A crew member can propose a batch for an unfilled loadout entry.</summary>
         public static readonly Switch GearOrders = Add("HomeFixes", "gearorders", true, "船員裝備請製");
+        /// <summary>Seconds before another request for the same equipment after approval or a skip.</summary>
+        public static readonly Number GearWishDelay = AddNumber("HomeFixes", "gearwishdelay", 180f, 30f, 1800f);
         /// <summary>Check routine medical stock at port. A patient's treatment stays independent.</summary>
         public static readonly Switch MedOrders = Add("HomeFixes", "medorders", true, "醫官出航前備藥請示");
         /// <summary>deconbin (P3, D6): what players put in the designated deconstruct bin (cwp_storage decon) is taken to the deconstructor.</summary>

@@ -77,6 +77,10 @@ namespace CrewWorkPriorities
         internal static string FetchIds(Op op) =>
             fetchSaid.TryGetValue(op, out var said) && said.Count > 0 ? string.Join("、", said.Select(ItemName)) : op.FetchId is Identifier id ? ItemName(id) : "?";
 
+        /// <summary>A dose still taking effect may look like an empty pocket. Follow the dosing window before fetching again.</summary>
+        internal static bool MayFetchPainkiller(int doses, double doseAt, double now) =>
+            doses < MaxDoses && (double.IsNaN(doseAt) || now - doseAt >= DoseWait);
+
         /// <summary>
         /// What to get before going on (null: nothing): before the first cut everything the plan uses (the kit instead of
         /// a tool it has, the painkiller when needed, in arrest the needle first); closing, the sutures; never anything once a
@@ -116,7 +120,8 @@ namespace CrewWorkPriorities
                 if (have == 0 && rules.KitTools.Contains(id) && NtBridge.HasKitTool(id.Value)) { kitTools++; }
             }
             var p = op.Patient;
-            if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartBar(p)) && Painkiller(m, p, carriedOnly: true) == null &&
+            if (MayFetchPainkiller(op.Doses, op.DoseAt, GameClock.Now) &&
+                !NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartBar(p)) && Painkiller(m, p, carriedOnly: true) == null &&
                 Painkiller(m, p, carriedOnly: false) is Identifier pain)
             {
                 fetchList.Add((pain, false));

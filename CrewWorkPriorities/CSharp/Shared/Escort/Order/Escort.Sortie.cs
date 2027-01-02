@@ -106,11 +106,12 @@ namespace CrewWorkPriorities
             {
                 Appraise = (bot, offer) => AppraiseSortie(state, bot),
                 Act = lease => ActSortie(state, lease),
-                Wanted = () => SortieOnBoard && Settings.Reinforce && !state.Charge.Removed && !state.Charge.IsDead &&
-                    (GameClock.Now - state.Seen <= SortieFresh || SortieOf(state) != null),
+                Wanted = () => SortieOnBoard && (FreshCall(state, GameClock.Now) || SortieOf(state) != null),
                 Ended = (lease, end, why) => SortieEnded(state, lease),
                 Priority = () => ReinforcePriority,
                 Group = SortieGroup,
+                OwnSortie = true,
+                Need = offer => ContinuationNeed(offer, state.Kept != null && Fixes.OwnSortie.On),
             };
             sortieCalls[target] = call;
             return call;
@@ -124,14 +125,14 @@ namespace CrewWorkPriorities
         {
             if (sortieCalls.Count == 0) { return; }
             sortieGone.Clear();
-            bool on = SortieOnBoard && Config.Enabled && Config.IsAuthority && Settings.Reinforce;
+            bool on = SortieOnBoard && Config.Enabled && Config.IsAuthority;
             bool spare = on && SpareAboard();
             foreach (var pair in sortieCalls)
             {
                 var call = pair.Value;
                 var key = new WorkKey(WorkKind.Job, pair.Key, (int)ErrandSource.Sortie);
-                bool live = call.Kept != null ? KeptLive(call) : now - call.Seen <= SortieFresh;
-                if (!on || call.Charge.Removed || call.Charge.IsDead || !live)
+                bool live = call.Kept != null ? KeptLive(call) : FreshCall(call, now);
+                if (!on || !live)
                 {
                     if (!BoardJobs.Busy(key)) { sortieGone.Add(pair.Key); }
                     continue;
@@ -146,9 +147,19 @@ namespace CrewWorkPriorities
             sortieGone.Clear();
         }
 
+        /// <summary>A previous request cannot send another hand after the leader has come home or cover has taken over.</summary>
+        private static bool FreshCall(SortieCall call, double now) =>
+            call.Kept == null && Reinforcing && !Gone(call.Charge) && IsAway(call.Charge) && now - call.Seen <= SortieFresh &&
+            (!Boarding.Water.Live || VesselGap(call.Charge));
+
         /// <summary>A kept sortie still out with its charge as a reinforcement (not a board one any more).</summary>
         private static bool KeptLive(SortieCall call) =>
-            sorties.TryGetValue(call.Kept, out var s) && !s.Board && s.Charge == call.Charge && !s.Objective.Abandon;
+            sorties.TryGetValue(call.Kept, out var s) && !s.Board && s.Charge == call.Charge && !s.Objective.Abandon &&
+            call.Kept.AIController is HumanAIController ai && !HasPlayerOrders(ai.ObjectiveManager);
+
+        /// <summary>Only the bot already running this job can renew it through its own automatic order.</summary>
+        internal static FreeNeed ContinuationNeed(WorkOffer offer, bool own) =>
+            own && offer.PinnedTo != 0 ? FreeNeed.For(offer).With(FreeFlags.AllowOrdered) : FreeNeed.For(offer);
 
         /// <summary>The sortie the call's lease started or keeps (null: none now).</summary>
         private static Sortie SortieOf(SortieCall call)
@@ -191,6 +202,7 @@ namespace CrewWorkPriorities
         {
             var charge = call.Charge;
             if (call.Kept != null) { return c == call.Kept && KeptLive(call) ? new Appraisal(0f, true, 0f, default, 0f, 0f) : Appraisal.Blocked("不是這個人的護衛"); }
+            if (!FreshCall(call, GameClock.Now) || Declined(c, charge)) { return Appraisal.Blocked("不需要支援了"); }
             if (c == charge || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return Appraisal.Blocked("不歸 CWP 管"); }
             if (!WorldState.IsAvailable(c) || HasActiveOrders(ai.ObjectiveManager) || WorldState.IsCaregiver(c) || Casualty.IsWounded(c) || Triage.OffDuty(c) ||
                 FireFighting.IsAssigned(c) || OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c)) { return Appraisal.Blocked("走不開"); }
@@ -218,8 +230,8 @@ namespace CrewWorkPriorities
             if (bot?.AIController is not HumanAIController || !SortieOnBoard || charge.Removed || charge.IsDead) { return null; }
             if (call.Kept != null)
             {
-                return bot == call.Kept && sorties.TryGetValue(bot, out var kept) && !kept.Board
-                    ? new Actuation { Make = (l, m) => kept.Objective.Abandon ? null : kept.Objective }
+                return bot == call.Kept && KeptLive(call) && sorties.TryGetValue(bot, out var kept)
+                    ? new Actuation { Make = (l, m) => !KeptLive(call) || kept.Objective.Abandon ? null : kept.Objective }
                     : null;
             }
             if (sorties.ContainsKey(bot) || SentTo(charge) >= Settings.Reinforcements) { return null; }
@@ -231,7 +243,10 @@ namespace CrewWorkPriorities
         {
             var charge = call.Charge;
             double now = GameClock.Now;
+            if (!FreshCall(call, now) || !MayStart(bot, manager, charge, water: true) || sorties.ContainsKey(bot) ||
+                SentTo(charge) >= Settings.Reinforcements || ReadParty(charge, null, out _, out _) == null) { return null; }
             var sortie = StartSortie(bot, manager, charge, GuardOption, board: false, now);
+            if (sortie == null) { return null; }
             NoteSend(now, gap: call.Gap);
             float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
             CrewWorkPriorities.Log.Key(LogArea.Combat, $"[CWP 增援] {charge.Name} {call.Why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}；工作板）", Color.LightBlue);

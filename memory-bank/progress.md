@@ -1,5 +1,17 @@
 # Progress
 
+- 2027-01-02 • Added mode-specific checks for lost last-dose requests, panel eligibility, clothing reservations at receipt and confirmed placement of hand-only cargo. The test matrix lives in TESTING.
+
+- 2027-01-02 • 2.28.6 brings interrupted jobs, handovers, gear requests, escorts, boarding defence and medical standby together. The isolated inventory run verified two deliveries and a return. A separate NTCS run covered standby through closure.
+
+- 2027-01-02 • Added inventory and gear request regression cases. The Logistics tab includes `Outfit.keepgifts` and `HomeFixes.gearwishdelay`. Pending requests appear under supply goals.
+
+Reproduced the NTCS standby case in an isolated server with one medic and active physics. A standing weapon trip held the first reserve until 107 s. After releasing the medic's personal trip, the next run obtained standby at 3 s, transferred to surgery at 10 s, and finished at 45 s. Both runs consumed one bag of saline and cleared infection before closure.
+
+Reviewed 21 rounds on two versions. Two consecutive 2.28.5 rounds had 57 eligible surgery bids for one patient blocked by medical standby. A detached beacon left a conscious critical teammate without a local responder. Fixed both dispatch paths, two stale diagnostics and critical self-aid delay. Added boarding, medical standby and field care regression cases.
+
+Investigated a water call with travel estimates of 17.8 and 22.6 seconds and an end about 13 seconds later. The original log does not distinguish clearance from timeout. Added departure, equipment, order and hatch checks to the water self-test. Live pathing and multiplayer checks remain open.
+
 Corrected the campaign-only Medical Records warning and Matriarch gene description. Checked named item definitions and treatment exclusions against active XML. Split the Barotraumatic parasite notes and left EK cautery to players.
 
 2.28.5 adds a host-side impact report. An isolated EK 3.3 to 3.4 replay identified the six changed wire duct IDs and flagged wiring and fabrication. The Workshop support graphic separates medical rules, equipment, station work and limited coordination.

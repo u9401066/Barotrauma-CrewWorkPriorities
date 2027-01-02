@@ -49,4 +49,11 @@
   <cwpline.fight.dir.downright>右下方</cwpline.fight.dir.downright>
   <!-- 2.26.0 (B11): an intruder in a guest's room; nobody there needs a rescue. -->
   <cwpline.combat.guard>[enemy]进了[room]，[who]在里面，先清掉敌人！</cwpline.combat.guard>
+  <cwpline.combat.lane.shift>[name]，我换个角度掩护你！</cwpline.combat.lane.shift>
+  <cwpline.combat.lane.duck>[name]，蹲下！你挡住我的射线了！</cwpline.combat.lane.duck>
+  <cwpline.combat.lane.behind>[name]，退到我身后！我要开火！</cwpline.combat.lane.behind>
+  <cwpline.combat.lane.clear>[name]已让开，[gunner]可以瞄准[enemy]了。</cwpline.combat.lane.clear>
+  <cwpline.combat.post.help>[room]有[enemy]，我先离炮自卫，谁能来掩护？</cwpline.combat.post.help>
+  <cwpline.combat.post.cover>掩护炮手（[room]）</cwpline.combat.post.cover>
+  <cwpline.combat.post.answer>我去[room]掩护炮手！</cwpline.combat.post.answer>
 </infotexts>

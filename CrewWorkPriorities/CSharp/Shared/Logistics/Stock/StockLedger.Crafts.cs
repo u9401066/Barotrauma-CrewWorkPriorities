@@ -41,6 +41,16 @@ namespace CrewWorkPriorities
 
         /// <summary>The craft jobs by fabricator item id.</summary>
         private static Dictionary<int, CraftJob> crafts => Mine.crafts;
+        /// <summary>Only a live offer or worker counts. Idle cached job objects do not hold up an equipment request.</summary>
+        internal static bool CraftPending(ItemPrefab product)
+        {
+            foreach (var craft in crafts.Values)
+            {
+                if (craft.Recipe?.TargetItem == product && CraftWanted(craft)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The fabricators whose craft was published this second.</summary>
         private static HashSet<int> heardCrafts => Mine.heardCrafts;
         /// <summary>Scratch: fabricators already given a craft (granted or offered this second).</summary>

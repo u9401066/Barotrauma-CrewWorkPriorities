@@ -8,9 +8,13 @@ namespace CrewWorkPriorities
     /// <summary>Its priority, and which phase it is in: getting ready, waiting aboard, out, coming home.</summary>
     internal sealed partial class AIObjectiveEscort
     {
+        /// <summary>Only an automatic escort already carrying a living casualty may finish after the switch is turned off.</summary>
+        internal bool FinishingRescue => Auto && !Abandon && Dragging is { Removed: false, IsDead: false } patient &&
+            character.SelectedCharacter == patient && Players.Helpless(patient);
+
         public override float GetPriority()
         {
-            if (!Config.IsAuthority || !Config.Enabled || !Escort.Settings.Enabled || character.IsDead)
+            if (!Config.IsAuthority || !Config.Enabled || (!Escort.Settings.Enabled && !FinishingRescue) || character.IsDead)
             {
                 Priority = 0f;
                 return Priority;
@@ -78,7 +82,7 @@ namespace CrewWorkPriorities
         private void Evaluate(double now)
         {
             // R20 instance: this escort objective's evaluation
-            if (now < nextEval) { return; }
+            if (FinishingRescue || now < nextEval) { return; }
             nextEval = now + EvalInterval;
             if (Charge == null && now >= resolveRetry)
             {

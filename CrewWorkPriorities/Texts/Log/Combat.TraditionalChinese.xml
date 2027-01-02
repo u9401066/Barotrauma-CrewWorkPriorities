@@ -103,13 +103,11 @@
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwplog.05eb5c6e>[0] 在射線上或爆炸範圍內</cwplog.05eb5c6e>
   <cwplog.369de573>[0] 的 [1] 沒有擊發：[2]</cwplog.369de573>
+  <cwplog.4374c046>開火</cwplog.4374c046>
   <cwplog.d2ce7b3e>扳機還按著，但已經沒有在打的目標</cwplog.d2ce7b3e>
   <!-- Combat/CloseCombat/CloseCombat.GateCache.cs -->
-  <cwplog.8adac245>在爆炸範圍內</cwplog.8adac245>
   <cwplog.b3990b81>在射線上（房間裡人多，從嚴）</cwplog.b3990b81>
   <cwplog.c2b142a5>在射線上</cwplog.c2b142a5>
-  <!-- Combat/CloseCombat/CloseCombat.Guests.cs -->
-  <cwplog.4374c046>開火</cwplog.4374c046>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwplog.d5725f15>有人</cwplog.d5725f15>
   <!-- Combat/CloseCombat/CloseCombat.cs -->

@@ -153,6 +153,9 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>Rank only crew who can see the question, both on first contact and at approval.</summary>
+        private static Character OreRespondent() => CargoSpace.PickPlayer(aboard: true, canAnswer: CrewDecisions.CanShow);
+
         /// <summary>Reconsider after a lost visit. Only a reply or a visible timeout spends the round's offer.</summary>
         internal static void OreJobs(double now)
         {
@@ -166,8 +169,8 @@ namespace CrewWorkPriorities
                 if (!ore.Removed && ore.Submarine == null && Escort.IsAttachedMineral(ore)) { crew.oreOutside.Add(ore); }
             }
             if (crew.oreOutside.Count < 2 || CrewDecisions.Busy || !QuietForOre) { return; }
-            var player = CargoSpace.PickPlayer(aboard: true);
-            if (player == null || !CrewDecisions.CanShow(player)) { return; }
+            var player = OreRespondent();
+            if (player == null) { return; }
             var batch = OfferOre(crew.oreOutside);
             if (batch == null) { return; }
             double checkedAt = now;
@@ -177,11 +180,11 @@ namespace CrewWorkPriorities
                 double time = GameClock.Now;
                 if (time - checkedAt < 1.0) { return true; }
                 checkedAt = time;
-                return player == CargoSpace.PickPlayer(aboard: true) && batch.Items.All(i => Quoted(batch, i));
+                return player == OreRespondent() && batch.Items.All(i => Quoted(batch, i));
             }
             void Decide(byte choice)
             {
-                if (Mine != crew || player != CargoSpace.PickPlayer(aboard: true)) { return; }
+                if (Mine != crew || player != OreRespondent()) { return; }
                 if (!AnswerOre(batch, choice)) { return; }
                 crew.oreAsked = true;
                 crew.oreOutside.Clear();

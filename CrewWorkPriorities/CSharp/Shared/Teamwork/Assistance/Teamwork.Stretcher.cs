@@ -48,21 +48,24 @@ namespace CrewWorkPriorities
             // its Carry step); only the board's own grant (Carry on) sends anyone.
             if (!CarryComputed) { return; }
             carryPassAt = now;
-            if (WorldState.Boarded) { return; }
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !Players.Helpless(patient) || !patient.IsHuman) { continue; }
                 // 2.25.1: a player whose client left is no patient: his body is only taken out of a room that kills.
                 bool left = !patient.IsIncapacitated;
+                bool pressure = PressureEmergency(patient);
+                if (WorldState.Boarded && !pressure) { continue; }
+                if (pressure && !Awareness.Known(Awareness.Kind.Patient, patient)) { continue; }
                 if (left && Safe(patient.CurrentHull)) { continue; }
                 if (!(Patients.IsCrew(patient) || Passengers.TreatedNow(patient)) || patient.CurrentHull == null || !(HomeScope.IsAtHome(patient) || MayFetchAshore(patient, now))) { continue; }
                 if (patient.SelectedBy != null || Surgery.Operating(patient)) { continue; }
                 // By a treatment bed already, or on the way there (Surgery): left alone; one pushed out of range is not, and
                 // neither is one whose room by the bed turned deadly (fire, flood: out of there first).
-                if (Surgery.Active && ((Surgery.InZone(patient) && Safe(patient.CurrentHull)) || Surgery.Carried(patient))) { continue; }
+                if (Surgery.Active && ((!pressure && Surgery.InZone(patient) && Safe(patient.CurrentHull)) || Surgery.Carried(patient))) { continue; }
                 string key = $"stretcher:{patient.ID}";
-                if (Busy(key, now)) { continue; }
-                if (!left && (BeingTreated(patient, null) || (!IsAshore(patient) && Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)))) { continue; }
+                // A previous routine transfer's cooldown must not keep someone in a new crush zone.
+                if (pressure ? Running(key) : Busy(key, now)) { continue; }
+                if (!left && !pressure && (BeingTreated(patient, null) || (!IsAshore(patient) && Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)))) { continue; }
                 var destination = Destination(patient, out string why, out var bed);
                 if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
                 // 2.21.0: a Carry task on the work board (published whenever it computes); a failure strikes the kind.
@@ -96,7 +99,8 @@ namespace CrewWorkPriorities
             Start(Kind.Stretcher, key, helper, patient, null, objective, $"{Room(patient)} → {to}", StretcherCooldown, now, board);
             if (!manager.Objectives.Contains(objective)) { return null; }
             Log.Line($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to}", Color.LightBlue);
-            Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{patient.DisplayName}倒下了，我把人拖去{to}。", $"cwpstretcher{patient.ID}", 60f, fresh: true);
+            Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{patient.DisplayName}倒下了，我把人拖去{to}。", $"cwpstretcher{patient.ID}", 60f, fresh: true,
+                wanted: () => !patient.Removed && CarryReportCurrent(!patient.IsDead, Players.Helpless(patient), CarryRunning(key, helper)));
             return objective;
         }
 
@@ -159,6 +163,7 @@ namespace CrewWorkPriorities
             why = null;
             bed = null;
             // 2.25.2: down in a friendly outpost: aboard first, the rest is decided there.
+            if (PressureEmergency(patient)) { why = "這裡會要命"; return PressureExit(patient); }
             if (IsAshore(patient)) { why = "倒在據點裡"; return AboardFrom(patient); }
             var here = patient.CurrentHull;
             bool local = Patients.StaysInPlace(patient);
@@ -169,13 +174,16 @@ namespace CrewWorkPriorities
             bool medicComing = free.Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < MedicNear && reachable(m.CurrentHull));
             // 2.25.2: no time for a bed and a surgeon who can: cut where they lie, not dragged off to the next medic meanwhile.
             if (!deadly && (medicComing || Surgery.CutHere(patient))) { return null; }
-            if (Surgery.Settings.Stretcher && Surgery.Decide(patient, null, Surgery.Examined(patient), out var plan) == Surgery.Decision.Go &&
-                reachable(plan.Station.Hull))
+            Surgery.Plan plan = null;
+            var decision = Surgery.Settings.Stretcher ? Surgery.Decide(patient, null, Surgery.Examined(patient), out plan) : Surgery.Decision.None;
+            if (decision == Surgery.Decision.Go && reachable(plan.Station.Hull))
             {
                 why = plan.Why;
                 bed = plan;
                 return plan.Station.Hull;
             }
+            // A safe treatment room is not abandoned merely because a doctor started treating someone elsewhere.
+            if (KeepCareRoom(!deadly, decision == Surgery.Decision.InPlace, Surgery.Active && Surgery.Stations.Any(s => Surgery.SameRoom(here, s)))) { return null; }
             // The medic is treating someone else: bring the patient there (a treatment station). Not for convenience
             // through water or danger (the patient lies with the head at the floor): only out of a room that is killing them.
             bool safeRoom(Hull room) => room != here && reachable(room) && Safe(room) &&
@@ -216,14 +224,22 @@ namespace CrewWorkPriorities
         internal static WorkOffer CarryOffer(Character patient, Hull destination)
         {
             // 2.25.2: ashore nobody else can treat them (vanilla's first aid stays on its own sub and team): a life as well.
-            bool ashore = IsAshore(patient), deadly = ashore || !Safe(patient.CurrentHull);
+            bool pressure = PressureEmergency(patient);
+            bool ashore = IsAshore(patient), deadly = pressure || ashore || !Safe(patient.CurrentHull);
             // 2.22.10.1: the patient's deadline (a downed player's round clock included).
             double deadline = Triage.Deadline(patient);
             float clock = double.IsInfinity(deadline) ? float.PositiveInfinity : (float)System.Math.Max(1.0, deadline);
+            var stake = Patients.CarryStake(patient);
+            if (pressure)
+            {
+                var room = patient.CurrentHull;
+                clock = PressureClock(clock, room.LethalPressure > 0f ? 0f : SuitRun.KnownLethal(room));
+                stake = new Stake(Layer.Life, 1f, Weights.Default.LifeQ, Weights.Default.WorkCarry);
+            }
             var needs = WorkNeeds.BothHands | (ashore ? WorkNeeds.Far : WorkNeeds.None) | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
             // 2.22.6 (merge, NOTES-K1 §5, SPEC §3.2): the patient's stake with WorkCarry (null: Stakes.Default).
             return new WorkOffer(new WorkKey(WorkKind.Carry, patient.ID), $"抬人 {patient.Name} → {Storage.HullName(destination)}", "協作", deadly ? 400f : 40f, clock,
-                patient.CurrentHull?.ID ?? 0, deadly ? WorkClass.Life : WorkClass.Support, needs, Continuity.Discrete, ttl: 3f, stake: Patients.CarryStake(patient));
+                patient.CurrentHull?.ID ?? 0, deadly ? WorkClass.Life : WorkClass.Support, needs, Continuity.Discrete, ttl: 3f, floor: pressure, stake: stake);
         }
 
         /// <summary>The helper's stretcher job for this patient is under way (the Carry lease's presence).</summary>

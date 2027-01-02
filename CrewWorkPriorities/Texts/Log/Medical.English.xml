@@ -44,11 +44,11 @@
   <cwplog.dd4bdd20>[0] went back to work for [1] s and fell back again without losing vitality ([2]% → [3]%): the tests for well and wounded contradict each other (by: casualty machine)</cwplog.dd4bdd20>
   <!-- Medical/Casualty/Casualty.cs -->
   <cwplog.082a94be>is badly wounded ([0]; vitality [1]%, Neurotrauma's wounds don't lower vitality</cwplog.082a94be>
-  <cwplog.0ba55427>, nobody on the sub can treat, relies on what they carry</cwplog.0ba55427>
   <cwplog.27abf205>[0] stops fighting [1] → retreats</cwplog.27abf205>
   <cwplog.38cfd941>[0] [1], in [2]) → falls back[3]</cwplog.38cfd941>
   <cwplog.5f8f79d1>is badly hurt (vitality [0]%, bleeding [1][2][3]</cwplog.5f8f79d1>
   <cwplog.9dc5b40c> to have [0] treat it, the work in hand waits</cwplog.9dc5b40c>
+  <cwplog.be7f1900>, no caregiver within reach. Using supplies on hand for now</cwplog.be7f1900>
   <!-- Medical/Clinic/OutpostClinic.Advice.cs -->
   <cwplog.41ebf43a>Clinic: [0]: [1]; the clinic here can treat it for about [2] marks in all (bots don't spend money, it's up to you)</cwplog.41ebf43a>
   <cwplog.ba1a6640>[0] ([1], about [2] marks)</cwplog.ba1a6640>
@@ -416,6 +416,7 @@
   <cwplog.87c01bfe>can't get to the patient's side</cwplog.87c01bfe>
   <cwplog.ab240742>medical.xml has nothing about surgery</cwplog.ab240742>
   <cwplog.ab894526>[0] gives up [2] on [1]: [3]</cwplog.ab894526>
+  <cwplog.e89d9739>Surgery on [0] incomplete — [1]</cwplog.e89d9739>
   <!-- Medical/Surgery/Surgery.Outsiders.cs -->
   <cwplog.292fc973> → all we can do is give blood and fluids</cwplog.292fc973>
   <cwplog.6a71c705>[0] [1] needs surgery ([2]), but it can't be done: [3][4][5]</cwplog.6a71c705>
@@ -436,6 +437,9 @@
   <!-- Medical/Surgery/Surgery.StationCare.cs -->
   <cwplog.01d31251>[0] is hurt at the station and nobody has seen to them for [1] s: [2][3]</cwplog.01d31251>
   <cwplog.14e81d17> (another reason now)</cwplog.14e81d17>
+  <!-- Medical/Surgery/Surgery.Steps.cs -->
+  <cwplog.07e8be96> ✗ still present</cwplog.07e8be96>
+  <cwplog.8e9a5d58> abandoned</cwplog.8e9a5d58>
   <!-- Medical/Surgery/Surgery.Transfer.cs -->
   <cwplog.22d2bf1c>stops, isn't dragging [0] any more</cwplog.22d2bf1c>
   <cwplog.754b8c11>didn't get [0] to the bed</cwplog.754b8c11>

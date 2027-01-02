@@ -15,6 +15,10 @@ namespace CrewWorkPriorities
     {
         /// <summary>How long a lane verdict is kept (s).</summary>
         private const double GateMemo = 0.1;
+        private static string BlastHeld => "在爆炸範圍內";
+
+        private static string LaneReason(Character bot, Character enemy, bool blast) =>
+            blast ? BlastHeld : Crowded(bot, enemy) ? "在射線上（房間裡人多，從嚴）" : "在射線上";
 
         private struct LaneMemo
         {
@@ -44,13 +48,11 @@ namespace CrewWorkPriorities
                 cached = true;
                 return m.Blocker;
             }
-            reason = Crowded(bot, enemy) ? "在射線上（房間裡人多，從嚴）" : "在射線上";
-            var blocker = LaneBlocked(bot, enemy, weapon, component, 0f, out duck);
-            if (blocker == null && component is RangedWeapon ranged)
-            {
-                blocker = InBlast(bot, enemy, BlastRadius(ranged));
-                reason = "在爆炸範圍內";
-            }
+            // A clear muzzle would still be unsafe. Never tell a crewmate to duck into a blast.
+            duck = false;
+            var blocker = component is RangedWeapon ranged ? InBlast(bot, enemy, BlastRadius(ranged)) : null;
+            reason = LaneReason(bot, enemy, blocker != null);
+            blocker ??= LaneBlocked(bot, enemy, weapon, component, 0f, out duck);
             cached = false;
             if (laneMemo.Count > 64) { laneMemo.Clear(); }
             laneMemo[bot] = new LaneMemo { Enemy = enemy, Weapon = weapon, At = now, Blocker = blocker, Reason = reason, Duck = duck };

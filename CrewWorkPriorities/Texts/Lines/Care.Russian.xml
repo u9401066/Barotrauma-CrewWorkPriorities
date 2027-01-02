@@ -82,4 +82,5 @@
   <cwpline.care.runner.handoff>[runner], теперь я лечу [p]. Неси [item] ко мне!</cwpline.care.runner.handoff>
   <cwpline.care.runner.handoffrelay>[runner], теперь за лечение [p] отвечает [medic]. Отнеси [item] к [medic]!</cwpline.care.runner.handoffrelay>
   <cwpline.care.runner.handoffack>Понял, несу [item] к [medic]!</cwpline.care.runner.handoffack>
+  <cwpline.care.surgery.incomplete>Операция завершена. У пациента [patient] проблема сохраняется, нужен повторный осмотр.</cwpline.care.surgery.incomplete>
 </infotexts>

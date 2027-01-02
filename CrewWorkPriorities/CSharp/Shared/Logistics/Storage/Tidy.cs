@@ -71,11 +71,15 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             /// <summary>What the trip carries and where to.</summary>
             public Item Item, Target;
+            /// <summary>Exact destination chosen at grant, even if a container component changes during the trip.</summary>
+            public Barotrauma.Items.Components.ItemContainer ReturnBox;
             public double Started;
             /// <summary>2.22.7: the bot (the job is pinned to it).</summary>
             public Character Bot;
             /// <summary>2.22.7: the stack the last pass chose to put away (null: none), where to (null: vanilla's cleanup), at what rank.</summary>
             public Item Want, WantTarget;
+            /// <summary>The return frees a blocked backpack slot. Only this mode may surrender surplus medicine.</summary>
+            public bool FreeSlot;
             /// <summary>2.22.7: the chosen cabinet's container (Storage.HomeFor's answer; null: vanilla's cleanup).</summary>
             public Barotrauma.Items.Components.ItemContainer WantBox;
             /// <summary>2.22.7: the chosen stack's trip priority (the old band, or the blocked restock's) and when it was chosen.</summary>
@@ -239,6 +243,7 @@ namespace CrewWorkPriorities
                     Storage.NoteNoPlace($"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", item);
                     continue;
                 }
+                state.FreeSlot = full;
                 Want(state, item, target, priority, now);
                 return !wave2 && BoardJobs.Legacy(state.Job, () => character); // R36 kept jobswave2 2.22.10
             }

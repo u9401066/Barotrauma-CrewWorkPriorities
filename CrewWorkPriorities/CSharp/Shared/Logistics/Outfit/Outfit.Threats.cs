@@ -230,6 +230,7 @@ namespace CrewWorkPriorities
             if (DivingGear.IsDivingGear(worn)) { return "潛水裝"; }
             if (CombatGear.HoldsItem(f, worn)) { return "戰備紀錄中"; }
             if (Tidy.IsGiven(worn, f)) { return "玩家給的"; }
+            if (Pockets.ReservedForDuty(f, worn)) { return "任務保留"; }
             return UnratedArmour(worn) ? "多部位護甲，比不出來" : null;
         }
 

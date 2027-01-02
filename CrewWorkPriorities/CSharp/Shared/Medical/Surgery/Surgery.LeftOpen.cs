@@ -104,6 +104,31 @@ namespace CrewWorkPriorities
             Log.Key(LogArea.Medical, $"[CWP 手術] {p.Name} 的切口沒有人收（{string.Join("、", open.Select(LimbName))}）→ 派人縫合", Microsoft.Xna.Framework.Color.Orange);
         }
 
+        /// <summary>Vanilla sometimes clears SelectedBy while a bot assists, even though the player still holds the patient.</summary>
+        private static Character PlayerHolding(Character p) =>
+            p.SelectedBy is Character holder && !holder.IsBot ? holder : PlayerWatch.HandsOn(p);
+
+        /// <summary>A new hand can take over before the first incision. CPR cover is help, and closing remains the surgeon's duty.</summary>
+        internal static bool YieldBeforeCut(OpProgress progress, bool held, bool playerCpr, bool otherIncision) =>
+            progress.Opened.Count == 0 && !progress.CloseOnly && progress.Aborting == null &&
+            (otherIncision || (held && !playerCpr));
+
+        /// <summary>Check both during the walk for supplies and at the bedside before a dose, a needle or the first cut.</summary>
+        private static bool HandoverBeforeCut(Op op, double now)
+        {
+            if (op.Finished || op.Progress.Opened.Count != 0) { return false; }
+            var p = op.Patient;
+            var player = PlayerHolding(p);
+            bool cpr = player != null && Resuscitation.PlayerCpr(p) == player;
+            if (!YieldBeforeCut(op.Progress, player != null, cpr, SurgeryStatesOn(p))) { return false; }
+            string why = player == null ? "身上已有開著的切口（不是 bot 開的），不碰" : $"{player.Name} 正在處理";
+            OpNote(p, why);
+            Finish(op, why);
+            // Nothing was cut. Recheck next pass instead of applying the failure cooldown to a brief hand-off.
+            opCooldowns[p] = now + 2.0;
+            return true;
+        }
+
         /// <summary>
         /// A closing of a player's cut goes back to a player who has the patient again, or used something on them (himself included)
         /// since, before a closer is at work on it (true: the operation is forgotten; he starts over with his own time).

@@ -153,6 +153,7 @@
   <cwplog.1740f222>I2 the state machine's spec isn't valid: [0] (its timeouts can't be relied on)</cwplog.1740f222>
   <cwplog.666beecd>I2 [0] [1]: [2] for [3] s (limit [4] s), neither moved on nor handed over</cwplog.666beecd>
   <!-- App/Outcomes/Outcomes.Requests.cs -->
+  <cwplog.1b273912>No reply for [0] s before withdrawal</cwplog.1b273912>
   <cwplog.5dab328e>I11 #[0] [1] asked for [2]: [3]</cwplog.5dab328e>
   <cwplog.78fc2c24>answered only after [0] s</cwplog.78fc2c24>
   <cwplog.80f1e395>I11 #[0] [1] asked for [2]: for [3] s nobody took it, delivered it or said why ([4] on the work board)</cwplog.80f1e395>

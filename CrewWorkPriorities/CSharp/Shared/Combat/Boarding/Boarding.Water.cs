@@ -89,13 +89,19 @@ namespace CrewWorkPriorities
                     if (live && !wasLive) { LiveSince = now; }
                     wasLive = live;
                     Build();
-                    if (live)
+                    bool dispatch = live && Escort.Reinforcing;
+                    if (dispatch)
                     {
                         ReadShip(now);
                         Scan(now);
                     }
-                    Sweep(live);
-                    if (live) { Speak(now); }
+                    else if (parties.Count != 0 || notes.Count != 0)
+                    {
+                        parties.Clear();
+                        notes.Clear();
+                    }
+                    Sweep(dispatch);
+                    if (dispatch) { Speak(now); }
                     // The abort of the Boarding and Extract holders runs inside the vessel publisher; without it this second
                     // (enemyvessel off), here, so a water holder is still pulled back over the cap.
                     if (!(now - watchedAt < 0.5)) { Watch(now); }
@@ -209,7 +215,7 @@ namespace CrewWorkPriorities
                 {
                     if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { continue; }
                     // APPROX (A36): the fighters are crew away from the sub near the charge, not crew inside it.
-                    if (c != charge && (Vector2.DistanceSquared(c.WorldPosition, at) > range2 || !Escort.IsAway(c))) { continue; }
+                    if (c != charge && (Vector2.DistanceSquared(c.WorldPosition, at) > range2 || !Escort.IsAway(c) || !SameFront(charge, c))) { continue; }
                     if (Players.Helpless(c))
                     {
                         if (c != charge) { mateDown = true; }
@@ -225,7 +231,7 @@ namespace CrewWorkPriorities
             /// reinforcements), keys (Boarding, charge, 1..n), Ttl 3. Blocked while StayInside holds (its holders are released
             /// too: StayInside calls everyone in) or, for new sorties, while the charge lies in an unguarded lane of ours.
             /// </summary>
-            private static void Publish(Character c, Cover cover, float q, float qRaw, int n, bool need, int hands, bool fetch, string stay, double now)
+            private static void Publish(Character c, Cover cover, float q, float qRaw, int n, bool need, int hands, bool fetch, string stay, double now, int free)
             {
                 if (cover == null)
                 {
@@ -246,13 +252,14 @@ namespace CrewWorkPriorities
                 cover.WaterTick = waterTick;
                 cover.Fetch = fetch;
                 if (need) { ep.Needed(now, seen); }
+                ep.HoldOnly = !need || free <= 0;
                 ep.Q = q;
                 ep.QRaw = qRaw;
                 ep.Threats = n;
                 ep.Place = Sides.PlaceOf(c);
                 // 2.22.5 review (water-6): the turret lane is read (and its gunner asked) only while a new sortie is wanted (a
                 // place unheld on a pass that needs help); a fully held charge or a hold-only pass asks nobody.
-                if (stay == null && need && Unheld(c, hands))
+                if (stay == null && need && free > 0 && Unheld(c, hands))
                 {
                     if (now - ep.LaneAt >= LaneEvery) { ep.LaneAt = now; ep.Lane = FiringLanes.RescueHold(c); }
                 }
@@ -272,7 +279,16 @@ namespace CrewWorkPriorities
                         var holder = Leases.Holder(key);
                         // 2.22.5 review (water-5): a hold-only pass (the need lapsed) keeps the held places only; an unheld one is
                         // withdrawn, so nobody new swims out to a fight that is over.
-                        if (!need && holder == null) { WorkFeed.Resolve(key, WorkOutcome.Gone, "不需要再派人"); continue; }
+                        if (holder == null)
+                        {
+                            if (!need || free <= 0) { WorkFeed.Resolve(key, WorkOutcome.Gone, "不需要再派人"); continue; }
+                            free--;
+                        }
+                        else if (!need && !KeepContact(false, now - ep.LastNeed, ep.Moving(holder, now)))
+                        {
+                            WorkFeed.Resolve(key, WorkOutcome.Gone, "增援等候期滿");
+                            continue;
+                        }
                         WorkFeed.Publish(new WorkOffer(key, label, "船外", LifeValue, clock, hull?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: Ttl, stake: stake));
                         // StayInside: a holder comes home (StayInside calls him in anyway; the release says why and Ends retreats).
                         // 2.22.5 review (water-2): not one out there dragging his downed charge home (StayInside.Exempt spares him too).

@@ -1,5 +1,19 @@
 # Decision Log
 
+- 2027-01-02 • A missing panel must not block a reachable responder. Redirect cargo clearance only to a captain or a player who already manages the server. Disconnection withdraws an unanswered last-dose question without spending it.
+
+- 2027-01-02 • A supply suggestion waits for one decision. Only the simulation owner starts work. The receiver must hold the item before delivery counts as complete. Player control and emergency orders take priority.
+
+- 2027-01-02 • A temporary duty belongs to an item and its actual holder. Packing, transfer, return and replacement check it again at the point of use. Suggestions reserve neither materials nor machines. Only the same owner's answer delays a repeat request.
+
+## 2027-01-01 · Medical standby and boarding
+
+A normal operation may interrupt the operating medic's own medical standby once eligibility is known. Other reserves remain protected. A report can clear a threatened gun post. Dispatch one armed helper per room on direct evidence, a delivered call or shared knowledge. Recheck the muzzle and blast area at use.
+
+## 2027-01-01 · Automatic escort continuity
+
+Keep routine departures opt-in via the escort order. Count effective automatic reinforcements per party separately from player orders. During lost contact keep a moving guard's own seat up to the departure ETA plus three seconds, at most thirty seconds from grant, in addition to the existing ten-second contact grace. Never recruit a replacement on that grace alone. Confirmed clearance cancels a pending departure. Human orders retain priority over automatic roles.
+
 ## 2027-01-01 · Scope of medical integration
 
 Medical Records 1.4.1 attempts campaign saves. Report the scope and ask players to check persistence. The EK 3.4 rifle requires its magazine and inflicts burns even on successful cautery. Exclude automatic treatment in the EK pack. Keep combat and manual use available.

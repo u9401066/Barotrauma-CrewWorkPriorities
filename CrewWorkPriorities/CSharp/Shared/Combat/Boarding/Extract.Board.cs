@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
         {
             seconds = float.PositiveInfinity;
             var d = DownedOf(offer.Key);
-            if (d == null || d.Patient.Removed || d.Patient.IsDead) { return "傷患不在了"; }
+            if (!Escort.Settings.Enabled || d == null || d.Patient.Removed || d.Patient.IsDead) { return "傷患不在了"; }
             if (d.Blocked) { return Boarding.Firing; }
             if (bot == null || bot == d.Patient || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return "不能派"; }
             if (Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "自己受傷"; }
@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
         private static void Granted(BoardLease lease)
         {
             var d = DownedOf(lease.Key);
-            if (d == null || d.Patient.Removed || d.Patient.IsDead)
+            if (!Escort.Settings.Enabled || d == null || d.Patient.Removed || d.Patient.IsDead)
             {
                 Leases.Release(lease, LeaseEnd.Released, "傷患不在了");
                 return;
@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Ended: the sortie ends (at home), or stays as the crew's own escort when the bot is already over there.</summary>
-        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Boarding.Retreats(why));
+        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Boarding.Retreats(why), ordered: end == LeaseEnd.Ordered);
 
         /// <summary>"Lindy Hutchinson、Hal Planck" (living characters of the set).</summary>
         private static string Names(HashSet<Character> set)

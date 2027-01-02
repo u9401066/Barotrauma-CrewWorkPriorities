@@ -1,12 +1,13 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Fetches a specific item (a weapon out of a locked cabinet) and puts it into a crewmate's inventory. 2.22.10.2 K3 (SPEC
-    /// K3.3): a recipient with no room for it is no failure: the item goes into its cabinet in the room, else down at the
-    /// recipient's feet, kept for them from the floor sweep and vanilla's cleanup (<see cref="SetDown"/>).
+    /// Fetch one specific item and transfer it within reach. A failed receipt leaves the item with the
+    /// courier. Another person taking it first is never this courier's success.
     /// </summary>
     internal sealed class AIObjectiveHandOver : AIObjective, ICarryRun
     {
@@ -26,8 +27,8 @@ namespace CrewWorkPriorities
         /// <summary>To where the recipient stands now.</summary>
         Hull ICarryRun.CarriedTo => Recipient?.CurrentHull;
         public bool Done { get; private set; }
-        /// <summary>2.22.10.2 K3: where the item went when the recipient had no room for it, in words (null: into their inventory, or not yet).</summary>
-        public string SetDown { get; private set; }
+        private bool attempted;
+        private readonly bool forPlayer;
 
         /// <summary>Only this helper putting the item into the recipient's hands counts as a direct handoff.</summary>
         internal bool HandedOver { get; private set; }
@@ -47,6 +48,7 @@ namespace CrewWorkPriorities
             Item = item;
             Recipient = recipient;
             this.priority = priority;
+            forPlayer = recipient?.IsPlayer == true && mayLend == null && stillWanted != null;
             this.mayLend = mayLend;
             this.stillWanted = stillWanted;
         }
@@ -68,7 +70,7 @@ namespace CrewWorkPriorities
         internal bool Redirect(Character old, Character next)
         {
             if (AwaitingRecipient == null || Recipient != old || next == null || next == old || next == character ||
-                Done || Abandon || IsCompleted || HandedOver || SetDown != null || Item == null || Item.Removed) { return false; }
+                Done || Abandon || IsCompleted || HandedOver || attempted || Item == null || Item.Removed) { return false; }
             RemoveSubObjective(ref reach);
             Recipient = next;
             AwaitingRecipient = null;
@@ -79,7 +81,12 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            if (Done) { return; }
+            if (Done || Abandon || attempted) { return; }
+            if (Item == null || Item.Removed || !Courier(character) || (Item.GetRootInventoryOwner() is Character owner && owner != character))
+            {
+                Finish(false);
+                return;
+            }
             if (!CurrentRecipient())
             {
                 if ((AwaitingRecipient ?? RecipientLost)?.Invoke() != true) { Finish(false); return; }
@@ -87,14 +94,11 @@ namespace CrewWorkPriorities
                 // A change at the bedside does not stop collecting a reserved dose. Never pass it to the old hand.
                 if (Item.GetRootInventoryOwner() is Character) { return; }
             }
-            if (Item.GetRootInventoryOwner() == Recipient)
-            {
-                Finish(true);
-                return;
-            }
+            if (AwaitingRecipient == null && !ValidPair()) { Finish(false); return; }
             if (Item.GetRootInventoryOwner() != character)
             {
-                if (mayLend != null) { Finish(false); return; }
+                if (mayLend != null || TakeGate.Judge(Item) != PlayerFirstVerdict.Free || Item.IsSalvageMissionItem ||
+                    Item.OrderedToBeIgnored || Item.ParentInventory?.Locked == true) { Finish(false); return; }
                 RemoveSubObjective(ref reach);
                 TryAddSubObjective(ref get,
                     () => new AIObjectiveGetItem(character, Item, objectiveManager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false },
@@ -106,62 +110,92 @@ namespace CrewWorkPriorities
             TryAddSubObjective(ref reach,
                 () => new AIObjectiveEscortReach(character, objectiveManager, Recipient,
                     () => CurrentRecipient() && Vector2.DistanceSquared(character.WorldPosition, Recipient.WorldPosition) < HandRange * HandRange && character.CanSeeTarget(Recipient),
-                    () =>
-                    {
-                        if (Recipient.Inventory == null || !CurrentRecipient()) { return false; }
-                        if (Item.GetRootInventoryOwner() == Recipient) { return true; }
-                        if (Item.GetRootInventoryOwner() != character || (mayLend != null && !mayLend())) { return false; }
-                        HandedOver = Recipient.Inventory.TryPutItem(Item, character, CharacterInventory.AnySlot) ||
-                            Recipient.Inventory.TryPutItem(Item, character, Item.AllowedSlots);
-                        return HandedOver || PutAside();
-                    },
+                    Pass,
                     45f, HandRange * 0.6f),
-                onCompleted: () => Finish(true),
+                onCompleted: () => Finish(HandedOver),
                 onAbandon: () => Finish(false));
         }
 
-        /// <summary>
-        /// The recipient has no room (Ref R165: CharacterInventory.TryPutItem refused both ways): into the item's own cabinet
-        /// (Storage.ContainerFor) when it is in the recipient's room and the runner can reach and open it from where it stands
-        /// (Character.CanInteractWith, Item.HasAccess), else (2.22.10.2 review spec-7, SPEC K3.3) into any other cabinet of that
-        /// room the runner can reach and open and the item may go into (<see cref="RoomShelf"/>), else dropped where the runner stands, within reach of the recipient
-        /// (Item.Drop puts it at the dropper's position), and marked set aside for them (FloorSweep.SetAside). Not a weapon,
-        /// diving gear or an issued item (nobody's gear is left lying about: that stays a failure), and only inside.
-        /// </summary>
-        private bool PutAside()
+        private static bool Courier(Character c) => c != null && !c.Removed && !c.IsDead && c.IsBot && !c.IsPlayer &&
+            Config.IsManagedBot(c) && !c.IsIncapacitated && !c.LockHands && c.Inventory != null && !c.Inventory.Locked;
+
+        private bool ValidPair() => Recipient != null && Recipient != character && Recipient.Inventory != null &&
+            HandOverRules.Pair(character.TeamID == Recipient.TeamID, Courier(character), Courier(Recipient), forPlayer, Players.Present(Recipient)) &&
+            !Recipient.IsIncapacitated && !Recipient.Inventory.Locked && Armory.LeftBe(character) == null && (forPlayer || Armory.LeftBe(Recipient) == null);
+
+        /// <summary>Only inspect the owner's active trips. An item already in hand no longer has a shelf claim.</summary>
+        internal static bool Committed(Character giver, Item item, AIObjectiveHandOver self = null)
         {
-            var room = Recipient.CurrentHull;
-            if (room == null || character.CurrentHull == null || Item.GetRootInventoryOwner() != character || Weapons.IsWeapon(Item) || DivingGear.IsDivingGear(Item) ||
-                Armory.IsIssued(Item))
+            if (giver?.AIController is not HumanAIController ai) { return false; }
+            foreach (var task in ai.ObjectiveManager.Objectives)
             {
-                return false;
+                if (task == self) { return false; }
+                if (task is AIObjectiveHandOver run && run.Item == item && !run.Done && !run.Abandon && !run.IsCompleted) { return true; }
             }
-            string who = Recipient.DisplayName;
-            var home = Storage.ContainerFor(character, Item);
-            if ((home is Item own && own.CurrentHull == room && own.OwnInventory != null && own.HasAccess(character) && character.CanInteractWith(own) &&
-                own.OwnInventory.TryPutItem(Item, character) ? own : RoomShelf(room, home)) is Item box)
-            {
-                SetDown = $"放進 {box.Name}";
-                Speech.Say(character, Talk.Report, Topic.Teamwork, Lines.Get("assist.setdown.cabinet", "[who]，你身上放不下，[item]我放進[box]了。",
-                    ("who", who), ("item", Item.Name), ("box", box.Name)), $"cwpsetdown{Recipient.ID}", 30f, fresh: true);
-                return true;
-            }
-            Item.Drop(character);
-            if (Item.GetRootInventoryOwner() == character) { return false; }
-            FloorSweep.SetAside(Item, Recipient, GameClock.Now);
-            SetDown = $"放在 {Recipient.Name} 腳邊";
-            Speech.Say(character, Talk.Report, Topic.Teamwork, Lines.Get("assist.setdown.floor", "[who]，你身上放不下，[item]放在你腳邊。",
-                ("who", who), ("item", Item.Name)), $"cwpsetdown{Recipient.ID}", 30f, fresh: true);
-            return true;
+            return false;
         }
 
-        /// <summary>
-        /// 2.22.10.2 review (spec-7): another cabinet in <paramref name="room"/> (not <paramref name="skip"/>, the item's own) the
-        /// supply rule gives the runner (SupplySource.ShelfIn: reachable, open for it, the item's place, takes it), the nearest to the
-        /// recipient, the item put in. Null: none (then the floor).
-        /// </summary>
-        private Item RoomShelf(Hull room, Item skip) =>
-            SupplySource.ShelfIn(room, Item, character, skip, Recipient.WorldPosition) is Item box && box.OwnInventory.TryPutItem(Item, character) ? box : null;
+        /// <summary>A long gun or a life-saving dose can use genuinely free hands. Never take off a worn item.</summary>
+        private static InvSlotType FreeHands(Character receiver, Item item, bool urgent)
+        {
+            const InvSlotType both = InvSlotType.LeftHand | InvSlotType.RightHand;
+            if (!HandOverRules.Hands(urgent, !item.AllowedSlots.Contains(InvSlotType.Any),
+                !receiver.LockHands && !receiver.BothHandsDisabled && !receiver.HeldItems.Any(), receiver.IsPlayer)) { return InvSlotType.None; }
+            foreach (var slots in item.AllowedSlots)
+            {
+                if (slots != InvSlotType.LeftHand && slots != InvSlotType.RightHand && slots != both) { continue; }
+                if (receiver.Inventory.CanBePut(item, slots)) { return slots; }
+            }
+            return InvSlotType.None;
+        }
+
+        /// <summary>An explicit empty pocket for a player's request, a gun or an item carried in hand.</summary>
+        internal static int ReceiptSlot(Character receiver, Item item)
+        {
+            if (receiver?.Inventory is not CharacterInventory inv || inv.Locked || !item.AllowedSlots.Contains(InvSlotType.Any)) { return -1; }
+            for (int at = 0; at < inv.Capacity; at++)
+            {
+                if (Pockets.SlotAllowed(inv.SlotTypes[at], inv.GetItemAt(at) != null, emptyOnly: true, sameKind: false) &&
+                    inv.CanBePutInSlot(item, at)) { return at; }
+            }
+            return -1;
+        }
+
+        /// <summary>Loan appraisal and actual receipt use the same choices.</summary>
+        internal static bool Room(Character giver, Character receiver, Item item, bool life) =>
+            ReceiptSlot(receiver, item) >= 0 || Pockets.CanReceive(giver, receiver, item) ||
+            FreeHands(receiver, item, life) != InvSlotType.None;
+
+        private bool Pass()
+        {
+            if (Done || attempted || Abandon || IsCompleted || Item == null || Item.Removed || !ValidPair() || !CurrentRecipient() ||
+                Item.GetRootInventoryOwner() != character || Committed(character, Item, this) || Item.Illegitimate || Item.HiddenInGame ||
+                Item.NonInteractable || ItemBans.Banned(Item.Prefab) || TakeGate.Judge(Item) != PlayerFirstVerdict.Free ||
+                (mayLend != null && !mayLend()) || Item.IsSalvageMissionItem || Item.OrderedToBeIgnored || Item.IsStuckInHandSlot ||
+                Tidy.IsGiven(Item, character) || Escort.IsHaul(Item, character) || BulkHaul.Claims(Item) || Surgery.Keeps(Item) ||
+                CarryLedger.HasClaim(character, Item, AIObjectiveDeliver.LedgerOwner) || Outfit.IsReserved(Item, Recipient) ||
+                Sidearm.Reserved(Item, Recipient) || Armory.Promised(Item, Recipient) || Sidearm.LockOf(character) == Item ||
+                Armory.IsIssued(Item) || Item.ParentInventory?.Locked == true || !Pockets.Accessible(character, Item)) { return false; }
+            var receiver = Recipient;
+            bool Put()
+            {
+                if (!forPlayer && Pockets.CanReceive(character, receiver, Item))
+                {
+                    return Pockets.TryReceive(character, receiver, Item);
+                }
+                // Ordinary player aid and large weapons can use a free inventory slot, never a player's hands.
+                int at = ReceiptSlot(receiver, Item);
+                if (at >= 0)
+                {
+                    return receiver.Inventory.TryPutItem(Item, at, allowSwapping: false, allowCombine: false, user: character) &&
+                        Item.ParentInventory == receiver.Inventory && receiver.Inventory.GetItemAt(at) == Item;
+                }
+                var slot = FreeHands(receiver, Item, priority >= Teamwork.LifeSaverPriority);
+                return slot != InvSlotType.None && receiver.Inventory.TryPutItem(Item, character, new List<InvSlotType> { slot });
+            }
+            HandedOver = HandOverRules.Once(ref attempted, Put, () => !Item.Removed && Item.GetRootInventoryOwner() == receiver);
+            return HandedOver;
+        }
 
         private void Finish(bool success)
         {

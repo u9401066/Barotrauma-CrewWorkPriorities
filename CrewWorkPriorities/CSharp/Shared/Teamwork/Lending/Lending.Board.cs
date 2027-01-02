@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
         private static bool Open(LoanJob lj, double now)
         {
             var id = (lj.Borrower, lj.Key);
-            return now - lj.WantAt <= WantFor && OnTeam(lj.Borrower) && !loans.ContainsKey(id) && !(refused.TryGetValue(id, out double until) && now < until) &&
+            return now - lj.WantAt <= WantFor && CanBorrow(lj.Borrower) && !loans.ContainsKey(id) && !OnTheWay(lj.Borrower, lj.Match) && !(refused.TryGetValue(id, out double until) && now < until) &&
                 CountOf(lj) <= lj.Had;
         }
 
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
             lj = new LoanJob { Borrower = borrower, Key = key, Label = label, Match = match, Surplus = surplus };
             var state = lj;
             lj.Abort = lease => AbortLoan(state);
-            lj.Done = lease => loans.TryGetValue((state.Borrower, state.Key), out var l) && !l.Item.Removed && l.Item.GetRootInventoryOwner() == state.Borrower;
+            lj.Done = lease => loans.TryGetValue((state.Borrower, state.Key), out var l) && l.Objective.HandedOver && l.Objective.Recipient == state.Borrower;
             lj.Job = new BoardJob
             {
                 Offer = OfferOf(lj),
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
         {
             item = null;
             var borrower = lj.Borrower;
-            if (c == borrower || !OnTeam(c) || !c.IsBot || !Config.IsManagedBot(c) || c.LockHands) { return false; }
+            if (c == borrower || !CanBorrow(c) || !CanBorrow(borrower) || c.TeamID != borrower.TeamID) { return false; }
             if (!CanVolunteer(c, borrower)) { return false; }
             if (c.AIController is not HumanAIController || Casualty.IsWounded(c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { return false; }
             foreach (var l in loans.Values)
@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
         private static ref LoanJob fitsJob => ref Mine.fitsJob;
         /// <summary>One item the lender may lend for the loan: it matches, legitimate, not in use, surplus when asked.</summary>
         private static readonly System.Func<Item, bool> LendFilter = i =>
-            fitsJob != null && Offerable(fitsLender, i, fitsJob.Match, fitsJob.Surplus);
+            fitsJob != null && Offerable(fitsLender, fitsJob.Borrower, i, fitsJob.Match, fitsJob.Surplus);
 
         /// <summary>
         /// The grant (or the old pick): nobody bringing it yet, the lender fit with one to lend, then 2.22.6's hand-over at the
@@ -225,7 +225,8 @@ namespace CrewWorkPriorities
         private static string AbortLoan(LoanJob lj)
         {
             if (!loans.TryGetValue((lj.Borrower, lj.Key), out var loan) || loan.Job == null) { return null; }
-            if (!OnTeam(lj.Borrower)) { return "對方不在了"; }
+            if (loan.Objective.HandedOver) { return null; }
+            if (!CanBorrow(loan.Lender) || !CanBorrow(lj.Borrower) || loan.Lender.TeamID != lj.Borrower.TeamID) { return "對方不在了"; }
             if (loan.Item.Removed) { return "東西不見了"; }
             return GameClock.Now - loan.Started < Timeout ? null : $"超過 {Timeout:0} 秒";
         }
@@ -240,7 +241,7 @@ namespace CrewWorkPriorities
             if (!loans.TryGetValue(id, out var loan) || loan.Lender != bot || loan.Job != lj.Job) { return; }
             loans.Remove(id);
             double now = GameClock.Now;
-            if (!loan.Item.Removed && loan.Item.GetRootInventoryOwner() == lj.Borrower)
+            if (loan.Objective.HandedOver && loan.Objective.Recipient == lj.Borrower)
             {
                 lent++;
                 lj.WantAt = double.NegativeInfinity; // one loan for one need: he asks again if he needs another

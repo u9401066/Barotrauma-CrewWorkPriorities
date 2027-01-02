@@ -39,12 +39,20 @@ namespace CrewWorkPriorities
             public float Feet;
             public double Until;
             public bool Left;
+            public Gap Passage;
+            public Character Leader;
         }
 
         /// <summary>The leader changed floors ahead: starts the same step. False: they took no ladder there and there is no way to drop.</summary>
         private static bool StartStep(Character bot, Character lead, Chase s, double now)
         {
             if (!Settings.OffIsland || !Trail.FloorChange(bot, lead, WalkRise, TrailRange, out Vector2 at, out Vector2 after)) { return false; }
+            return StartStep(bot, lead, s, now, at, after, null);
+        }
+
+        /// <summary>A visible open hatch still needs a usable ladder or a verified landing, even without a trail.</summary>
+        private static bool StartStep(Character bot, Character lead, Chase s, double now, Vector2 at, Vector2 after, Gap passage)
+        {
             var sub = bot.Submarine;
             float low = Math.Min(bot.WorldPosition.Y, after.Y), high = Math.Max(bot.WorldPosition.Y, after.Y);
             Ladder ladder = null;
@@ -58,6 +66,7 @@ namespace CrewWorkPriorities
                     float d = Math.Min(Math.Abs(r.Center.X - at.X), Math.Abs(r.Center.X - after.X));
                     // It has to reach from this floor to the other one.
                     if (d >= nearest || r.Y < high - WalkRise || r.Y - r.Height > low + WalkRise) { continue; }
+                    if (passage != null && (r.Center.X < passage.WorldRect.X + 16f || r.Center.X > passage.WorldRect.Right - 16f)) { continue; }
                     nearest = d;
                     ladder = l;
                 }
@@ -74,7 +83,8 @@ namespace CrewWorkPriorities
                 }
             }
             s.Step = new FloorStep { Ladder = ladder, Sub = sub, X = x - sub.Position.X, Y = after.Y - sub.Position.Y, From = bot.WorldPosition.Y - sub.Position.Y,
-                Feet = RouteMend.Feet(bot), Until = now + StepLimit };
+                Feet = RouteMend.Feet(bot), Until = now + StepLimit, Passage = passage, Leader = lead };
+            if (passage != null) { return true; }
             Escort.Log(bot, $"沒有路線到 {lead.Name}，他從這裡{(after.Y < bot.WorldPosition.Y ? "下去" : "上去")}了 {Math.Abs(after.Y - bot.WorldPosition.Y) / 100f:0.#} 公尺 → " +
                 (ladder != null ? "爬同一座梯子" : "從同一個地方跳下去"), Color.LightBlue);
             return true;
@@ -88,7 +98,7 @@ namespace CrewWorkPriorities
             float y = bot.WorldPosition.Y - bot.Submarine?.Position.Y ?? 0f;
             bool there = step.Ladder != null ? Math.Abs(y - step.Y) < 45f : step.From - y > Landed && bot.AnimController.OnGround;
             // On a platform between here and where they landed: on through that one, too.
-            if (there && step.Ladder == null && y - step.Y > WalkRise && bot.Submarine == step.Sub && !bot.AnimController.InWater &&
+            if (there && step.Passage == null && step.Ladder == null && y - step.Y > WalkRise && bot.Submarine == step.Sub && !bot.AnimController.InWater &&
                 RouteMend.Landing(bot, step.X + step.Sub.Position.X, StepDrop, out _))
             {
                 RouteMend.stepsDown++;
@@ -98,9 +108,12 @@ namespace CrewWorkPriorities
                 step.Until = now + StepLimit;
             }
             // R20 instance: one traveller's step
-            if (there || now > step.Until || bot.Submarine != step.Sub || bot.AnimController.InWater)
+            if (there || now > step.Until || bot.Submarine != step.Sub || bot.AnimController.InWater ||
+                (step.Passage != null && (step.Passage.Removed || step.Passage.Open < 1f || step.Passage.ConnectedDoor?.Impassable == true ||
+                    (step.Ladder != null && (step.Ladder.Item.Removed || !step.Ladder.Item.IsInteractable(bot))))))
             {
                 s.Step = null;
+                if (!there && step.Passage != null) { s.NextCrossing = now + DoorRest; }
                 if (bot.IsClimbing) { bot.StopClimbing(); }
                 if (there)
                 {

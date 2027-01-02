@@ -42,8 +42,8 @@ namespace CrewWorkPriorities
         public readonly Item ThenWear;
         /// <summary>2.26.2: the crewmate who wears <see cref="Target"/>: the two swap what they wear in the slot (null: it lies somewhere).</summary>
         public Character With;
-        /// <summary>Reappraise a donation once more immediately before changing clothes.</summary>
-        internal Func<bool> ConfirmYield;
+        /// <summary>Recheck a planned upgrade or donation immediately before changing clothes.</summary>
+        internal Func<bool> ConfirmChange;
         /// <summary>What the trip is for (Outfit's swap by default).</summary>
         public ClothesPurpose Purpose = ClothesPurpose.Peace;
         /// <summary>A reason to stop now (null: go on), asked every frame.</summary>
@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo goTo;
         private AIObjectiveEscortReach reach;
         private Item own;
-        private readonly Item originalBag;
+        private readonly Item originalWorn;
         private readonly bool packedBag;
         private double nextBagCheck;
         private int approaches;
@@ -71,11 +71,8 @@ namespace CrewWorkPriorities
             AbandonWhenCannotCompleteSubObjectives = false;
             Target = target;
             Slot = slot;
-            if (slot == InvSlotType.Bag)
-            {
-                originalBag = character.Inventory?.GetItemInLimbSlot(slot);
-                packedBag = Outfit.HasContents(target);
-            }
+            originalWorn = character.Inventory?.GetItemInLimbSlot(slot);
+            packedBag = slot == InvSlotType.Bag && Outfit.HasContents(target);
         }
 
         /// <summary>Take-off mode: walk to <paramref name="into"/>'s cabinet, take the worn <paramref name="worn"/> off into it, then wear <paramref name="thenWear"/> (if carried).</summary>
@@ -128,7 +125,7 @@ namespace CrewWorkPriorities
             if (packedBag && Purpose == ClothesPurpose.Peace && GameClock.Now >= nextBagCheck)
             {
                 nextBagCheck = GameClock.Now + 1.0;
-                if (!Outfit.MayWearBag(character, Target, originalBag, packedBag))
+                if (!Outfit.MayWearBag(character, Target, originalWorn, packedBag))
                 {
                     Outfit.BagConsent.Used(character, Target);
                     CalledOff = Abandon = true;
@@ -143,7 +140,7 @@ namespace CrewWorkPriorities
                 return;
             }
             // Nor takes anything out of someone else's hands (a player picked up the everyday garment meanwhile).
-            if (Purpose != ClothesPurpose.Peace && Target.GetRootInventoryOwner() is Character holder && holder != character)
+            if (Target.GetRootInventoryOwner() is Character holder && holder != character)
             {
                 Failure = "在別人身上";
                 Abandon = true;
@@ -161,13 +158,18 @@ namespace CrewWorkPriorities
             if (Target.GetRootInventoryOwner() == character || character.CanInteractWith(reach, checkLinked: false))
             {
                 RemoveSubObjective(ref goTo);
-                if (Slot == InvSlotType.Bag && Purpose == ClothesPurpose.Peace && !Outfit.MayWearBag(character, Target, originalBag, packedBag))
+                if (Slot == InvSlotType.Bag && Purpose == ClothesPurpose.Peace && !Outfit.MayWearBag(character, Target, originalWorn, packedBag))
                 {
                     if (packedBag) { Outfit.BagConsent.Used(character, Target); }
                     CalledOff = Abandon = true;
                     return;
                 }
-                if (ConfirmYield != null && !ConfirmYield()) { CalledOff = Abandon = true; return; }
+                if (Purpose != ClothesPurpose.Peace && (!StillAssigned() || Pockets.ReservedForDuty(character, Target, ownWear: true)))
+                {
+                    CalledOff = Abandon = true;
+                    return;
+                }
+                if (ConfirmChange != null && !ConfirmChange()) { CalledOff = Abandon = true; return; }
                 Failure = Outfit.PutOn(character, Target, Slot, out Old);
                 if (Failure == null)
                 {
@@ -181,6 +183,11 @@ namespace CrewWorkPriorities
             Walk(reach);
         }
 
+        /// <summary>A player or a duty may have taken over the slot on the way to or from combat.</summary>
+        private bool StillAssigned() =>
+            character.Inventory?.GetItemInLimbSlot(Slot) == originalWorn &&
+            (originalWorn == null || (!Tidy.IsGiven(originalWorn, character) && !Pockets.ReservedForDuty(character, originalWorn)));
+
         /// <summary>Take-off mode: at the cabinet, the worn item goes in (then the carried one goes on).</summary>
         private void ActTakeOff()
         {
@@ -193,6 +200,13 @@ namespace CrewWorkPriorities
             if (character.CanInteractWith(Into.Item, checkLinked: false))
             {
                 RemoveSubObjective(ref goTo);
+                if (!StillAssigned() || Into.Item.GetRootInventoryOwner() is Character ||
+                    (ThenWear != null && (ThenWear.Removed || ThenWear.GetRootInventoryOwner() != character ||
+                        Pockets.ReservedForDuty(character, ThenWear, ownWear: true))))
+                {
+                    CalledOff = Abandon = true;
+                    return;
+                }
                 Failure = Outfit.TakeOffInto(character, Slot, Into.Inventory, out Old);
                 if (Failure != null)
                 {
@@ -213,7 +227,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void ActExchange()
         {
-            own ??= Slot == InvSlotType.Bag ? originalBag : character.Inventory?.GetItemInLimbSlot(Slot);
+            own ??= Slot == InvSlotType.Bag ? originalWorn : character.Inventory?.GetItemInLimbSlot(Slot);
             // A player is at the gear of one of them, or has just changed it: called off, nobody's fault (no reason, so the thing isn't set aside).
             if ((Armory.LeftBe(character) ?? Armory.LeftBe(With)) != null)
             {
@@ -232,7 +246,7 @@ namespace CrewWorkPriorities
                         Microsoft.Xna.Framework.Vector2.DistanceSquared(character.WorldPosition, With.WorldPosition) < AIObjectiveHandOver.HandRange * AIObjectiveHandOver.HandRange,
                     () =>
                     {
-                        if (ConfirmYield != null && !ConfirmYield()) { CalledOff = true; return false; }
+                        if (ConfirmChange != null && !ConfirmChange()) { CalledOff = true; return false; }
                         return (Failure = Outfit.Exchange(character, With, Slot, Target, out Old)) == null;
                     },
                     45f, AIObjectiveHandOver.HandRange * 0.6f),

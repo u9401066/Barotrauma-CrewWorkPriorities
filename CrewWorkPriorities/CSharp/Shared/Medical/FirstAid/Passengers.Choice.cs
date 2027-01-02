@@ -33,6 +33,14 @@ namespace CrewWorkPriorities
                 until == 0 && settings == Config.Version && charts.TryGetValue(Patient, out var chart) && chart.Dose == this &&
                 CanAskDose(Patient, Medic) && Problem.Strength > 0f && !Copy.Removed && Copy.ConditionPercentage >= 1f;
 
+            /// <summary>A lost connection or an unseen panel grants nothing. Permit another bedside review in 15 seconds.</summary>
+            public void Interrupted()
+            {
+                if (until != 0 || !charts.TryGetValue(Patient, out var chart) || chart.Dose != this) { return; }
+                chart.Dose = null;
+                chart.At = GameClock.Now - RecheckAfter + 15.0;
+            }
+
             public bool Answer(byte choice)
             {
                 if (until != 0 || !charts.TryGetValue(Patient, out var chart) || chart.Dose != this) { return false; }
@@ -110,13 +118,15 @@ namespace CrewWorkPriorities
         private static void OfferDose(Chart chart, Character patient, Character medic, List<MedicalKnowledge.Finding> found)
         {
             if (!CrewDecisions.CanAskUrgent || chart.Dose?.Granted == true || LastDose(chart, patient, medic, found) is not DoseChoice dose) { return; }
+            var player = CargoSpace.PickPlayer(aboard: true, canAnswer: c => CrewDecisions.CanShow(c) && Speech.Hears(medic, c));
+            if (player == null) { return; }
             chart.Dose = dose;
             string Local(string name, string lang) => GameNames.In(name, lang) ?? name;
             bool asked = CrewDecisions.Ask($"passenger.{patient.ID}", medic,
                 lang => Lines.GetIn(lang, "choice.passenger", "船上只剩最後一份[item]。要讓我用它治療乘客[patient]的[problem]嗎？",
                     ("item", Local(ItemName(dose.Medicine), lang)), ("patient", patient.DisplayName), ("problem", Local(dose.Problem.Prefab.Name.Value, lang))),
-                dose.Pending, choice => dose.Answer(choice), urgent: true);
-            if (!asked) { chart.Dose = null; }
+                dose.Pending, choice => dose.Answer(choice), urgent: true, recipient: player, interrupted: dose.Interrupted);
+            if (!asked) { dose.Interrupted(); }
         }
 
         /// <summary>Clinical examinations see the reserve. Active permission is rechecked even inside a memo second.</summary>

@@ -8,11 +8,22 @@ namespace CrewWorkPriorities
     /// <summary>Exercise the actual one-use authorization with two different characters from a live round.</summary>
     internal static partial class DevTest
     {
+        private static void RecipientChecks()
+        {
+            Check("貨架：船長無法顯示時可改問另一名船長或房主、管理員",
+                CargoSpace.MayRedirect(true, true, false) && CargoSpace.MayRedirect(true, false, true));
+            Check("貨架：能顯示不等於有權限，無面板不搶收",
+                !CargoSpace.MayRedirect(true, false, false) && !CargoSpace.MayRedirect(false, true, true));
+            Check("更換決策者後舊同意作廢，已驗證拒絕仍有效",
+                !CrewDecisions.HonorAnswer(1, false) && CrewDecisions.HonorAnswer(2, false) && CrewDecisions.HonorAnswer(3, false));
+        }
+
         private static void DecisionChecks()
         {
             var crew = ManagedBots().Take(2).ToArray();
             if (crew.Length != 2) { Log("DECISIONS DONE pass=0 fail=1，需兩名船員", Color.Orange); return; }
             pass = fail = 0;
+            RecipientChecks();
             WelderLoanChecks();
             PlayerRepairChecks();
             Check("平時請示等候私人說明，急件、靜音和無視窗保留原流程",
@@ -71,6 +82,11 @@ namespace CrewWorkPriorities
             hidden.Sent(10, receipt: true);
             Check("視窗沒顯示不能同意", !hidden.Take(crew[0], hidden.Number, 1, 11));
             Check("未顯示逾時可重問", hidden.Expired(18) && !hidden.Displayed(crew[0], hidden.Number, 18) && hidden.Close(true, 18) == null);
+            var lost = new CrewDecisions.Ticket(crew[0]);
+            lost.Sent(10, receipt: true);
+            Check("換控或斷線撤回後不接受舊顯示與答覆", lost.Displayed(crew[0], lost.Number, 11) &&
+                lost.Close(false, 12) == null && !lost.Displayed(crew[0], lost.Number, 13) &&
+                !lost.Take(crew[0], lost.Number, 1, 13) && !lost.Take(crew[1], lost.Number, 1, 13));
             var restored = new CrewDecisions.Ticket(crew[1]);
             restored.Sent(20, receipt: true);
             Check("舊收件人不能確認新視窗", !restored.Displayed(crew[0], restored.Number, 21));

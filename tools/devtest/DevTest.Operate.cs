@@ -34,6 +34,7 @@ namespace CrewWorkPriorities
             public double Start;
             public bool EverOpened, Died;
             public int MovingAtBed, LongestMovingAtBed;
+            public int StandbyAt = -1, GrantedAt = -1;
             public readonly HashSet<string> Notes = new HashSet<string>();
             public readonly Dictionary<(Identifier, LimbType), float> Last = new Dictionary<(Identifier, LimbType), float>();
             public Order Order;
@@ -58,14 +59,17 @@ namespace CrewWorkPriorities
             var run = new OpRun
             {
                 Case = name,
-                Variant = new[] { "nobed", "nopain", "lowskill", "interrupt", "kit", "off", "awake" }.FirstOrDefault(parts.Contains) ?? "",
+                Variant = new[] { "nobed", "nopain", "lowskill", "interrupt", "kit", "off", "awake", "standby" }.FirstOrDefault(parts.Contains) ?? "",
                 Target = c.Id.ToIdentifier(),
                 Limb = c.Limb,
                 Done = c.Done,
             };
+            bool standby = run.Variant == "standby";
+            if (standby && name != "cavity") { Log("情境 operate standby：只適用 cavity", Color.Orange); return; }
+            if (standby) { c.Strength = 56f; }
             bool refuses = run.Variant is "nobed" or "lowskill" or "off";
             int seconds = parts.Select(s => s.StartsWith("time=") && int.TryParse(s.Substring(5), out int t) ? t : 0).FirstOrDefault(t => t > 0);
-            if (seconds <= 0) { seconds = refuses ? 45 : run.Variant == "awake" ? 240 : 150; }
+            if (seconds <= 0) { seconds = refuses ? 45 : run.Variant is "awake" or "standby" ? 240 : 150; }
             run.Bed = Surgery.RefreshNow().FirstOrDefault();
             if (run.Bed == null) { Log("情境 operate：船上沒有病床", Color.Orange); return; }
             var bots = ManagedBots().Where(x => !x.IsDead && !x.IsIncapacitated && x.CharacterHealth != null && !x.GodMode).ToList();
@@ -74,7 +78,7 @@ namespace CrewWorkPriorities
             if (run.Medic?.Info?.Job == null || run.Patient == null) { Log("情境 operate：要一位醫師 bot 和一個不是醫師的 bot", Color.Orange); return; }
             var start = run.Bed.Spot.WorldPosition;
             // awake (2.20.3): the patient is up and somewhere else; it has to walk to the bed by itself and be operated there.
-            bool awake = run.Variant == "awake";
+            bool awake = run.Variant == "awake" || standby;
             if (run.Variant == "nobed" || awake)
             {
                 var far = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && h != run.Bed.Hull && !Surgery.SameRoom(h, run.Bed) && !h.IsWetRoom && h.WaterPercentage < 5f && Teamwork.Safe(h) &&
@@ -87,7 +91,8 @@ namespace CrewWorkPriorities
             run.Medic.TeleportTo(awake ? run.Bed.Spot.WorldPosition : start + new Vector2(60f, 0f));
             var saved = (Surgery.Settings.Enabled, Surgery.Settings.Operate, Surgery.Settings.SurgeryMode, Surgery.Settings.Kit);
             Surgery.Settings.Enabled = true;
-            Surgery.Settings.Operate = run.Variant != "off";
+            // Enable operating only after a real care standby is observed. No lease is injected.
+            Surgery.Settings.Operate = run.Variant != "off" && !standby;
             Surgery.Settings.Kit = true;
             // Nobody drags the nobed patient to the bed meanwhile.
             Surgery.Settings.SurgeryMode = run.Variant == "nobed" ? "off" : "downed";
@@ -102,7 +107,7 @@ namespace CrewWorkPriorities
             var paralysis = AfflictionPrefab.Prefabs.Where(x => x.AfflictionType == AfflictionPrefab.ParalysisType && !x.LimbSpecific).OrderBy(x => x.TreatmentSuitabilities.Count).FirstOrDefault();
             if (awake) { paralysis = null; }
             if (paralysis != null) { Afflict(run.Patient, paralysis.Identifier.Value, paralysis.MaxStrength, scratch); }
-            Afflict(run.Patient, c.Id, awake ? Math.Min(c.Strength, 20f) : c.Strength, scratch, c.Limb);
+            Afflict(run.Patient, c.Id, awake && !standby ? Math.Min(c.Strength, 20f) : c.Strength, scratch, c.Limb);
             if (run.Variant != "nopain" && !awake) { Afflict(run.Patient, "analgesia", 40f, scratch); }
             run.Patient.CharacterHealth.CalculateVitality();
             Surgery.SetExamined(run.Patient);
@@ -122,6 +127,7 @@ namespace CrewWorkPriorities
                     if (paralysis != null && !run.Patient.Removed && !run.Patient.IsDead) { Afflict(run.Patient, paralysis.Identifier.Value, paralysis.MaxStrength, scratch); }
                     // The items spawn a frame later: the first refusals ("缺") are forgotten once they are there.
                     if (sec == 2) { SupplySource.Forget(); Surgery.OperateNow(); }
+                    if (standby && run.GrantedAt < 0) { ObserveSurgeryStandby(run, sec); }
                     OperateSecond(run, sec);
                     if (sec < seconds) { return; }
                     finished = true;
@@ -246,6 +252,13 @@ namespace CrewWorkPriorities
             Check($"{name}：病人活著", !run.Died && !p.IsDead);
             Check($"{name}：結束時沒有打開的部位（切口、止血鉗、撐開、鑽骨都沒了）", run.OpenAtEnd == 0, $"{run.OpenAtEnd} 個");
             Check($"{name}：沒有在沒止痛、沒昏迷時下刀，沒有在沒 safesurgery、沒昏迷時撐開或鑽骨", run.Violations == 0, $"{run.Violations} 次");
+            if (run.Variant == "standby")
+            {
+                Check($"{name}：醫官先取得醫療待命", run.StandbyAt >= 0, $"待命 {run.StandbyAt}s");
+                Check($"{name}：同一醫官從醫療待命接手一般手術，病人到床、下刀前已接單",
+                    run.StandbyAt >= 0 && run.GrantedAt > run.StandbyAt && run.FirstCut >= run.GrantedAt,
+                    $"待命 {run.StandbyAt}s、接手 {run.GrantedAt}s、下刀 {run.FirstCut}s");
+            }
             switch (run.Variant)
             {
                 case "nobed":
@@ -268,7 +281,7 @@ namespace CrewWorkPriorities
                         int saline = OpCount(run.Medic, "antibloodloss1");
                         Check($"{name}：清洗做出來了（caviclean 出現過）、食鹽水用掉至少一袋", run.PeakWash >= 1f && run.Saline >= 0 && saline < run.Saline, $"caviclean 最高 {run.PeakWash:0}、食鹽水 {run.Saline} → {saline}");
                     }
-                    if (run.Variant is "nopain" or "awake")
+                    if (run.Variant is "nopain" or "awake" or "standby")
                     {
                         Check($"{name}：先打止痛藥、止痛起來才下刀", run.FirstNumb >= 0 && run.FirstCut >= 0 && run.FirstNumb <= run.FirstCut, $"止痛 {run.FirstNumb}s、下刀 {run.FirstCut}s");
                         Check($"{name}：鴉片類中毒最高 ≤ 30", run.PeakOverdose <= 30f, $"{run.PeakOverdose:0}");

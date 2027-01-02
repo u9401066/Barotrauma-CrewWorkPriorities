@@ -183,6 +183,7 @@ namespace CrewWorkPriorities
         /// <summary>One think of the operation: check the last use, then the next move. True when the operation is over for this objective.</summary>
         internal static bool Think(Op op, double now)
         {
+            if (HandoverBeforeCut(op, now)) { return true; }
             var rules = MedicalKnowledge.SurgeryRules;
             if (rules == null) { Stopped(op, "medical.xml 沒有開刀的資料"); return true; }
             var v = ViewOf(op);
@@ -269,6 +270,8 @@ namespace CrewWorkPriorities
                 StepLog(op, move, $" ✓（{before:0} → {after:0}）", v, Color.LightGreen);
                 return;
             }
+            bool missedCut = UndoMissedCut(move, op.Plan, MedicalKnowledge.SurgeryRules, op.Progress, v);
+            if (missedCut && op.Progress.Opened.Count == 0) { op.FirstCut = double.NaN; }
             int misses = op.Misses[key] = op.Misses.GetValueOrDefault(key) + 1;
             StepLog(op, move, $" ✗ 沒有作用（{before:0} → {after:0}，第 {misses} 次）", v, Color.Orange);
             if (move.Move == Move.Close)
@@ -276,7 +279,9 @@ namespace CrewWorkPriorities
                 if (misses >= MaxSutureTries) { Stopped(op, $"{Label(move)} {misses} 次都沒有縫起來"); }
                 return;
             }
+            if (missedCut && HandoverBeforeCut(op, GameClock.Now)) { return; }
             if (misses < Settings.MaxAttempts) { return; }
+            if (missedCut && !op.Open) { Incomplete(op, $"{Label(move)}沒有作用（{misses} 次）"); return; }
             if (move.Op == null) { Abort(op, $"{Label(move)}沒有作用（{misses} 次）"); }
             else
             {
@@ -345,9 +350,21 @@ namespace CrewWorkPriorities
             Finish(op, why);
         }
 
+        private static void Incomplete(Op op, string why)
+        {
+            opAborted++;
+            AuditAbort(op, why);
+            Log.Problem(LogArea.Medical, $"[CWP 手術] {op.Patient.Name} 手術未完成：{why}", Color.Orange);
+            if (op.Hands != null)
+            {
+                Speech.Say(op.Hands, Talk.Alert, Topic.Medic, Lines.Get("care.surgery.incomplete", "[patient]的手術已經結束，傷勢還沒解除，需要再評估。", ("patient", op.Patient.DisplayName)), $"cwpopabort{op.Patient.ID}", 60f);
+            }
+            Stopped(op, why);
+        }
+
         private static void Completed(Op op, OpView v)
         {
-            var results = op.Plan.Limbs.SelectMany(l => l.Ops.Select(o => $"{o.Name}{(op.Progress.Failed.Contains(o.Id) ? " 放棄" : Present(o, v, l.Limb, o.Steps.Where(s => s.Cures.Length > 0).Select(s => s.Until).DefaultIfEmpty(1f).Min()) ? " ✗ 還在" : " ✓")}")).ToList();
+            if (!SurgeryResults(op.Plan, op.Progress, v, out var results)) { Incomplete(op, string.Join("、", results)); return; }
             double now = GameClock.Now;
             if (op.Progress.Aborting == null) { opDone++; }
             Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 替 {op.Patient.Name} 開刀完成：{string.Join("、", results)}（從下刀 {(double.IsNaN(op.FirstCut) ? 0 : now - op.FirstCut):0} 秒，休克最高 {op.PeakShock:0}，止痛藥 {op.Doses} 劑）", Color.LightGreen);

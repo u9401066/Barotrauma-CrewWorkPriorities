@@ -36,6 +36,16 @@ namespace CrewWorkPriorities
             public double MismatchSince = double.NaN;
         }
 
+        /// <summary>Grants recorded by the door executor, independent of the board's live lease index. Used by the roster check.</summary>
+        internal static IEnumerable<(BoardLease Lease, WorkKey Door)> DoorGrants()
+        {
+            foreach (var pair in grants)
+            {
+                var door = pair.Value.Door;
+                yield return (pair.Key, door?.Item == null || door.Item.Removed ? default : KeyOf(door));
+            }
+        }
+
         /// <summary>The live grants by lease.</summary>
         private static Dictionary<BoardLease, Grant> grants => Mine.grants;
         /// <summary>When each door's "button only on the other side" line was last written.</summary>

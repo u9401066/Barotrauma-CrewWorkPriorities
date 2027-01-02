@@ -19,7 +19,7 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 名冊]` | roster |  | no literal (printed through a variable) |
 | `[CWP 執行器]` | actuator |  | `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs`, `Board/Execution/Executor.TripGuard.cs`, `Board/Execution/Labels.cs` |
 | `[CWP 工作]` | jobs |  | no literal (printed through a variable) |
-| `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 20 more |
+| `[CWP 工作板]` | work board |  | `Board/Chart/HullChart.Keys.cs`, `Board/Chart/HullChart.cs`, `Board/Execution/Actuator.Watch.cs`, `Board/Execution/Actuator.cs` and 21 more |
 | `[CWP 心智]` | minds |  | `Board/Minds/Minds.Console.cs`, `Board/Minds/Minds.Cost.cs`, `Board/Minds/Minds.cs` |
 | `[CWP 性格]` | personality |  | `Board/Minds/Minds.Console.cs` |
 | `[CWP 狀態]` | states |  | `Board/Machines/Tracked.cs` |
@@ -85,10 +85,10 @@ Round report parts `tools/digest.py` reads (`[CWP 回合] <part>：…`): `報�
 | `[CWP 協同]` | shared treatment |  | `Combat/CloseCombat/CloseCombat.Rules.cs` |
 | `[CWP 友傷]` | friendly fire |  | `Combat/CloseCombat/CloseCombat.FireLine.cs`, `Combat/CloseCombat/CloseCombat.Gate.cs`, `Combat/CloseCombat/CloseCombat.Shooters.cs`, `Combat/CloseCombat/CloseCombat.cs` |
 | `[CWP 受傷]` | hurt |  | `Combat/Kills/InjuryLog.cs` |
-| `[CWP 增援]` | reinforcements |  | `Escort/Order/Escort.Reinforce.cs`, `Escort/Order/Escort.Sortie.cs` |
+| `[CWP 增援]` | reinforcements |  | `Escort/Order/Escort.Recall.cs`, `Escort/Order/Escort.Reinforce.cs`, `Escort/Order/Escort.Sortie.cs` |
 | `[CWP 守站]` | station defence |  | `Combat/StationDefence/StationDefence.cs` |
 | `[CWP 射擊]` | shooting |  | `Combat/CloseCombat/CloseCombat.Discipline.cs` |
-| `[CWP 射界]` | firing arcs |  | `Combat/Turrets/FieldsOfFire.cs`, `Combat/Turrets/Gunnery.Fight.cs`, `Combat/Turrets/Gunnery.Plan.cs`, `Combat/Turrets/Gunnery.Sector.cs` and 2 more |
+| `[CWP 射界]` | firing arcs |  | `Combat/Turrets/FieldsOfFire.cs`, `Combat/Turrets/Gunnery.Defence.cs`, `Combat/Turrets/Gunnery.Fight.cs`, `Combat/Turrets/Gunnery.Plan.cs` and 3 more |
 | `[CWP 射線]` | lines of fire |  | `Combat/CloseCombat/CloseCombat.FireLine.cs` |
 | `[CWP 常備]` | standing weapon |  | `Combat/Armory/Sidearm.Board.cs`, `Combat/Armory/Sidearm.Lock.cs`, `Combat/Armory/Sidearm.Tier.cs`, `Combat/Armory/Sidearm.Trip.cs` and 1 more |
 | `[CWP 拖出]` | dragging out |  | no literal (printed through a variable) |

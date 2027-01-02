@@ -153,6 +153,7 @@
   <cwplog.1740f222>I2 狀態機的規格不合法：[0]（這台機器的逾時保證不成立）</cwplog.1740f222>
   <cwplog.666beecd>I2 [0] [1]：[2] 已 [3] 秒（上限 [4] 秒），沒往下走也沒交出</cwplog.666beecd>
   <!-- App/Outcomes/Outcomes.Requests.cs -->
+  <cwplog.1b273912>撤回前 [0] 秒沒有回覆</cwplog.1b273912>
   <cwplog.5dab328e>I11 #[0] [1] 要 [2]：[3]</cwplog.5dab328e>
   <cwplog.78fc2c24>[0] 秒才回覆</cwplog.78fc2c24>
   <cwplog.80f1e395>I11 #[0] [1] 要 [2]：[3] 秒沒人接、沒送到、也沒說原因（工作板上 [4] 件）</cwplog.80f1e395>

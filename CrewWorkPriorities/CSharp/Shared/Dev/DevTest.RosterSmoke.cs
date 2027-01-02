@@ -126,7 +126,49 @@ namespace CrewWorkPriorities
             ClaimSmoke(WorkKind.FireTeam, "滅火隊", FireFighting.TeamClaims, FireFighting.IsAssigned,
                 c => FireFighting.Burning ? double.PositiveInfinity : 0.0, now);
             // 2.22.9 (K4, D-9.1): the damage duties have no claim book any more (P2 deleted): only the board's offers hold leases.
-            ClaimSmoke(WorkKind.DoorJob, "關門", DoorControl.DoorClaims, DoorControl.HasJob, c => double.PositiveInfinity, now);
+            // The legacy owner's jobs are deliberately empty when the board grants each door directly.
+            DoorGrantIdentityCheck();
+            if (DoorIntents.BoardDecides) { BoardDoorClaimsSmoke(); }
+            else { ClaimSmoke(WorkKind.DoorJob, "關門", DoorControl.DoorClaims, DoorControl.HasJob, c => double.PositiveInfinity, now); }
+        }
+
+        /// <summary>A new grant for the same door cannot stand in for a previous one, even for the same bot.</summary>
+        internal static bool DoorClaimMatches(BoardLease live, BoardLease grant, WorkKey target) =>
+            live != null && ReferenceEquals(live, grant) && target.Kind == WorkKind.DoorJob && live.Key.Equals(target);
+
+        /// <summary>Door 456 was reassigned after being released. The first grant cannot satisfy the second lease.</summary>
+        private static void DoorGrantIdentityCheck()
+        {
+            var door = new WorkKey(WorkKind.DoorJob, 456);
+            var first = new BoardLease { Key = door };
+            var second = new BoardLease { Key = door };
+            Check("同一扇門重派後只認當次授權", DoorClaimMatches(second, second, door) &&
+                !DoorClaimMatches(second, first, door) && !DoorClaimMatches(second, second, new WorkKey(WorkKind.DoorJob, 457)) &&
+                !DoorClaimMatches(null, second, door) && !DoorClaimMatches(second, null, door));
+        }
+
+        /// <summary>Every grant matches its actual door in the live index and every live lease has a grant. Check parked jobs too.</summary>
+        private static void BoardDoorClaimsSmoke()
+        {
+            var grants = DoorIntents.DoorGrants().ToDictionary(g => g.Lease, g => g.Door);
+            var missing = new List<string>();
+            foreach (var pair in grants)
+            {
+                if (!DoorClaimMatches(Leases.Holder(pair.Value), pair.Key, pair.Value))
+                {
+                    missing.Add($"{pair.Key.Bot?.Name ?? "?"}（{ClaimBook.LabelOf(pair.Key)}）");
+                }
+            }
+            var orphan = new List<string>();
+            foreach (var lease in Leases.All().Where(l => l.Kind == WorkKind.DoorJob))
+            {
+                if (lease.Bot == null || !grants.TryGetValue(lease, out var door) || !lease.Key.Equals(door))
+                {
+                    orphan.Add($"{lease.Bot?.Name ?? "?"}（{ClaimBook.LabelOf(lease)}）");
+                }
+            }
+            Check($"名冊：每個門工作都有對應的租約（{grants.Count} 件）", missing.Count == 0, string.Join("、", missing));
+            Check("名冊：每個門租約都有對應的開關門工作", orphan.Count == 0, string.Join("、", orphan));
         }
 
         /// <summary>One owner's claims against its leases (both ways).</summary>

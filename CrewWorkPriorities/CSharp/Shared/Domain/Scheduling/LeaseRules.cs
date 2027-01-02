@@ -247,11 +247,17 @@ namespace CrewWorkPriorities
         public static bool BreaksReserve(in WorkOffer offer) =>
             offer.Class <= WorkClass.Ship || (offer.Needs & WorkNeeds.ForPlayer) != 0 || offer.Key.Kind is WorkKind.Treat or WorkKind.Carry or WorkKind.Help;
 
-        /// <summary>A direct medicine job can pause only its own medic's standby. Sub 1 is the damage-control reserve.</summary>
-        internal static bool MayPauseReserve(in WorkOffer offer, in LeaseRow current) =>
-            BreaksReserve(offer) || (offer.Key.Kind == WorkKind.Job && offer.Class == WorkClass.Support &&
-            offer.Needs == WorkNeeds.PatientMedicine && offer.PinnedTo > 0 && offer.PinnedTo == current.MemberId &&
-            current.Key.Kind == WorkKind.Standby && current.Key.Sub == 0 && current.Key.Target == current.MemberId);
+        /// <summary>Direct patient jobs may pause the attending medic's own standby. Sub 1 is damage control.</summary>
+        internal static bool MayPauseReserve(in WorkOffer offer, in LeaseRow current)
+        {
+            if (BreaksReserve(offer)) { return true; }
+            if (offer.Key.Kind != WorkKind.Job || offer.Class != WorkClass.Support || current.Key.Kind != WorkKind.Standby ||
+                current.Key.Sub != 0 || current.Key.Target != current.MemberId) { return false; }
+            if (offer.Needs == WorkNeeds.PatientMedicine) { return offer.PinnedTo > 0 && offer.PinnedTo == current.MemberId; }
+            // The operating job names the patient and invites qualified surgeons, unlike a batch pinned to one medic.
+            return offer.Needs == (WorkNeeds.BothHands | WorkNeeds.PatientSurgery) && offer.PinnedTo == 0 &&
+                offer.Key.Target > 0 && offer.Key.Target != current.MemberId;
+        }
 
         /// <summary>
         /// Whether a bot holding <paramref name="current"/> (if <paramref name="hasCurrent"/>: its live exclusive or reserve

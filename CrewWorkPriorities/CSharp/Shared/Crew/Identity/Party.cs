@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         /// The parties among <paramref name="people"/>, each in the list's order: whoever is linked to a member belongs to it.
         /// One person alone is a party of one.
         /// </summary>
-        public static List<List<Character>> Of(IReadOnlyList<Character> people)
+        public static List<List<Character>> Of(IReadOnlyList<Character> people, Func<Character, Character, bool> canShare = null)
         {
             var parties = new List<List<Character>>();
             if (people.Count == 1) { parties.Add(new List<Character> { people[0] }); return parties; }
@@ -43,7 +43,8 @@ namespace CrewWorkPriorities
                 {
                     for (int j = 0; j < people.Count; j++)
                     {
-                        if (party[j] >= 0 || !Together(people[members[k]], people[j])) { continue; }
+                        if (party[j] >= 0 || !Together(people[members[k]], people[j]) ||
+                            (canShare != null && !canShare(people[members[k]], people[j]))) { continue; }
                         party[j] = number;
                         members.Add(j);
                     }

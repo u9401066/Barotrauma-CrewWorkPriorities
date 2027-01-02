@@ -299,6 +299,10 @@ namespace CrewWorkPriorities
             if (bot == p) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.Self)); }
             if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, now) is string kept) { return Appraisal.Blocked(kept); }
             if (WorldState.IsCaregiver(bot)) { return Appraisal.Blocked(CaregiverStays); }
+            if (Teamwork.PressureEmergency(p) && (!Teamwork.PressureReady(bot) || !Teamwork.CanEvacuate(bot, p, Teamwork.PressureExit(p))))
+            {
+                return Appraisal.Blocked("水壓");
+            }
             if (Casualty.IsWounded(bot)) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.Wounded)); }
             if (Triage.OffDuty(bot)) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.OffDuty)); }
             var w = Weights.Default;

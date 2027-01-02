@@ -83,10 +83,11 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Reply Request(Character borrower, string key, string label, Func<Item, bool> match, double now, bool players = true, bool surplus = false, bool life = false)
         {
-            if (!Settings.Enabled || borrower?.Inventory == null) { return Reply.None; }
+            if (!Settings.Enabled || !CanBorrow(borrower)) { return Reply.None; }
             var id = (borrower, key);
             // 2.22.7: a board job's loan ends through the job (Lending.Board.cs); a life-saver's is settled here as before.
             if (loans.TryGetValue(id, out var loan) && (loan.Job != null || !Over(loan, borrower, now) || Settle(id, loan, now))) { return Reply.Coming; }
+            if (OnTheWay(borrower, match)) { return Reply.Coming; }
             bool open = !(refused.TryGetValue(id, out double until) && now < until) && (life || SafeToLend);
             // 2.22.7 (<BoardFixes jobswave2>): an everyday loan is a board job (the board picks the lender); off, the old pick
             // starts the same job through BoardJobs.Legacy. The life-saver for CPR stays the direct hand-over (Life work, now).
@@ -100,8 +101,10 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
+                    int had = borrower.Inventory.FindAllItems(match, recursive: true).Count;
                     var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, Teamwork.LifeSaverPriority,
-                        () => MayLend(lender, borrower, item, match, surplus));
+                        () => MayLend(lender, borrower, item, match, surplus, life: true) &&
+                            borrower.Inventory.FindAllItems(match, recursive: true).Count <= had);
                     ai.ObjectiveManager.AddObjective(objective);
                     if (ai.ObjectiveManager.Objectives.Contains(objective))
                     {
@@ -129,7 +132,7 @@ namespace CrewWorkPriorities
         private static bool Settle((Character Bot, string Key) id, Loan loan, double now)
         {
             loans.Remove(id);
-            if (!loan.Item.Removed && loan.Item.GetRootInventoryOwner() == id.Bot)
+            if (loan.Objective.HandedOver && loan.Objective.Recipient == id.Bot)
             {
                 lent++;
                 Log.Line($"[CWP 借用] {id.Bot.Name} 拿到 {loan.Lender.Name} 借的 {loan.Item.Name}", Color.LightGreen);
@@ -176,6 +179,21 @@ namespace CrewWorkPriorities
 
         private static bool OnTeam(Character c) => c != null && !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && c.Inventory != null;
 
+        private static bool CanBorrow(Character c) => OnTeam(c) && c.IsBot && !c.IsPlayer && Config.IsManagedBot(c) &&
+            !c.IsIncapacitated && !c.LockHands && !c.Inventory.Locked;
+
+        /// <summary>Different requests (a kit and a task, for example) may ask for the same tool.</summary>
+        private static bool OnTheWay(Character borrower, Func<Item, bool> match)
+        {
+            foreach (var pair in loans)
+            {
+                var loan = pair.Value;
+                if (pair.Key.Bot == borrower && !loan.Item.Removed && !loan.Objective.Abandon && !loan.Objective.Done &&
+                    loan.Item.GetRootInventoryOwner() == loan.Lender && match(loan.Item)) { return true; }
+            }
+            return false;
+        }
+
         private static bool Over(Loan loan, Character borrower, double now)
         {
             if (loan.Item.Removed || loan.Item.GetRootInventoryOwner() == borrower) { return true; }
@@ -193,7 +211,7 @@ namespace CrewWorkPriorities
         internal static Character LifeSaverLender(Character borrower, Func<Item, bool> match, out Item item)
         {
             item = null;
-            return Settings.Enabled && borrower?.Inventory != null ? FindLender(borrower, match, false, out item, Teamwork.LifeSaverPriority) : null;
+            return Settings.Enabled && CanBorrow(borrower) ? FindLender(borrower, match, false, out item, Teamwork.LifeSaverPriority) : null;
         }
 
         /// <summary>
@@ -209,7 +227,7 @@ namespace CrewWorkPriorities
             var need = new FreeNeed(WorkKind.Errand, busy == Teamwork.LifeSaverPriority ? WorkClass.Life : WorkClass.Support, busy, borrower.CurrentHull, FreeFlags.MainSub, FreeClaims.Leased);
             foreach (var c in Character.CharacterList)
             {
-                if (c == borrower || !OnTeam(c) || !c.IsBot || !Config.IsManagedBot(c) || c.LockHands) { continue; }
+                if (c == borrower || !CanBorrow(c) || c.TeamID != borrower.TeamID) { continue; }
                 if (!CanVolunteer(c, borrower)) { continue; }
                 if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c)) { continue; }
                 if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { continue; }
@@ -218,7 +236,7 @@ namespace CrewWorkPriorities
                 if (!RosterSweep.Free(c, need, "Lending.FindLender")) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, borrower.WorldPosition);
                 if (d >= bestDistance) { continue; }
-                var theirs = c.Inventory.FindItem(i => Offerable(c, i, match, surplus), recursive: true);
+                var theirs = c.Inventory.FindItem(i => Offerable(c, borrower, i, match, surplus, busy == Teamwork.LifeSaverPriority), recursive: true);
                 if (theirs == null) { continue; }
                 best = c;
                 bestDistance = d;
@@ -233,27 +251,40 @@ namespace CrewWorkPriorities
             Armory.LeftBe(c) == null && Awareness.KnowsGearNeed(c, borrower);
 
         /// <summary>The same offer rule at appraisal, grant and the last step of a loan.</summary>
-        private static bool Offerable(Character lender, Item item, Func<Item, bool> match, bool surplus) =>
-            item != Mine.welder?.Tool && match(item) && !Loadout.UnsafeLoad(item) && Pockets.CanOffer(lender, item) && (!surplus || IsSurplus(lender, item));
+        private static bool Offerable(Character lender, Character borrower, Item item, Func<Item, bool> match, bool surplus,
+            bool life = false, bool committed = false) =>
+            item != null && !item.Removed && item != Mine.welder?.Tool && match(item) && !Loadout.UnsafeLoad(item) &&
+            Pockets.CanOffer(lender, item) && !Teamwork.Delivered(item, lender) &&
+            (committed || !AIObjectiveHandOver.Committed(lender, item)) &&
+            (item.OwnInventory == null || item.OwnInventory.IsEmpty() || Pockets.Pocket(item, null) == null) &&
+            IsSurplus(lender, item, surplus, life) && AIObjectiveHandOver.Room(lender, borrower, item, life);
 
-        /// <summary>Recheck a promised loan before the actual transfer. A runner cannot fetch back something taken by a player.</summary>
-        internal static bool MayLend(Character lender, Character borrower, Item item, Func<Item, bool> match, bool surplus = false) =>
-            Settings.Enabled && OnTeam(lender) && OnTeam(borrower) && lender.TeamID == borrower.TeamID && Config.IsManagedBot(lender) &&
-            !lender.LockHands && !lender.IsIncapacitated && !item.Removed && Offerable(lender, item, match, surplus) &&
-            Armory.LeftBe(lender) == null && Armory.LeftBe(borrower) == null;
+        /// <summary>Revalidate control, ownership and usable reserves at the actual handoff.</summary>
+        internal static bool MayLend(Character lender, Character borrower, Item item, Func<Item, bool> match, bool surplus = false, bool life = false) =>
+            Settings.Enabled && lender != borrower && CanBorrow(lender) && CanBorrow(borrower) && lender.TeamID == borrower.TeamID &&
+            Armory.LeftBe(lender) == null && Armory.LeftBe(borrower) == null &&
+            Offerable(lender, borrower, item, match, surplus, life, committed: true);
 
-        /// <summary>Each matching loadout must retain enough usable copies at least as good as this one.</summary>
-        internal static bool IsSurplus(Character c, Item item)
+        /// <summary>A spare must still be usable after the transfer. An everyday restock keeps the better copies too.</summary>
+        internal static bool IsSurplus(Character c, Item item, bool everyday = true, bool life = false)
         {
             var profile = Config.GetProfile(c);
-            if (profile == null) { return false; }
+            if (profile == null) { return !everyday; }
+            foreach (var worn in profile.Wear)
+            {
+                if (worn.Matches(item) && WorldState.Holds(worn.When) && !Loadout.WearDone(c, worn, Loadout.WornItem(c, worn))) { return false; }
+            }
             foreach (var entry in Loadout.CarryFor(c, profile))
             {
                 if (!entry.Matches(item)) { continue; }
-                float score = Loadout.ScoreItem(entry, item, c);
-                if (c.Inventory.FindAllItems(i => i != item && entry.Matches(i) && i.Condition > 0f && Pockets.Accessible(c, i) &&
-                    Loadout.ReadyUpgrade(entry, i) && !Loadout.NeedsFill(entry, i, out _) && Loadout.ScoreItem(entry, i, c) >= score,
-                    recursive: true).Count < entry.Count) { return false; }
+                bool medicine = life && Loadout.IsMedical(entry);
+                if (HandOverRules.Retains(entry.Count, 0, life, medicine)) { continue; }
+                float score = everyday ? Loadout.ScoreItem(entry, item, c) : float.MinValue;
+                int kept = c.Inventory.FindAllItems(i => i != item && entry.Matches(i) && i.Condition > 0f && Pockets.Accessible(c, i) &&
+                    !Escort.IsHaul(i, c) && !CarryLedger.HasClaim(c, i, AIObjectiveDeliver.LedgerOwner) && !Outfit.IsReserved(i, c) &&
+                    !AIObjectiveHandOver.Committed(c, i) && Loadout.ReadyUpgrade(entry, i) && !Loadout.NeedsFill(entry, i, out _) &&
+                    (!everyday || Loadout.ScoreItem(entry, i, c) >= score), recursive: true).Count;
+                if (!HandOverRules.Retains(entry.Count, kept, life, medicine)) { return false; }
             }
             return true;
         }

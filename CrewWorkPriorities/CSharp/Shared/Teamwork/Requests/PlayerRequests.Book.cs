@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
             public double AskedAt;
             /// <summary>Game seconds of the first answer to the player (NaN: none yet).</summary>
             public double RepliedAt = double.NaN;
+            /// <summary>The player withdrew this request at this time. A withdrawal is not an answer.</summary>
+            public double WithdrawnAt = double.NaN;
             /// <summary>A reason was said (busy, scarce, nothing there, board off): I11's "reasoned refusal".</summary>
             public bool Reasoned;
             /// <summary>A bot has held one of its leases.</summary>
@@ -201,6 +203,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Drop(Request r, string outcome)
         {
+            if (r.Closed) { return; }
+            r.WithdrawnAt = GameClock.Now;
             Close(r, outcome);
             Speech.Unsay($"cwp.request.{r.Serial}");
         }

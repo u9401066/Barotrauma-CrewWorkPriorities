@@ -19,6 +19,13 @@ namespace CrewWorkPriorities
         {
             // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-frame turret patch.
             long sampled = Perf.SampleBegin(TurretSlot);
+            if (PausesGun(objective))
+            {
+                __state = Vector2.Zero;
+                __result = false;
+                Perf.SampleEnd(TurretSlot, sampled);
+                return false;
+            }
             bool runOriginal = TurretAmmo.CrewAIOperatePrefix(__instance, character, objective, ref __result);
             // At our own berth the watch looks around and leaves alone what only swims by (the owner, 12-24); a wall that breaks raises
             // the station's alarm, and he shoots.
@@ -51,11 +58,11 @@ namespace CrewWorkPriorities
         /// bot sweeps the turret slowly back and forth across its arc like a lookout, instead of staring one way. 2.22.2
         /// (§20.4, &lt;IncidentFixes turretfirst&gt;): first, while an enemy vessel fires, the firing turret it can reach.
         /// </summary>
-        public static void SweepPostfix(Turret __instance, Character character, Vector2 __state)
+        public static void SweepPostfix(Turret __instance, Character character, AIObjectiveOperateItem objective, Vector2 __state)
         {
             try
             {
-                if (TurretFirst.Aim(__instance, character)) { return; }
+                if (PausesGun(objective) || TurretFirst.Aim(__instance, character)) { return; }
                 if (character == null || __state == Vector2.Zero || character.CursorPosition != __state) { return; }
                 // Only a bot actually at the periscope turns the turret.
                 if (__instance.currentTarget == null && character.SelectedItem?.GetComponent<Controller>() != null && Sweep(__instance, character)) { return; }

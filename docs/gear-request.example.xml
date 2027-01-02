@@ -1,0 +1,4 @@
+<Character name="Jane Doe" profile="assistant">
+  <Wear slot="head" items="ballistichelmet3,ballistichelmet2,ballistichelmet1" upgrade="true" priority="40" />
+  <Carry items="plasmacutter,cuttingequipment" count="1" prefer="performance" upgrade="true" fill="oxygensource,mobilebattery" priority="38" when="peace" />
+</Character>

@@ -20,7 +20,7 @@
   <cwpline.request.fabgo>I'll get [lack].</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>Fabricator help is off (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>[item] has all its ingredients.</cwpline.request.fabnone>
-  <cwpline.request.feet>[player], your inventory is full; [item] ×[n] is at your feet.</cwpline.request.feet>
+  <cwpline.request.feet>[player], I left [item] ×[n] at your feet.</cwpline.request.feet>
   <cwpline.request.few>Only found [n] [item]; bringing those.</cwpline.request.few>
   <cwpline.request.gone>[item] is gone.</cwpline.request.gone>
   <cwpline.request.have>You already have [item].</cwpline.request.have>

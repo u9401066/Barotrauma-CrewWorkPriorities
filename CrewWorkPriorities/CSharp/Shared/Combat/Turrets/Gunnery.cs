@@ -206,6 +206,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = GameClock.Now;
             TurretAmmo.PassOrders(now);
+            DefendPosts(now);
             if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!PostsOn) { Mine.musterUntil = double.NegativeInfinity; }
             if (Settings.Off)

@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
             if (!downed && !awakeOutsider && (c.IsBot || !Settings.Players)) { return Need.None; }
             // A downed passenger or dweller gets air like a crewmate (their own AI can't fetch it).
             if (downed && c.IsBot && !Config.IsManagedBot(c) && !Passengers.AirFor(c)) { return Need.None; }
+            // A mask cannot prevent pressure trauma. Keep a suit request as backup until a protected carrier takes over.
+            if (downed && Teamwork.PressureEmergency(c)) { return Teamwork.PressureCarryRunning(c) ? Need.None : Need.Suit; }
             bool noAir = c.AnimController.HeadInWater || hull.OxygenPercentage < LowAir;
             bool lethal = hull.LethalPressure > 0f;
             // 2.22.0.1 (<ShipFixes playersuit>): a player without a suit gets one before the room turns deadly.

@@ -16,6 +16,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void WatchThreats(double now, List<AIObjectiveEscort> team)
         {
+            if (StandingDown) { return; }
             var charge = Charge;
             if (character.AIController is not HumanAIController ai) { return; }
             WarnParalysis(charge, team, now);
@@ -112,7 +113,7 @@ namespace CrewWorkPriorities
             }
             var enemy = threat;
             ai.AddCombatObjective(AIObjectiveCombat.CombatMode.Offensive, enemy, 0f,
-                abortCondition: _ => !IsOut || !Stands || Evacuating || enemy.Removed || enemy.IsDead || Charge == null || Charge.Removed || !WithinLeash(enemy) ||
+                abortCondition: _ => !IsOut || !Stands || StandingDown || Evacuating || enemy.Removed || enemy.IsDead || Charge == null || Charge.Removed || !WithinLeash(enemy) ||
                     (character.CurrentHull == null && !InSortie(Charge)) || Hampered(character));
             if (!calledOut.TryGetValue(enemy, out double last) || now - last > 30.0)
             {
@@ -188,8 +189,11 @@ namespace CrewWorkPriorities
         /// <summary>Follow starts when the leader leaves, even if the escort is still at the suit locker.</summary>
         internal bool OutsideWithTeam => !Abandon && InField && Sides.IsCrew(character) && InSortie(character);
 
+        // Do not divert the return trip into another pursuit. Vanilla self defence remains available.
+        private bool StandingDown => !Escort.Settings.Enabled || TeamRecalled || Supplies.IsLeaving(character) || job == Job.Home;
+
         /// <summary>A returning escort and the hands carrying a casualty cannot be the party's cover.</summary>
-        internal bool AvailableGuard => Role == EscortRole.Guard && OutsideWithTeam && Stands &&
+        internal bool AvailableGuard => Role == EscortRole.Guard && OutsideWithTeam && Stands && !StandingDown &&
             job is not (Job.Home or Job.GiveAir or Job.Treat or Job.Drag or Job.Avoid or Job.Kit or Job.Suit) &&
             !character.IsIncapacitated && !Hampered(character) && HasRounds;
 

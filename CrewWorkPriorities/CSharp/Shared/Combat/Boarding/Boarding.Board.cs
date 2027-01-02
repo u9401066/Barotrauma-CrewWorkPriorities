@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         {
             seconds = float.PositiveInfinity;
             var cover = CoverOf(offer.Key);
-            if (cover == null || cover.Player.Removed) { return "玩家不需要掩護了"; }
+            if (!Escort.Settings.Enabled || cover == null || cover.Player.Removed || Escort.Declined(bot, cover.Player)) { return "玩家不需要掩護了"; }
             // 2.22.5 (W1): a water cover (Vessel 0) takes the water way (Boarding.WaterWay.cs).
             if (cover.Vessel == 0) { return WaterWhyNot(bot, offer, cover, out seconds, out _); }
             if (cover.Blocked) { return Firing; }
@@ -173,7 +173,8 @@ namespace CrewWorkPriorities
         private static void Granted(BoardLease lease)
         {
             var cover = CoverOf(lease.Key);
-            if (cover == null || cover.Player.Removed || cover.Player.IsDead)
+            if (cover == null || cover.Player.Removed || cover.Player.IsDead || !Escort.Settings.Enabled ||
+                (cover.Vessel == 0 && (!Escort.Reinforcing || cover.Episode?.HoldOnly == true)) || Escort.Declined(lease.Bot, cover.Player))
             {
                 Leases.Release(lease, LeaseEnd.Released, "玩家不需要掩護了");
                 return;
@@ -212,7 +213,7 @@ namespace CrewWorkPriorities
         /// <summary>Ended: the sortie ends (at home), or stays as the crew's own escort when the bot is already over there.</summary>
         /// <remarks>2.22.5 (W1): a water lease released because the enemy craft fires (StayInside) brings its holder home too.</remarks>
         private static void Ended(BoardLease lease, LeaseEnd end, string why) =>
-            Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Water.Ends(lease, why) || Boarding.Retreats(why));
+            Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Water.Ends(lease, why) || Boarding.Retreats(why), ordered: end == LeaseEnd.Ordered);
 
         /// <summary>"Tera Meza 步槍、Margeret Severance" (up to 3 able hostiles aboard, each with the weapon in hand).</summary>
         internal static string HostileNames(int vessel)

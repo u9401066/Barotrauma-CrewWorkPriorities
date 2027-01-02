@@ -53,8 +53,20 @@ namespace CrewWorkPriorities
         internal static string GateRule(bool managed, bool checkedNow, bool reloading, bool fighting) =>
             !managed || checkedNow || reloading ? "pass" : fighting ? "check" : "stray";
 
+        /// <summary>A dispenser used outside combat must not be mistaken for a gun with its trigger stuck.</summary>
+        internal static bool MedicalUse(bool fighting, float combatPriority, bool medical) =>
+            !fighting && combatPriority <= 0f && medical;
+
+        /// <summary>Only a live target and a freshly clear lane and impact zone permit a round.</summary>
+        internal static bool HoldRound(bool liveTarget, bool laneBlocked, bool blast) => !liveTarget || laneBlocked || blast;
+
+        /// <summary>An order to clear a firing line cannot solve a blast hazard.</summary>
+        internal static bool CanRequestLane(float combatPriority, bool blast, bool home, bool hostile, bool crewMate) =>
+            combatPriority > 0f && !blast && home && hostile && crewMate;
+
         public static bool RangedUsePrefix(RangedWeapon __instance, Character character, ref bool __result)
         {
+            bool guarding = false;
             try
             {
                 if (!Active || !Settings.Gate || character == null || __instance?.Item == null) { return true; }
@@ -62,50 +74,79 @@ namespace CrewWorkPriorities
                 bool checkedNow = firing == character && firingAt == GameClock.Now;
                 if (__instance.ReloadTimer > 0f) { return true; }
                 if (!managed) { return !IsGuest(character) || GuestRound(character, __instance, checkedNow, ref __result); }
-                // A round is about to leave: the pause between bursts holds it, whichever way the trigger was pulled.
-                if (checkedNow)
-                {
-                    if (!HoldBurst(character, __instance, ref __result)) { return false; }
-                    // 2.22.2 M3: a round on a kept "clear" (CloseCombat.GateCache.cs) is tested again as it leaves.
-                    if (StaleClear(character, firingEnemy, __instance))
-                    {
-                        character.ClearInput(InputType.Shoot);
-                        __result = false;
-                        return false;
-                    }
-                    // 2.21.3 review: one record per round that leaves, not per permitted frame (UseWeapon runs every frame).
-                    if (firingEnemy != null) { Fired(character, firingEnemy, GameClock.Now, __instance.FindProjectile()?.FriendlyFire == false); }
-                    return true;
-                }
+
                 var weapon = __instance.Item;
-                var combat = FightWith(character, weapon);
-                string why = null;
-                switch (GateRule(managed, checkedNow, false, combat != null))
+                var combat = checkedNow ? null : FightWith(character, weapon);
+                if (MedicalUse(checkedNow || combat != null, __instance.CombatPriority, weapon.Prefab.Category.HasFlag(MapEntityCategory.Medical))) { return true; }
+                guarding = true;
+                var enemy = checkedNow ? firingEnemy : combat?.Enemy;
+                bool live = GateRule(managed, checkedNow, false, combat != null) != "stray" &&
+                    enemy is { Removed: false, IsDead: false } && !Sides.Friendly(character, enemy);
+                if (!checkedNow && live && Settings.FireLine != "off" &&
+                    FireLineBlocked(character, enemy, weapon, __instance) is string why)
                 {
-                    case "stray":
-                        why = "扳機還按著，但已經沒有在打的目標";
-                        break;
-                    case "check":
-                        var enemy = combat.Enemy;
-                        why = Settings.FireLine != "off" ? FireLineBlocked(character, enemy, weapon, __instance) : null;
-                        why ??= InTheWay(character, enemy, __instance);
-                        break;
+                    Count("按鍵擊發被擋");
+                    return Withhold(character, weapon, why, ref __result);
                 }
-                if (why == null)
+
+                // A clear result from the previous AI update, or a response to a request, grants no shot.
+                // Read the actual limb positions, muzzle and payload at the instant of use, including held-key rounds.
+                bool duck = false;
+                var blast = live ? InBlast(character, enemy, BlastRadius(__instance)) : null;
+                var lane = live && blast == null ? LaneBlocked(character, enemy, weapon, __instance, 0f, out duck) : null;
+                if (HoldRound(live, lane != null, blast != null))
                 {
-                    if (!HoldBurst(character, __instance, ref __result)) { return false; }
-                    Count("按鍵擊發");
-                    if (combat?.Enemy != null) { Fired(character, combat.Enemy, GameClock.Now, __instance.FindProjectile()?.FriendlyFire == false); }
-                    return true;
+                    ForgetGate(character);
+                    if (!checkedNow) { Count("按鍵擊發被擋"); }
+                    else if (firingFromMemo) { Count("快取過期擋下"); }
+                    if (!live) { return Withhold(character, weapon, "扳機還按著，但已經沒有在打的目標", ref __result); }
+                    if (combat != null) { HoldAim(combat, character, GameClock.Now); }
+                    HoldGunLane(character, lane ?? blast, enemy, __instance, LaneReason(character, enemy, blast != null), duck, GameClock.Now);
+                    return CancelRound(character, ref __result);
                 }
-                Count("按鍵擊發被擋");
-                return Withhold(character, weapon, why, ref __result);
+                if (ShiftingShot(character)) { return CancelRound(character, ref __result); }
+                if (!checkedNow && ShooterHeld(character, enemy, GameClock.Now) is string held)
+                {
+                    HoldShooter(character, enemy, held, GameClock.Now);
+                    return CancelRound(character, ref __result);
+                }
+                if (!HoldBurst(character, __instance, ref __result)) { return false; }
+                if (!checkedNow) { Count("按鍵擊發"); }
+                Fired(character, enemy, GameClock.Now, __instance.FindProjectile()?.FriendlyFire == false);
+                return true;
             }
             catch (Exception e)
             {
                 ModLog.Error("CloseCombat.RangedUse", e);
-                return true;
+                return !guarding || CancelRound(character, ref __result);
             }
+        }
+
+        private static bool CancelRound(Character character, ref bool result)
+        {
+            result = false;
+            character.ClearInput(InputType.Shoot);
+            return false;
+        }
+
+        /// <summary>Run the same response for aim holds and late obstructions, without moving a player.</summary>
+        private static void HoldGunLane(Character bot, Character friend, Character enemy, RangedWeapon gun, string reason, bool duck, double now, bool fresh = true)
+        {
+            try
+            {
+                Hold(bot, friend, enemy, "開火", reason, duck, now);
+                if (gun == null || !fresh) { return; }
+                // Make the slot available to a teammate with a clear angle while this shooter is waiting.
+                if (shooters.TryGetValue(enemy, out var holders)) { holders.Remove(bot); }
+                if (friend == bot || friend.Removed || friend.IsDead || bot.IsIncapacitated) { return; }
+                bool crewMate = friend.IsHuman && Sides.IsCrew(friend) && (Config.IsManagedBot(friend) || Players.Is(friend));
+                bool home = CombatRoles.Inside(bot) && CombatRoles.Inside(enemy) && CombatRoles.Inside(friend);
+                if (CanRequestLane(gun.CombatPriority, reason == BlastHeld, home, HomeScope.HostileHere(enemy), crewMate))
+                {
+                    RequestWay(bot, friend, enemy, gun, duck, now);
+                }
+            }
+            catch (Exception e) { ModLog.Error("CloseCombat.HoldGunLane", e); }
         }
 
         /// <summary>The fight this one has with this weapon in hand (null: none, the trigger is only still held).</summary>
@@ -114,7 +155,7 @@ namespace CrewWorkPriorities
             if (character.AIController is not HumanAIController hai) { return null; }
             foreach (var o in hai.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>())
             {
-                if (o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon) { return o; }
+                if (o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Enemy.IsDead && !o.Abandon) { return o; }
             }
             return null;
         }

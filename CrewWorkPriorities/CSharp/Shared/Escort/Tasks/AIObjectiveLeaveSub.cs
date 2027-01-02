@@ -53,14 +53,13 @@ namespace CrewWorkPriorities
         private Gap exitGap;
         private double started;
         private double arrived = double.NaN;
-        private float pressTimer;
+        private ExitPress lastPress;
         /// <summary>
-        /// Pressed and the door still shut 1.5 s later: not this door's button after all. An interlocked airlock wires every
+        /// Try another lever only after a successful press left the hatch shut for 1.5 s. An interlocked airlock wires every
         /// lever to both doors through its logic, and the nearest one opened the inner door and shut the outer one again
         /// (seven presses in a row on the K-01's upper hatch).
         /// </summary>
         private readonly HashSet<Item> wrongButtons = new HashSet<Item>();
-        private Item lastPressed;
         private AIObjectiveGoTo goTo;
         private bool finished;
 
@@ -97,6 +96,10 @@ namespace CrewWorkPriorities
         private bool shutting;
         private double shutUntil;
 
+        /// <summary>A teammate may have just used the same hatch. Retry a refused press without counting it against the lever.</summary>
+        private void TryPress(Item button, double now) =>
+            lastPress = new ExitPress(button.ID, now, DoorGate.Press(button, character, DoorWriter.Traversal));
+
         /// <summary>Someone's still in there and the outer door being open keeps the inner one shut: shuts it from outside.</summary>
         private bool ShutBehind(float deltaTime)
         {
@@ -107,6 +110,7 @@ namespace CrewWorkPriorities
             if (!shutting)
             {
                 shutting = true;
+                lastPress = default;
                 shutUntil = now + 12.0;
                 Escort.Log(character, $"裡面還有人 → 從外面關上 {outer.Item.Name}，讓裡面的門能打開", Color.LightBlue);
             }
@@ -120,11 +124,7 @@ namespace CrewWorkPriorities
             if (character.CanInteractWith(button, checkLinked: false))
             {
                 SteeringManager.Reset();
-                if ((pressTimer -= deltaTime) <= 0f)
-                {
-                    pressTimer = 1.5f;
-                    DoorGate.Press(button, character, DoorWriter.Traversal);
-                }
+                if (!lastPress.Waiting(now)) { TryPress(button, now); }
                 return true;
             }
             Vector2 to = button.WorldPosition - character.WorldPosition;
@@ -169,6 +169,11 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref goTo);
             exitHull = null;
             exitGap = null;
+            lastPress = default;
+            wrongButtons.Clear();
+            nextTry = 0.0;
+            innerSince = outerShutSince = outerOpenSince = double.NaN;
+            shutting = false;
         }
 
         public override void Act(float deltaTime)
@@ -245,6 +250,7 @@ namespace CrewWorkPriorities
             bool shut = door != null && !door.IsOpen && !door.IsBroken;
             // Out already, and the door shut behind it (it does that itself a metre out): on, not back to the button.
             bool behind = shut && character.CurrentHull == null;
+            lastPress = lastPress.WhileShut(shut && !behind);
             if (shut && !behind)
             {
                 if (character.CurrentHull == exitHull && Travel.WaitForOthers(character, exitHull))
@@ -254,12 +260,14 @@ namespace CrewWorkPriorities
                     SteeringManager.Reset();
                     return;
                 }
-                var button = DoorControl.WayButton(door, character, exitHull, wrongButtons);
+                // Check the door and both exit deadlines even while waiting for the gate.
+                if (lastPress.Waiting(now)) { return; }
+                var button = ExitButton(door);
                 if (button == null && wrongButtons.Count > 0)
                 {
                     // Every one tried: round again (the door may have been held shut by someone else meanwhile).
                     wrongButtons.Clear();
-                    button = DoorControl.WayButton(door, character, exitHull);
+                    button = ExitButton(door);
                 }
                 if (button == null)
                 {
@@ -280,21 +288,16 @@ namespace CrewWorkPriorities
                     return;
                 }
                 RemoveSubObjective(ref goTo);
-                if ((pressTimer -= deltaTime) <= 0f)
+                if (lastPress.Unanswered(button.ID, now) && wrongButtons.Add(button) && ExitButton(door) is Item other)
                 {
-                    if (lastPressed == button && wrongButtons.Add(button) && DoorControl.WayButton(door, character, exitHull, wrongButtons) is Item other)
-                    {
-                        Escort.Log(character, $"按了 {button.Name} 但 {door.Item.Name} 沒開（大概是另一扇門的開關）→ 改按 {other.Name}", Color.LightBlue);
-                        lastPressed = null;
-                        return;
-                    }
-                    pressTimer = 1.5f;
-                    DoorGate.Press(button, character, DoorWriter.Traversal);
-                    lastPressed = button;
+                    Escort.Log(character, $"按了 {button.Name} 但 {door.Item.Name} 沒開（大概是另一扇門的開關）→ 改按 {other.Name}", Color.LightBlue);
+                    lastPress = default;
+                    return;
                 }
+                TryPress(button, now);
                 return;
             }
-            lastPressed = null;
+            wrongButtons.Clear();
             RemoveSubObjective(ref goTo);
             Vector2 outside = gap.WorldPosition + Outward(gap, exitHull) * 250f;
             if (behind || !HumanAIController.SteerThroughGap(gap, outside, deltaTime, -1f, false))

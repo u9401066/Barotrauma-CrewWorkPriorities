@@ -19,11 +19,64 @@ namespace CrewWorkPriorities
         /// <summary>The live check's group "近身協同" (S-CC 2-4, 6).</summary>
         private static void CloseCombatSmoke()
         {
+            BoardingDefenceChecks();
             CoordRulesCheck();
             CrewRolesCheck();
             Team2Check();
             CoordBindingCheck();
             MuzzleLaneCheck();
+        }
+
+        /// <summary>Boarding incident, simultaneous line blockers and one informed responder. No live crew mutation.</summary>
+        private static void BoardingDefenceChecks()
+        {
+            Check("砲位：同艙目擊、遇襲或已接獲通報才離崗",
+                !Gunnery.PostDanger(true, false, false, false, 4f) &&
+                Gunnery.PostDanger(true, true, false, false, 90000f) &&
+                Gunnery.PostDanger(true, false, true, false, 90000f) &&
+                Gunnery.PostDanger(true, false, false, true, 4f), "同艙通報");
+            Check("砲位：隔艙要有近距離直接證據",
+                !Gunnery.PostDanger(false, true, false, false, 4f) &&
+                Gunnery.PostDanger(false, false, true, false, 62500f) &&
+                !Gunnery.PostDanger(false, false, true, false, 62501f), "兩公尺半");
+            Check("增援：需目擊、聽見呼叫或收到消息",
+                !CloseCombat.CanRespond(false, false, false, true, 0, false) &&
+                CloseCombat.CanRespond(true, false, false, true, 0, false) &&
+                CloseCombat.CanRespond(false, true, false, true, 9.9, false) &&
+                CloseCombat.CanRespond(false, false, true, true, 1, false), "知情");
+            Check("增援：過期、離艙或抽不開身就不追",
+                !CloseCombat.CanRespond(true, true, true, true, 10, false) &&
+                !CloseCombat.CanRespond(true, true, true, false, 0, false) &&
+                !CloseCombat.CanRespond(true, true, true, true, 0, true), "中止");
+            Check("讓路：不移動玩家、不干擾救護與勤務、沒察覺不動",
+                !CloseCombat.CanYieldLane(true, false, false, true) && !CloseCombat.CanYieldLane(false, true, false, true) &&
+                !CloseCombat.CanYieldLane(false, false, true, true) && !CloseCombat.CanYieldLane(false, false, false, false) &&
+                CloseCombat.CanYieldLane(false, false, false, true), "讓路資格");
+            var cover = new WorkKey(WorkKind.Job, 456, (int)ErrandSource.PostDefence);
+            var other = new WorkKey(WorkKind.Job, 456, (int)ErrandSource.Teamwork);
+            Check("讓路：掩護同一目標及自衛暫停砲令時能讓位，保護其他救援和命令",
+                !CloseCombat.LaneDutyBlocks(true, cover, true, false, false) &&
+                !CloseCombat.LaneDutyBlocks(false, default, false, true, true) &&
+                CloseCombat.LaneDutyBlocks(true, cover, false, false, false) &&
+                CloseCombat.LaneDutyBlocks(true, other, true, true, true) &&
+                CloseCombat.LaneDutyBlocks(true, cover, true, true, false), "砲手與掩護者");
+            Check("讓路：退到射手後方，左右方向相反",
+                CloseCombat.RetreatStep(0f, 120f, 600f, false, out var left) && left == -95f &&
+                CloseCombat.RetreatStep(0f, -120f, -600f, false, out var right) && right == 95f, "兩側");
+            Check("讓路：射手換位要能保持距離，不穿越敵人",
+                CloseCombat.RetreatStep(0f, 120f, 600f, true, out var front) && front == 215f &&
+                !CloseCombat.RetreatStep(0f, 120f, 500f, true, out _) &&
+                !CloseCombat.RetreatStep(0f, 120f, 90f, false, out _), "安全間距");
+            Check("讓路：只請本隊同伴避讓，爆炸危險照樣停火",
+                CloseCombat.CanRequestLane(1f, false, true, true, true) && !CloseCombat.CanRequestLane(1f, true, true, true, true) &&
+                !CloseCombat.CanRequestLane(1f, false, true, true, false) && !CloseCombat.CanRequestLane(0f, false, true, true, true),
+                "槍口與爆炸範圍");
+            Check("開火：同伴實際離開射線才放行，目標消失不放行",
+                CloseCombat.HoldRound(true, true, false) && CloseCombat.HoldRound(true, false, true) &&
+                CloseCombat.HoldRound(false, false, false) && !CloseCombat.HoldRound(true, false, false), "最後一發");
+            Check("開火：非戰鬥的醫療工具仍可使用",
+                CloseCombat.MedicalUse(false, 0f, true) && !CloseCombat.MedicalUse(false, 1f, true) &&
+                !CloseCombat.MedicalUse(true, 0f, true) && !CloseCombat.MedicalUse(false, 0f, false), "醫療用途");
         }
 
         /// <summary>S-CC 2: every rule of the reason table has a text, a word of its own and an audit counter.</summary>

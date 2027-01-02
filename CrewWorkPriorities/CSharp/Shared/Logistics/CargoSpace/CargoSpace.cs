@@ -79,6 +79,17 @@ namespace CrewWorkPriorities
             return owner ?? admin ?? other;
         }
 
+        /// <summary>Another officer with a panel can answer instead. Keep the chat recipient if nobody else has authority.</summary>
+        private static Character CargoRespondent()
+        {
+            var first = PickPlayer(aboard: true);
+            if (first == null || CrewDecisions.CanShow(first)) { return first; }
+            return PickPlayer(aboard: true, canAnswer: c => MayRedirect(CrewDecisions.CanShow(c),
+                Speech.IsJob(c, "captain"), SettingsAccess.MayEdit(Compat.ClientOf(c)))) ?? first;
+        }
+
+        internal static bool MayRedirect(bool panel, bool captain, bool manager) => panel && (captain || manager);
+
         /// <summary>What the crew has selected before departure. Delivery items do not exist yet.</summary>
         private static bool MissionSelected()
         {
@@ -104,7 +115,7 @@ namespace CrewWorkPriorities
             s.Selected = mission;
             if (!justSelected && now < s.PollAfter) { return; }
             s.PollAfter = now + 5.0;
-            var player = PickPlayer(aboard: true);
+            var player = CargoRespondent();
             if (player == null || CrewDecisions.Busy) { return; }
             if (s.Told == player && (!mission || s.MissionAsked) && !CrewDecisions.CanShow(player)) { return; }
             int n = Storage.CargoBlockers(out int free);
@@ -125,7 +136,7 @@ namespace CrewWorkPriorities
                     || !Here(player) || player.Submarine == null || !WorldState.IsAvailable(player)) { return false; }
                 // A walk rechecks several times per second. Keep cancellation immediate but bound the full searches.
                 if (GameClock.Now - checkedAt < 1.0) { return true; }
-                if (mission != MissionSelected() || player != PickPlayer(aboard: true)
+                if (mission != MissionSelected() || player != CargoRespondent()
                     || Storage.CargoBlockers(out int left) != n || left != free) { return false; }
                 checkedAt = GameClock.Now;
                 return true;

@@ -2,6 +2,7 @@
 <!--
   Crew Work Priorities 設定檔（存檔後 5 秒內自動重新載入，或用 cwp_reload）
 
+  2.28.6：後勤可保留玩家贈送的穿戴裝備、調整再次請製間隔。用 cwp_board goals supply 查看待請示的裝備。
   2.28.5：模組清單比對會在首次執行建立基準，之後重啟用 cwp_mods 查看變更與建議複查的功能。
   2.28.4：在商店或製造台查看裝備數值，與身上同部位裝備比較。可在設定中關閉 gearcompare。
   2.28.1：出勤分工、備藥與裝備請製。口袋收納會按格位用途放入隨身小包，也支援背包內一層。
@@ -3740,7 +3741,8 @@
          從船上過去的人照 <Home stationhands subwatch>。F3：「[CWP 哨站] A 從哨站拿 …」「[CWP 換裝] A：X → Y…」。false＝2.26.1（哨站的東西不拿）。 -->
   <!-- gearorders：平時缺裝備或能升級才請示，安全官按可動用的槍彈及已學配方分別請製一批。須開 craft。
        medorders：停靠友站時醫官先清點，日常補藥先請示，關閉後恢復自動備藥。急救及手術照常。兩者需要派工板。 -->
-  <HomeFixes gearorders="true" medorders="true" endtags="true" cleanupcrates="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
+  <!-- gearwishdelay：同一人的同品或同一配裝需求，略過或同意後至少等幾秒再問（30–1800）。拒絕後等下次靠港。 -->
+  <HomeFixes gearorders="true" gearwishdelay="180" medorders="true" endtags="true" cleanupcrates="true" stationspares="true" stationfuel="true" stationadvice="true" rest="true" requests="true" fabhelp="true" fabwhole="true" widthfold="true" stock="true" craft="true" deconbin="true" summary="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" stationpatient="true" powersense="true" household="true" cleaning="true" nests="true" wiring="false" stationhands="true" stationscrap="true" stationdefence="true" responseorder="true" outposthands="true" stationgear="true" balance="true" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -4410,7 +4412,8 @@
        playerwait 玩家剛拿過或放下的東西幾秒內不碰；maxslow 衣物室內減速上限（醫官一半、保安官 1.5 倍），超過就不穿。
        有害的（穿上會生病、鎖手）、扣主技能 10 以上的一律不穿。全部預設開啟 -->
   <!-- 2.28.1：askbags：無合適空包時，未背包的船員可請示領用共用櫃中有物資的背包。只同意本次、此人和此包，內容有變就取消。 -->
-  <Outfit enabled="true" askbags="true" priority="30" margin="3" slotvalue="4" overprofile="true" yield="true" hold="600" playerwait="300" maxslow="0.2" />
+  <!-- keepgifts：開啟後，穿在身上的玩家贈物連日常升級也不換。關閉沿用雙倍門檻，指定保留的裝備仍不換。 -->
+  <Outfit enabled="true" askbags="true" keepgifts="false" priority="30" margin="3" slotvalue="4" overprofile="true" yield="true" hold="600" playerwait="300" maxslow="0.2" />
   <!-- 收納：平時把背包裡用不到的雜物放回櫃子（2.20.7：自己走去 <Storage> 指定的櫃子；被打斷不算失敗，整處沒櫃子時那一種東西 10 分鐘不再試）；
        背包滿到補貨放不下時，以補貨的優先度（上限 fullpriority）先收 -->
   <Tidy enabled="true" priority="20" fullpriority="45" />

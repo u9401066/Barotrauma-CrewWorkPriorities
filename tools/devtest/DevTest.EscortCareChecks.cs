@@ -5,6 +5,25 @@ namespace CrewWorkPriorities
     {
         internal static void EscortCareChecks()
         {
+            Check("掃地：有鑰匙但潛水服櫃已滿、預留或路斷時不出價，同艙有空位才能接",
+                FloorSweep.CanBidSlot(true, true, 0f) && FloorSweep.CanBidSlot(true, true, 7f) &&
+                !FloorSweep.CanBidSlot(true, false, 0f) && !FloorSweep.CanBidSlot(false, true, 7f) &&
+                !FloorSweep.CanBidSlot(true, true, float.PositiveInfinity) && !FloorSweep.CanBidSlot(true, true, float.NaN));
+            Check("傷患後送：剩三秒水壓，病情時鐘三十五秒，先離艙；防護有效、已清醒或尚無危險則照原流程",
+                Teamwork.PressureEmergency(true, false, false, 3f) && Teamwork.PressureEmergency(true, false, true, float.PositiveInfinity) &&
+                !Teamwork.PressureEmergency(true, true, true, 0f) && !Teamwork.PressureEmergency(false, false, true, 0f) &&
+                !Teamwork.PressureEmergency(true, false, false, 162f) && Teamwork.PressureClock(35f, 3f) == 3f &&
+                Teamwork.PressureClock(35f, 0f) == 1f && Teamwork.PressureClock(2f, 8f) == 2f);
+            Check("傷患後送：救援員需有防護、門可通行、途中無敵且出口安全",
+                Teamwork.PressureRoute(true, true, true, true) && !Teamwork.PressureRoute(false, true, true, true) &&
+                !Teamwork.PressureRoute(true, false, true, true) && !Teamwork.PressureRoute(true, true, false, true) &&
+                !Teamwork.PressureRoute(true, true, true, false));
+            Check("傷患後送：人已死、已清醒或後送結束就不再播舊通報",
+                Teamwork.CarryReportCurrent(true, true, true) && !Teamwork.CarryReportCurrent(false, true, true) &&
+                !Teamwork.CarryReportCurrent(true, false, true) && !Teamwork.CarryReportCurrent(true, true, false));
+            Check("傷患後送：留在安全治療艙，不能為了找忙碌醫官轉走；遇險仍須撤離",
+                Teamwork.KeepCareRoom(true, false, true) && Teamwork.KeepCareRoom(true, true, false) &&
+                !Teamwork.KeepCareRoom(false, true, true) && !Teamwork.KeepCareRoom(true, false, false));
             Check("隨行救護：施藥後出血下降而生命回升才短暫複查，沒有投藥、失血增加或生命變差都不等",
                 AIObjectiveEscort.DressingHelped(true, 32f, 22f, 60f, 75f) &&
                 !AIObjectiveEscort.DressingHelped(false, 32f, 22f, 60f, 75f) &&
@@ -24,6 +43,28 @@ namespace CrewWorkPriorities
                 !AIObjectiveEscort.CareIndicated(100f, 90f, false, false, false, true) &&
                 AIObjectiveEscort.CareIndicated(70f, 90f, false, false, true, false));
 
+            Check("隨行救護：信標站隊員仍清醒但性命危急，能騰手的護衛可處理並完成已開始的治療",
+                AIObjectiveEscort.MateBackup(false, true, true, false, true) &&
+                AIObjectiveEscort.MateBackup(false, true, false, true, true) &&
+                !AIObjectiveEscort.MateBackup(false, true, true, false, false) &&
+                !AIObjectiveEscort.MateBackup(false, true, false, false, true) &&
+                !AIObjectiveEscort.MateBackup(false, false, true, false, true) &&
+                AIObjectiveEscort.MateBackup(true, false, true, false, true));
+            Check("隨行救護：清醒時生命剩 22% 自救失敗，五秒後重估，尊重更短的個人設定",
+                RescueGate.SelfAidWait(60f, true, true, 22f < Patients.CriticalVitality) == 5f &&
+                RescueGate.SelfAidWait(2f, true, true, true) == 2f &&
+                RescueGate.SelfAidWait(0f, true, true, true) == 0f);
+            Check("隨行救護：輕傷、昏迷、其他人的處置仍按原等待，提早重估不解除已知無效紀錄",
+                RescueGate.SelfAidWait(60f, true, true, false) == 60f &&
+                RescueGate.SelfAidWait(60f, true, false, true) == 60f &&
+                RescueGate.SelfAidWait(60f, false, true, true) == 60f &&
+                Efficacy.Ineffective(2, false));
+            Check("隨行救護：水中與分離站點不向船內派單，靠接、母港及原有乘客流程照常",
+                Patients.FieldAidOnly(true, true, false, false) &&
+                Patients.FieldAidOnly(false, true, true, false) &&
+                !Patients.FieldAidOnly(false, true, true, true) &&
+                !Patients.FieldAidOnly(false, true, false, false) &&
+                !Patients.FieldAidOnly(false, false, true, false));
             Check("隨行救護：同室目擊不需耳機，站內隔房須收到通報，留船者不因通報直接接手",
                 AIObjectiveEscort.CareContact(true, true, true, false) &&
                 !AIObjectiveEscort.CareContact(true, true, false, false) &&

@@ -49,6 +49,21 @@ namespace CrewWorkPriorities
         /// <summary>A station departure needs one usable load. A water trip still wants the configured spare stacks.</summary>
         internal static float EscortRounds(bool dry, bool loaded, float spare) => dry ? (loaded || spare > 0f ? 1f : 0f) : spare;
 
+        /// <summary>When the only alternative is staying aboard, accept a usable tank below the normal top-up target.</summary>
+        private KitNeed SuitFill(ItemContainer suit, bool departing)
+        {
+            float minimum = departing ? OwnTankLow : SuitTankMin;
+            return new KitNeed
+            {
+                Key = departing ? "departureair" : "suittank",
+                Label = "潛水裝的氧氣瓶",
+                Have = () => DivingGear.WornDivingGear(character, out float level) == suit.Item && level >= minimum ? 1f : 0f,
+                Fill = suit,
+                FillCondition = departing ? minimum : ShelfTankMin,
+                RemoveOld = i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage < minimum
+            };
+        }
+
         private List<KitNeed> BuildNeeds(bool dry)
         {
             var list = new List<KitNeed>();
@@ -57,15 +72,7 @@ namespace CrewWorkPriorities
             var gear = DivingGear.WornDivingGear(character, out float level);
             if (gear?.GetComponent<ItemContainer>() is ItemContainer suit && level < SuitTankMin)
             {
-                list.Add(new KitNeed
-                {
-                    Key = "suittank",
-                    Label = "潛水裝的氧氣瓶",
-                    Have = () => DivingGear.WornDivingGear(character, out float l) != null && l >= SuitTankMin ? 1f : 0f,
-                    Fill = suit,
-                    FillCondition = ShelfTankMin,
-                    RemoveOld = i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage < SuitTankMin
-                });
+                list.Add(SuitFill(suit, departing: false));
             }
             list.Add(new KitNeed
             {
@@ -143,11 +150,14 @@ namespace CrewWorkPriorities
             return taken;
         }
 
-        /// <summary>
-        /// Out in the water a gun beats a club, but only a gun it can feed: ranged weapons that are loaded or have
-        /// ammo in the bot's pockets or within its reach aboard first (more ammo to go, more points), then by combat
-        /// value. An empty gun with nothing that fits and still shoots (spent magazines don't) ranks below any club.
-        /// </summary>
+        /// <summary>Do not open another upgrade trip in the window between boarding and standing down.</summary>
+        internal static bool PlanUpgrade(bool wasOut, bool leaderAway, bool recalled) => !recalled && (!wasOut || leaderAway);
+        internal static bool CanRetireWeapon(bool oldReady, bool replacementReady) => !oldReady || replacementReady;
+
+        private bool ShotAvailable(Item gun) => gun != null && Weapons.Get(gun) is { Ranged: true } info && Weapons.Works(gun) &&
+            (Armory.IsLoaded(gun, character, info) || Armory.SpareAmmo(character, info) > 0f);
+
+        /// <summary>Prefer a gun the escort can feed. A shelf supply alone cannot replace a shot already in hand.</summary>
         private void AddWeaponNeeds(List<KitNeed> list, bool dry)
         {
             Item held = null;
@@ -171,8 +181,9 @@ namespace CrewWorkPriorities
                     heldScore = s;
                 }
             }
-            // What it already has counts: a usable weapon is only swapped for a clearly better one (a quarter better,
-            // at least 5 points), not for every gun that ranks a hair higher.
+            bool armed = ShotAvailable(held);
+            bool stoodDown = wasOut || (prepared && OnStandby && armed);
+            ready |= LeftAsIs || !PlanUpgrade(stoodDown, Charge != null && InSortie(Charge), TeamRecalled || Supplies.IsLeaving(character));
             bool heldUsable = held != null && heldScore > 0.5f;
             float threshold = heldUsable ? heldScore + Math.Max(5f, 0.25f * Math.Max(1f, Weapons.Get(held).Score)) : heldScore;
             Item best = null;
@@ -188,12 +199,10 @@ namespace CrewWorkPriorities
                 float score = Armory.DrawScore(character, item, held, WeaponScore(item, info), threshold - heldScore, Auto);
                 if (score <= bestScore || score <= 0.5f) { continue; }
                 if (Armory.IsLocked(item, character) || !character.Inventory.CanBePut(item)) { continue; }
-                // An unloaded gun with a few rounds about isn't better than the loaded one it has.
+                if (kitBackoff.TryGetValue($"weapon{item.ID}", out var wait) && GameClock.Now < wait.NextTry) { continue; }
+                if (!CanRetireWeapon(armed, ShotAvailable(item))) { continue; }
                 if (heldUsable && info.Ranged && info.Ammo.Length > 0 && !Armory.IsLoaded(item, character, info) &&
-                    Armory.AmmoSupply(info, character) + Armory.SpareAmmo(character, info) < MinAmmoToSwitch)
-                {
-                    continue;
-                }
+                    Armory.AmmoSupply(info, character) + Armory.SpareAmmo(character, info) < MinAmmoToSwitch) { continue; }
                 best = item;
                 bestScore = score;
             }
@@ -217,29 +226,31 @@ namespace CrewWorkPriorities
                     Replaces = replaced
                 });
             }
-            var gun = held;
-            if (gun != null)
+            // Protect the present gun and its rounds while the replacement is still on the shelf.
+            if (held != null)
             {
-                var info = Weapons.Get(gun);
-                // Keep the gun itself as kit.
-                list.Add(new KitNeed { Key = "gun", Label = gun.Name, Have = () => 1f, Has = i => i == gun });
-                if (info != null && info.Ammo.Length > 0 && (Escort.Settings.Ammo > 0 || (dry && info.Ranged)))
-                {
-                    list.Add(new KitNeed
-                    {
-                        Key = $"ammo{gun.Prefab.Identifier}",
-                        Label = $"{gun.Name} 的彈藥",
-                        Count = dry ? 1f : Escort.Settings.Ammo,
-                        Have = () => EscortRounds(dry, dry && Armory.IsLoaded(gun, character, info), Armory.SpareAmmo(character, info)),
-                        // A spent magazine keeps the ammo tag: only ones that still shoot.
-                        Has = i => Weapons.IsUsableAmmoFor(i, info),
-                        Ids = info.Ammo,
-                        Source = i => Armory.MayFetch(i, info, character),
-                        WholeStack = true
-                    });
-                }
+                var current = Weapons.Get(held);
+                list.Add(new KitNeed { Key = "gun", Label = held.Name, Have = () => 1f,
+                    Has = i => i == held || (best != null && current != null && Weapons.IsUsableAmmoFor(i, current)) });
             }
-            if (!dry) { AddLightNeed(list, gun); }
+            var gun = best ?? held;
+            if (gun != null && Weapons.Get(gun) is WeaponInfo ammo && ammo.Ammo.Length > 0 && (Escort.Settings.Ammo > 0 || (dry && ammo.Ranged)))
+            {
+                list.Add(new KitNeed
+                {
+                    Key = $"ammo{gun.Prefab.Identifier}",
+                    Label = $"{gun.Name} 的彈藥",
+                    Count = dry ? 1f : Escort.Settings.Ammo,
+                    Have = () => EscortRounds(dry, dry && Armory.IsLoaded(gun, character, ammo), Armory.SpareAmmo(character, ammo)),
+                    Has = i => Weapons.IsUsableAmmoFor(i, ammo),
+                    Ids = ammo.Ammo,
+                    // Fetch only after pickup. A failed trip rebuilds this need for the weapon still on the bot.
+                    Source = i => gun.GetRootInventoryOwner() == character && Armory.MayFetch(i, ammo, character),
+                    WholeStack = true
+                });
+            }
+            // Fitting a light moves a real item. Only mount it on a gun the bot actually carries.
+            if (!dry) { AddLightNeed(list, held); }
         }
 
         /// <summary>
@@ -251,10 +262,16 @@ namespace CrewWorkPriorities
         {
             var old = need.Replaces;
             if (old == null || old == need.Specific || old.Removed || old.GetRootInventoryOwner() != character) { return; }
+            if (need.Specific == null || need.Specific.Removed || need.Specific.GetRootInventoryOwner() != character) { return; }
             // 2.26.2: one the armory handed out goes too when a heavy one takes its place (it went out with both).
             bool swapped = Weapons.Get(old)?.Tier == WeaponTier.Heavy && Weapons.Get(need.Specific)?.Tier == WeaponTier.Heavy;
             if ((Armory.IsIssued(old) && !swapped) || Tidy.IsGiven(old, character) || Tidy.IsLoadout(character, old)) { return; }
             if (Weapons.Get(old)?.Ranged != Weapons.Get(need.Specific)?.Ranged || Armory.KeepsBeside(character, old, need.Specific)) { return; }
+            // Recheck at pickup. A magazine may have gone elsewhere, or the reload may have failed.
+            bool protect = ShotAvailable(old);
+            if (protect) { LoadOneGun(need.Specific); }
+            if (!CanRetireWeapon(protect, Weapons.Works(need.Specific) &&
+                Armory.IsLoaded(need.Specific, character, Weapons.Get(need.Specific)))) { return; }
             Armory.Unissue(old);
             haul.Add(old);
             strays.Add(old);
@@ -271,11 +288,16 @@ namespace CrewWorkPriorities
         {
             foreach (var gun in character.Inventory.FindAllItems(Weapons.IsWeapon, recursive: true))
             {
-                var info = Weapons.Get(gun);
-                if (info == null || !info.Ranged || info.Ammo.Length == 0 || gun.OwnInventory == null || Armory.IsLoaded(gun, character, info)) { continue; }
-                var ammo = character.Inventory.FindItem(i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i) && gun.OwnInventory.CanBePut(i), recursive: true);
-                if (ammo != null && gun.OwnInventory.TryPutItem(ammo, character)) { Escort.Log(character, $"{gun.Name} 裝上 {ammo.Name}"); }
+                if (!haul.Contains(gun)) { LoadOneGun(gun); }
             }
+        }
+
+        private void LoadOneGun(Item gun)
+        {
+            var info = Weapons.Get(gun);
+            if (info == null || !info.Ranged || info.Ammo.Length == 0 || gun.OwnInventory == null || Armory.IsLoaded(gun, character, info)) { return; }
+            var ammo = character.Inventory.FindItem(i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i) && gun.OwnInventory.CanBePut(i), recursive: true);
+            if (ammo != null && gun.OwnInventory.TryPutItem(ammo, character)) { Escort.Log(character, $"{gun.Name} 裝上 {ammo.Name}"); }
         }
 
         /// <summary>

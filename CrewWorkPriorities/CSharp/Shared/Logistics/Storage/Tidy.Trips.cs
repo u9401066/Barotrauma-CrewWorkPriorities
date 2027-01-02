@@ -27,12 +27,14 @@ namespace CrewWorkPriorities
             double now = GameClock.Now;
             var item = state.Item;
             var target = state.Target;
+            bool arrived = AtDestination(state);
             state.Objective = null;
+            state.ReturnBox = null;
             state.Item = state.Target = null;
             if (item == null || item.Removed) { return; }
             if (item.GetRootInventoryOwner() != character)
             {
-                if (cause == EndCause.Taken)
+                if (!arrived && (cause == EndCause.Taken || item.ParentInventory != null))
                 {
                     Log.Detail(LogArea.Logistics, $"[CWP] {character.Name} 不用收 {item.Name} 了：{why}", Color.LightBlue);
                     return;
@@ -43,6 +45,7 @@ namespace CrewWorkPriorities
                     Log.Key(LogArea.Logistics, $"[CWP] {character.Name} 到了 {target.Name} 放不進 {item.Name}，先放在地上（地板巡查會收）", Color.Orange);
                     return;
                 }
+                if (!arrived) { return; }
                 string where = item.Container != null ? $"放進 {item.Container.Name} @ {Storage.HullName(item.Container.CurrentHull)}" : "放下";
                 Log.Detail(LogArea.Logistics, $"[CWP] {character.Name} 收好身上的雜物 {item.Name} → {where}（背包空位 {FreeSlots(character.Inventory)}）", Color.LightGreen);
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, item.Container != null ? $"把{item.Name}收進{item.Container.Name}。" : $"把用不到的{item.Name}放下。", "cwptidy", 120f);

@@ -109,9 +109,9 @@ namespace CrewWorkPriorities
         {
             if (r.Limb.Length > 0 && where.HasValue && !LimbMatches(r.Limb, where.Value)) { return Fit.Elsewhere; }
             if (r.IfAny.Length > 0 && !Split(r.IfAny).Any(id => on.Any(a => a.Identifier == id))) { return Fit.Needless; }
-            if (Split(r.Given).Any(id => r.GivenAnywhere && health != null ? Strength(health, id) > 0f : on.Any(a => a.Identifier == id))) { return Fit.Given; }
+            if (r.Given.Length > 0 && Split(r.Given).Any(id => r.GivenAnywhere && health != null ? Strength(health, id) > 0f : on.Any(a => a.Identifier == id))) { return Fit.Given; }
             if (ForbiddenThere(r, on)) { return Fit.Forbidden; }
-            return Split(r.Requires).All(id => on.Any(a => a.Identifier == id)) ? Fit.Open : Fit.Step;
+            return r.Requires.Length == 0 || Split(r.Requires).All(id => on.Any(a => a.Identifier == id)) ? Fit.Open : Fit.Step;
         }
 
         /// <summary>
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
         /// lower while its hold is in (<see cref="FromOn"/>, review round 6).
         /// </summary>
         private static bool Enough(Remedy r, CharacterHealth health) =>
-            !TooLate(r, health) && (r.From <= 0f || Strength(health, r.For) >= FromOn(r, health) || Split(r.OrWith).Any(id => Strength(health, id) > 0f));
+            !TooLate(r, health) && (r.From <= 0f || Strength(health, r.For) >= FromOn(r, health) || r.OrWith.Length > 0 && Split(r.OrWith).Any(id => Strength(health, id) > 0f));
 
         private static float Strength(CharacterHealth health, Identifier id) =>
             health.GetAllAfflictions().Where(a => a.Identifier == id).Select(a => a.Strength).DefaultIfEmpty(0f).Max();
@@ -349,6 +349,7 @@ namespace CrewWorkPriorities
         }
 
         private static IEnumerable<Identifier> Split(string ids) =>
+            ids.Length == 0 ? Array.Empty<Identifier>() :
             ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(s => s.ToIdentifier());
     }
 }

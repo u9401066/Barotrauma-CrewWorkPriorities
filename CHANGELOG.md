@@ -8,6 +8,29 @@ See [2.25.2 through 2.26.2](docs/history/CHANGELOG-2.25-2.26.md) and
 
 ## [Unreleased]
 
+## [2.28.6] - 2027-01-02
+
+### Added
+
+- Use `cwp_board goals supply` in F3 to see pending gear requests. Crew check for existing orders before asking for a new one.
+- Logistics settings can protect worn gifts and adjust the delay after approval or a skip. The default delay is 180 seconds.
+
+### Fixed
+
+- Ore and passenger requests look for a player who can see the panel. Cargo questions can go to another authorized officer. A lost connection allows a new passenger review after 15 seconds and never grants consent.
+- Crew distinguish safe placement of requested hand-only items from inventory delivery.
+- Crew keep items needed by paused jobs, confirm receipt before reporting a handover and recheck equipment before a swap.
+- A qualified medic can leave medical standby for an eligible operation. The usual equipment, patient, safety and player checks still apply.
+- On a detached station, an available escort can help a conscious teammate in critical condition. Critical self-aid retries sooner after an interrupted attempt.
+- Gunners release threatened controls and can call for cover. A blocked shooter asks a nearby bot to duck or move, or looks for a safe position. Shooting still depends on the actual line of fire and blast radius.
+- Under imminent pressure, a protected responder can move a downed patient to a safe adjacent room. A busy doctor elsewhere no longer draws a patient out of a safe medical bay.
+- Medical standby interrupts the medic's own routine sidearm pickup. The surgeon checks for player takeover before the first incision and reports unresolved conditions at the end.
+- A climber stalled at an open hatch can continue to the next visible, safe waypoint on the same ladder.
+- Door and reply checks now use the current door grant and the time a request was withdrawn.
+
+- Automatic cover follows the threatened player and accounts for guards already sent. A brief break in contact allows a guard making progress toward the hatch to finish approaching it. A new player order or a confirmed end to the threat cancels an unnecessary departure.
+- Escorts check pressure protection and connected air, retry busy hatch controls, and match ammunition to the selected weapon. A returning guard avoids starting a new upgrade. A continuing guard can renew its own assignment.
+
 ## [2.28.5] - 2027-01-01
 
 ### Added

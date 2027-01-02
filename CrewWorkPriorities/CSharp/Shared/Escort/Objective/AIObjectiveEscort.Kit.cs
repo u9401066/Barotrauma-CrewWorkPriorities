@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
             foreach (var item in character.Inventory.FindAllItems(i => need.Has(i), recursive: true))
             {
                 var it = item;
-                CarryLedger.Claim(bot, it, "陪同", $"陪同裝備：{need.Label}", () => Escort.Of(bot) == self && self.IsKit(it));
+                CarryLedger.Claim(bot, it, "陪同", $"陪同裝備：{need.Label}", () => Escort.Of(bot) == self && self.IsKit(it), mayPack: true);
             }
         }
     }

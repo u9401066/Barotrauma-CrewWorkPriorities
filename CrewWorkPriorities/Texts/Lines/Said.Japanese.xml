@@ -277,6 +277,7 @@
   <cwptext.3ef3efcc>[0]が引き継いだばかり（[1]秒間は交代なし、covertenure）</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
   <cwptext.3bb8aae8>倒れた[0]を連れ帰る（[1]）</cwptext.3bb8aae8>
+  <cwptext.884607a8>増援の待機時間が終了</cwptext.884607a8>
   <cwptext.a93fdf56>これ以上の人数は不要</cwptext.a93fdf56>
   <cwptext.ab820972>[0]の艦外支援（[1]）</cwptext.ab820972>
   <cwptext.e303b911>支援の人数設定が減らされた</cwptext.e303b911>
@@ -286,6 +287,10 @@
   <cwptext.a5d539fa>別の船の中</cwptext.a5d539fa>
   <cwptext.af0aa30b>難破船の中</cwptext.af0aa30b>
   <cwptext.e8eb16ec>前哨基地の中</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterParty.cs -->
+  <cwptext.569359b4>脅威を排除</cwptext.569359b4>
+  <cwptext.7a8b4395>敵を見失い、増援の待機時間が終了</cwptext.7a8b4395>
+  <cwptext.dd9602fd>現場の人員は十分</cwptext.dd9602fd>
   <!-- Combat/Boarding/Boarding.WaterWay.cs -->
   <cwptext.7b554dbd>艦外への増援がオフ</cwptext.7b554dbd>
   <cwptext.a8c90130>もう支援は必要ない</cwptext.a8c90130>
@@ -325,6 +330,8 @@
   <cwptext.fa105952>狙いが合っていない</cwptext.fa105952>
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwptext.49d034e6>自分</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.PostHelp.cs -->
+  <cwptext.f4dbb727>援護</cwptext.f4dbb727>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwptext.513bab98>至近距離から</cwptext.513bab98>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
@@ -954,7 +961,6 @@
   <cwptext.6e94888c>待機</cwptext.6e94888c>
   <cwptext.88b601a4>手当て</cwptext.88b601a4>
   <cwptext.99cbeae7>母港の仕事</cwptext.99cbeae7>
-  <cwptext.f4dbb727>援護</cwptext.f4dbb727>
   <cwptext.fd812fa0>引きずり出し</cwptext.fd812fa0>
   <!-- Domain/Supply/SupplyRules.cs -->
   <cwptext.151535da>施錠中</cwptext.151535da>
@@ -1046,7 +1052,7 @@
   <cwptext.db869662>、約[0]秒後に意識を失う</cwptext.db869662>
   <cwptext.dc0144fc>約[0]秒後に動けなくなります。</cwptext.dc0144fc>
   <cwptext.f4d17550>[0]はもう限界です（[1][2]）。ここでは治療できません。艦まで[3] m、今すぐ戻ってください！倒れたら引きずって行きます。</cwptext.f4d17550>
-  <!-- Escort/Order/Escort.Patches.cs -->
+  <!-- Escort/Order/Escort.Recall.cs -->
   <cwptext.3d496446>了解、先に艦に戻ります。</cwptext.3d496446>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwptext.aac94e54>護衛</cwptext.aac94e54>
@@ -1182,17 +1188,18 @@
   <cwptext.af5b8092>薬はない。転送酔い：もう転送しないこと。とてもゆっくり自然に治る</cwptext.af5b8092>
   <cwptext.e89096c2>治療ではない：スキャナーは人に効果がなく、転送装置は使われた人を潜水艦へ戻して転送酔いを起こす</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
-  <cwptext.9fd1a818>この寄生虫を取り除ける物はない。50 以下なら毎秒 0.1 ずつ自然に減る</cwptext.9fd1a818>
-  <cwptext.ed7ae94e>ハスクが変異している。付近の仲間に知らせよう。</cwptext.ed7ae94e>
-  <cwptext.9775f248>頭に寄生されている。すぐに仲間を呼んで取り除いてもらおう。</cwptext.9775f248>
-  <cwptext.788f71ab>ハスク感染が100未満ならカリクサナイドで黒い毒を軽減できる可能性がある。共生者には危険。</cwptext.788f71ab>
-  <cwptext.b3f1b9cf>レーザーライフルでの止血にはマガジンが必要で、成功しても火傷を負う。使用はプレイヤーに任せる。</cwptext.b3f1b9cf>
   <cwptext.5ec56f48>寄生虫の感染は自然に治まらない場合がある。失血と内部損傷に注意。</cwptext.5ec56f48>
+  <cwptext.9fd1a818>この寄生虫を取り除ける物はない。50 以下なら毎秒 0.1 ずつ自然に減る</cwptext.9fd1a818>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>火薬：健康画面で使えるよう誤設定されている。人に使うとその場で爆発する（半径 2.5 m に火傷 80、スタン 6）</cwptext.2b12e771>
+  <!-- Integrations/EKMods/medical.xml -->
+  <cwptext.b3f1b9cf>レーザーライフルでの止血にはマガジンが必要で、成功しても火傷を負う。使用はプレイヤーに任せる。</cwptext.b3f1b9cf>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>人を焼いたり感染させたりする化学兵器の材料（medical タグ付きで健康画面で使える）。薬ではない</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.788f71ab>ハスク感染が100未満ならカリクサナイドで黒い毒を軽減できる可能性がある。共生者には危険。</cwptext.788f71ab>
+  <cwptext.9775f248>頭に寄生されている。すぐに仲間を呼んで取り除いてもらおう。</cwptext.9775f248>
+  <cwptext.ed7ae94e>ハスクが変異している。付近の仲間に知らせよう。</cwptext.ed7ae94e>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>カルテ端末は治療ではない：患者に使っても使用者にカルテが開くだけ（ボットには画面がなく何も起きない）</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1848,6 +1855,7 @@
   <cwptext.570f069c>遠すぎる</cwptext.570f069c>
   <cwptext.6930ebb4>使える装備がない</cwptext.6930ebb4>
   <cwptext.a7165636>使える[0]がない</cwptext.a7165636>
+  <cwptext.f15e08c8>先に患者を安全な場所へ運ぶ</cwptext.f15e08c8>
   <cwptext.ff5b207f>つながっている船にいない</cwptext.ff5b207f>
   <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
   <cwptext.1072cf25>このドアは切れない</cwptext.1072cf25>
@@ -2377,8 +2385,9 @@
   <cwptext.e23bbe16>医者がいない</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>手術を[0]分待ちましたが誰も来ないので、仕事に戻ります。</cwptext.9851edea>
-  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
   <cwptext.3ada593d>[0]が対応中</cwptext.3ada593d>
+  <cwptext.f5c6d4a5>すでに切開部がある（ボットによるものではない）ため、触れない</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>停滞バッグの中、艦外、または乗組員ではない</cwptext.33388bb0>
   <cwptext.398a41a4>ベッドのそばにいるが、まだ safesurgery がない</cwptext.398a41a4>
@@ -2392,7 +2401,6 @@
   <cwptext.9bfcf48a>その場でプレイヤーを手術するには十分深い意識不明が必要（[0]、0.5必要）</cwptext.9bfcf48a>
   <cwptext.a34f2118>プレイヤーである（ベッドか手術台で横になるか、そばに立つか、倒れている必要がある）</cwptext.a34f2118>
   <cwptext.bdc33be7>部屋が安全ではない（[0]）</cwptext.bdc33be7>
-  <cwptext.f5c6d4a5>すでに切開部がある（ボットによるものではない）ため、触れない</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
   <cwptext.0223f272>医者が負傷</cwptext.0223f272>
   <cwptext.0b3c35c2>患者が目を覚ました（切開部が保護されていない）</cwptext.0b3c35c2>

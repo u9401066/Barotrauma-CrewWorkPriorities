@@ -258,6 +258,10 @@ namespace CrewWorkPriorities
             AssaultArmoryChecks();
             AssaultPlanChecks();
             AssaultGearChecks();
+            PocketDutyChecks();
+            HandOverChecks();
+            GearWishChecks();
+            PersonalGearChecks();
             AssaultBriefChecks();
             EmptiesSmoke(); // 2.20.7's empties on every loaded prefab and the empties at home now (DevTest.EmptiesSmoke).
             BagAllocationChecks();

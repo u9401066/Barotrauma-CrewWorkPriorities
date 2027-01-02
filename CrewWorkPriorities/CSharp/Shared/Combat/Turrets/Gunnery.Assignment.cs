@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     internal static partial class Gunnery
     {
         private static bool Usable(Gun g, Character bot, double now) =>
-            !g.Item.Removed && g.Item.Condition > 0f && g.Controller.Item.IsInteractable(bot) && !TurretAmmo.IsDry(g.Item) &&
+            !DefendingPost(bot) && !PostBlocked(g, now) && !g.Item.Removed && g.Item.Condition > 0f && g.Controller.Item.IsInteractable(bot) && !TurretAmmo.IsDry(g.Item) &&
             !(failed.TryGetValue(g.Item, out double until) && now < until);
 
         /// <summary>Points the bot's turret task at another turret (a new task, the old one removed).</summary>

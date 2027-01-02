@@ -20,7 +20,7 @@
   <cwpline.request.fabgo>Принесу: [lack].</cwpline.request.fabgo>
   <cwpline.request.fabhelpoff>Помощь у фабрикатора выключена (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
   <cwpline.request.fabnone>[item]: все ингредиенты на месте.</cwpline.request.fabnone>
-  <cwpline.request.feet>[player], у тебя полный инвентарь, [item] ×[n] лежит у твоих ног.</cwpline.request.feet>
+  <cwpline.request.feet>[player], [item] ×[n] лежит у твоих ног.</cwpline.request.feet>
   <cwpline.request.few>Нашлось только [n]: [item]. Несу.</cwpline.request.few>
   <cwpline.request.gone>[item]: уже нет.</cwpline.request.gone>
   <cwpline.request.have>[item]: у тебя уже есть.</cwpline.request.have>

@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
         internal static bool MedicMayMan(int otherHands, bool seriousPatient) => otherHands == 0 && !seriousPatient;
 
         /// <summary>Who battle stations may take: managed bots able to act, at home (sub or own docked station), without player orders, not badly hurt.</summary>
-        internal static List<Character> PostCrew() => Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) &&
+        internal static List<Character> PostCrew() => Character.CharacterList.Where(c => Config.IsManagedBot(c) && !DefendingPost(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) &&
             ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m) && !Casualty.IsWounded(c) && !Triage.OffDuty(c)).ToList();
 
         /// <summary>
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A post can be manned there: in order, not taken by a player or an ordered bot, not dry, not given up on.</summary>
-        private static bool OpenGun(Gun g, double now) => !g.Item.Removed && g.Item.Condition > 0f && !Taken(g, null) && !TurretAmmo.IsDry(g.Item) &&
+        private static bool OpenGun(Gun g, double now) => !PostBlocked(g, now) && !g.Item.Removed && g.Item.Condition > 0f && !Taken(g, null) && !TurretAmmo.IsDry(g.Item) &&
             !(failed.TryGetValue(g.Item, out double until) && now < until);
 
         /// <summary>

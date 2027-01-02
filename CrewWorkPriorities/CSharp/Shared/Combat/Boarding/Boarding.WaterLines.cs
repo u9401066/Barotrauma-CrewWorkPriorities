@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
             /// </summary>
             internal static bool TakeOver(Cover cover, double now)
             {
-                if (cover?.Player == null || !Live || !IsCharge(cover.Player)) { return false; }
+                if (cover?.Player == null || !Live || !Escort.Reinforcing || !IsCharge(cover.Player)) { return false; }
                 cover.Vessel = 0;
                 cover.VesselName = "";
                 cover.Aboard = 0;
@@ -244,6 +244,7 @@ namespace CrewWorkPriorities
                     if (holder != null)
                     {
                         waterLeases.Add(holder.Id);
+                        cover.Episode.Depart(holder, cover.Player);
                         cover.Episode.Granted = true;
                     }
                 }
@@ -261,6 +262,7 @@ namespace CrewWorkPriorities
                 var bot = lease.Bot;
                 waterLeases.Add(lease.Id);
                 var ep = cover.Episode;
+                ep?.Depart(lease, charge);
                 if (ep != null && !ep.Granted)
                 {
                     ep.Granted = true;

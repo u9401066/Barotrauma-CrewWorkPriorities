@@ -277,6 +277,7 @@
   <cwptext.3ef3efcc>[0] acaba de tomar el relevo (sin cambios durante [1] s, covertenure)</cwptext.3ef3efcc>
   <!-- Combat/Boarding/Boarding.Water.cs -->
   <cwptext.3bb8aae8>traer de vuelta a [0], que ha caído ([1])</cwptext.3bb8aae8>
+  <cwptext.884607a8>Se agotó el tiempo de espera de los refuerzos</cwptext.884607a8>
   <cwptext.a93fdf56>no hace falta enviar a nadie más</cwptext.a93fdf56>
   <cwptext.ab820972>apoyo en el exterior para [0] ([1])</cwptext.ab820972>
   <cwptext.e303b911>se redujo el número de refuerzos</cwptext.e303b911>
@@ -286,6 +287,10 @@
   <cwptext.a5d539fa>en otro submarino</cwptext.a5d539fa>
   <cwptext.af0aa30b>en un pecio</cwptext.af0aa30b>
   <cwptext.e8eb16ec>en un puesto avanzado</cwptext.e8eb16ec>
+  <!-- Combat/Boarding/Boarding.WaterParty.cs -->
+  <cwptext.569359b4>Amenaza eliminada</cwptext.569359b4>
+  <cwptext.7a8b4395>Se perdió el contacto con el enemigo. Se agotó el tiempo de espera de los refuerzos</cwptext.7a8b4395>
+  <cwptext.dd9602fd>Ya hay suficiente personal en la zona</cwptext.dd9602fd>
   <!-- Combat/Boarding/Boarding.WaterWay.cs -->
   <cwptext.7b554dbd>refuerzos en el exterior desactivados</cwptext.7b554dbd>
   <cwptext.a8c90130>ya no se necesita apoyo</cwptext.a8c90130>
@@ -325,6 +330,8 @@
   <cwptext.fa105952>sin apuntar</cwptext.fa105952>
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwptext.49d034e6>a sí mismo</cwptext.49d034e6>
+  <!-- Combat/CloseCombat/CloseCombat.PostHelp.cs -->
+  <cwptext.f4dbb727>dar cobertura</cwptext.f4dbb727>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwptext.513bab98>cuerpo a cuerpo</cwptext.513bab98>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
@@ -954,7 +961,6 @@
   <cwptext.6e94888c>quedarse en espera</cwptext.6e94888c>
   <cwptext.88b601a4>atender a un paciente</cwptext.88b601a4>
   <cwptext.99cbeae7>tareas en el puerto base</cwptext.99cbeae7>
-  <cwptext.f4dbb727>dar cobertura</cwptext.f4dbb727>
   <cwptext.fd812fa0>sacar a rastras</cwptext.fd812fa0>
   <!-- Domain/Supply/SupplyRules.cs -->
   <cwptext.151535da>bajo llave</cwptext.151535da>
@@ -1046,7 +1052,7 @@
   <cwptext.db869662>, perderá el conocimiento en unos [0] s</cwptext.db869662>
   <cwptext.dc0144fc>no podrá moverse en unos [0] s,</cwptext.dc0144fc>
   <cwptext.f4d17550>[0] no aguantará mucho más ([1][2]) y aquí nadie puede tratarlo. El submarino está a [3] m, ¡hay que volver ya! Si cae, lo llevaré a rastras.</cwptext.f4d17550>
-  <!-- Escort/Order/Escort.Patches.cs -->
+  <!-- Escort/Order/Escort.Recall.cs -->
   <cwptext.3d496446>Recibido, vuelvo al submarino.</cwptext.3d496446>
   <!-- Escort/Order/Escort.Reinforce.cs -->
   <cwptext.aac94e54>guardia</cwptext.aac94e54>
@@ -1182,17 +1188,18 @@
   <cwptext.af5b8092>no hay medicamento para el mal de teletransporte. Deja de teletransportarte y remitirá muy lentamente</cwptext.af5b8092>
   <cwptext.e89096c2>sin efecto terapéutico: el escáner no afecta a las personas. El teletransportador devuelve al objetivo al submarino y causa mal de teletransporte</cwptext.e89096c2>
   <!-- Integrations/Barotraumatic/medical.xml -->
-  <cwptext.9fd1a818>ningún objeto elimina este parásito. Con intensidad de 50 o menos, disminuye 0,1 por segundo sin intervención</cwptext.9fd1a818>
-  <cwptext.ed7ae94e>Un husk está mutando. Avisa a los compañeros cercanos.</cwptext.ed7ae94e>
-  <cwptext.9775f248>Un parásito se ha adherido a la cabeza. Pide ayuda a un compañero para retirarlo de inmediato.</cwptext.9775f248>
-  <cwptext.788f71ab>Con infección de husk inferior a 100, la calixanida puede reducir la toxina negra y dañar a los huéspedes simbióticos.</cwptext.788f71ab>
-  <cwptext.b3f1b9cf>El fusil láser necesita un cargador y causa quemaduras incluso si detiene la hemorragia. El jugador decide si lo usa.</cwptext.b3f1b9cf>
   <cwptext.5ec56f48>La infestación puede persistir. Vigila la pérdida de sangre y las lesiones internas.</cwptext.5ec56f48>
+  <cwptext.9fd1a818>ningún objeto elimina este parásito. Con intensidad de 50 o menos, disminuye 0,1 por segundo sin intervención</cwptext.9fd1a818>
   <!-- Integrations/DeepSeaWarfare/medical.xml -->
   <cwptext.2b12e771>pólvora: por error se puede usar desde la interfaz de salud. Al aplicarla a alguien, explota al instante (80 de quemaduras y 6 de aturdimiento en un radio de 2,5 m)</cwptext.2b12e771>
+  <!-- Integrations/EKMods/medical.xml -->
+  <cwptext.b3f1b9cf>El fusil láser necesita un cargador y causa quemaduras incluso si detiene la hemorragia. El jugador decide si lo usa.</cwptext.b3f1b9cf>
   <!-- Integrations/EnhancedArmaments/medical.xml -->
   <cwptext.e6003bd2>material para armas químicas que provoca quemaduras o infecciones (etiquetado como medical y utilizable desde la interfaz de salud). No es un medicamento</cwptext.e6003bd2>
   <!-- Integrations/ImprovedHusks/medical.xml -->
+  <cwptext.788f71ab>Con infección de husk inferior a 100, la calixanida puede reducir la toxina negra y dañar a los huéspedes simbióticos.</cwptext.788f71ab>
+  <cwptext.9775f248>Un parásito se ha adherido a la cabeza. Pide ayuda a un compañero para retirarlo de inmediato.</cwptext.9775f248>
+  <cwptext.ed7ae94e>Un husk está mutando. Avisa a los compañeros cercanos.</cwptext.ed7ae94e>
   <!-- Integrations/NTMedicalRecords/medical.xml -->
   <cwptext.fffed492>la tableta de historias clínicas no sirve como tratamiento. Al usarla con un paciente solo se abre su historial para quien la usa (los bots no tienen pantalla y no ocurre nada)</cwptext.fffed492>
   <!-- Integrations/NTMissionExpansion/medical.xml -->
@@ -1848,6 +1855,7 @@
   <cwptext.570f069c>demasiado lejos</cwptext.570f069c>
   <cwptext.6930ebb4>no hay equipo utilizable</cwptext.6930ebb4>
   <cwptext.a7165636>no hay [0] que se pueda usar</cwptext.a7165636>
+  <cwptext.f15e08c8>Primero, llevar al paciente a un lugar seguro</cwptext.f15e08c8>
   <cwptext.ff5b207f>no está en un submarino conectado</cwptext.ff5b207f>
   <!-- Medical/BuddyAid/BuddyAid.BoardDoors.cs -->
   <cwptext.1072cf25>no se puede cortar esta puerta</cwptext.1072cf25>
@@ -2377,8 +2385,9 @@
   <cwptext.e23bbe16>no hay médico</cwptext.e23bbe16>
   <!-- Medical/Surgery/Surgery.Guard.cs -->
   <cwptext.9851edea>He esperado [0] minutos para que me operen y no ha venido nadie. Vuelvo al trabajo.</cwptext.9851edea>
-  <!-- Medical/Surgery/Surgery.Needs.cs -->
+  <!-- Medical/Surgery/Surgery.LeftOpen.cs -->
   <cwptext.3ada593d>se está encargando [0]</cwptext.3ada593d>
+  <cwptext.f5c6d4a5>ya tiene una incisión abierta que no hizo un bot, no se interviene</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operate.cs -->
   <cwptext.33388bb0>en una bolsa de estasis, en el exterior o ajeno a la tripulación</cwptext.33388bb0>
   <cwptext.398a41a4>junto a la cama, pero aún sin safesurgery</cwptext.398a41a4>
@@ -2392,7 +2401,6 @@
   <cwptext.9bfcf48a>para operar a un jugador donde ha caído, su nivel de inconsciencia debe ser suficiente ([0], se necesita 0,5)</cwptext.9bfcf48a>
   <cwptext.a34f2118>es un jugador (debe tumbarse en una cama o mesa de operaciones, situarse a su lado o estar caído)</cwptext.a34f2118>
   <cwptext.bdc33be7>la sala no es segura ([0])</cwptext.bdc33be7>
-  <cwptext.f5c6d4a5>ya tiene una incisión abierta que no hizo un bot, no se interviene</cwptext.f5c6d4a5>
   <!-- Medical/Surgery/Surgery.Operating.cs -->
   <cwptext.0223f272>el médico tiene heridas</cwptext.0223f272>
   <cwptext.0b3c35c2>el paciente ha despertado (la herida abierta está desprotegida)</cwptext.0b3c35c2>

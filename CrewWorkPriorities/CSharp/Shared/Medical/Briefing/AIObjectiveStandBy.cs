@@ -24,6 +24,10 @@ namespace CrewWorkPriorities
         {
         }
 
+        /// <summary>Only this medic's own care reserve may sustain the idle hold over active assignments.</summary>
+        internal static bool OwnStandby(WorkKey key, int medic) =>
+            key.Kind == WorkKind.Standby && key.Target == medic && key.Sub == 0;
+
         public override float GetPriority()
         {
             var next = MedBrief.StandbyPlace(character);
@@ -41,6 +45,8 @@ namespace CrewWorkPriorities
             // Making or fetching medicine comes first: that is how this ends. A ward round under way does too: it only
             // runs here after waiting the standby out, and is over in minutes.
             bool errand = Rounds.TargetOf(character) != null;
+            if (WorkBoard.IsOn(WorkKind.Standby) && Leases.CurrentOf(character) is BoardLease current &&
+                !OwnStandby(current.Key, character.ID)) { errand = true; }
             foreach (var o in objectiveManager.Objectives)
             {
                 if (o != this && Executor.Trips.TryGet(o, out var info) && (info.Medical || info.Errand)) { errand = true; break; }

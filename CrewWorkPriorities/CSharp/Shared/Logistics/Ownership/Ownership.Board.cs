@@ -30,6 +30,9 @@ namespace CrewWorkPriorities
             public HomePlace To;
             /// <summary>The bot carrying it when it was found (its entity id; 0: lying somewhere): only that bot may take it.</summary>
             public int Carrier;
+            /// <summary>The selected destination and whether this bot already had the item.</summary>
+            public ItemContainer Destination;
+            public bool PickedUp;
             /// <summary>Its board job (built once).</summary>
             public BoardJob Job;
             /// <summary>The run's abort rule (built once).</summary>
@@ -176,6 +179,8 @@ namespace CrewWorkPriorities
             if (manager == null || trip != null || b.Bot != null || !Open() || !Valid(b, now) || !BotFits(bot, manager)) { return null; }
             if ((b.Carrier != 0 && bot.ID != b.Carrier) || !WalkAllowed(bot, b)) { return null; }
             var item = b.Item;
+            if (b.Carrier != 0 && (!Pockets.Accessible(bot, item) || bot.HasEquippedItem(item) ||
+                CarryLedger.KeptBy(bot, item, Tidy.KeptWhy(bot), now, out _) != null)) { return null; }
             var target = ReturnContainer(bot, item, b.To);
             if (target?.GetComponent<ItemContainer>() is not ItemContainer container)
             {
@@ -186,6 +191,7 @@ namespace CrewWorkPriorities
             {
                 // Can't put it in: the bot keeps it (never left on the floor of the wrong place again).
                 DropIfFails = false,
+                TakeWholeStack = false,
                 Equip = false
             };
             var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, $"帶回{item.Name}", Tidy.Settings.Priority, Cond.Peace), b.Abort);
@@ -193,6 +199,8 @@ namespace CrewWorkPriorities
             // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
             act.AbortTimedOut = lease => b.TimedOut;
             b.Bot = bot;
+            b.Destination = container;
+            b.PickedUp = b.Carrier != 0;
             b.Started = now;
             b.TimedOut = false;
             trip = b;
@@ -208,6 +216,19 @@ namespace CrewWorkPriorities
             if (b.Bot == null) { return null; }
             if (!b.Bot.IsBot || !WorldState.IsAvailable(b.Bot)) { return "人走不開"; }
             if (!Open()) { return "不是平時了或站不在了"; }
+            if (b.Item == null || b.Item.Removed || b.Destination?.Item == null || b.Destination.Item.Removed ||
+                Storage.InTransit(b.Destination.Item) || !HomeScope.MayStore(b.Item, b.Destination.Item)) { return "物資已換手、另有用途或歸還地點有變"; }
+            if (!Executor.Delivered(b.Item, b.Destination))
+            {
+                var holder = b.Item.GetRootInventoryOwner();
+                if (holder == b.Bot)
+                {
+                    b.PickedUp = true;
+                    if (Pockets.Reassigned(b.Bot, b.Item) || (b.Carrier != 0 &&
+                        CarryLedger.KeptBy(b.Bot, b.Item, null, GameClock.Now, out _) != null)) { return "物資已換手、另有用途或歸還地點有變"; }
+                }
+                else if (b.PickedUp || holder is Character) { return "物資已換手、另有用途或歸還地點有變"; }
+            }
             if (GameClock.Now - b.Started >= TripTimeout)
             {
                 b.TimedOut = true;
@@ -228,13 +249,13 @@ namespace CrewWorkPriorities
             if (trip == b) { trip = null; }
             var item = b.Item;
             if (item.Removed) { return; }
-            if (item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(item.Submarine) == b.To)
+            if (Executor.Delivered(item, b.Destination) && !Storage.InTransit(b.Destination.Item) && HomeScope.PlaceOf(item.Submarine) == b.To)
             {
                 returned++;
                 Log.Detail(LogArea.Logistics, $"[CWP 收納] 帶回原處完成：{item.Name} → {item.Container?.Name ?? "地上"} @ {Storage.HullName(item.CurrentHull)}（{HomeScope.PlaceName(b.To)}）", Color.LightGreen);
                 return;
             }
-            if (!b.TimedOut && BoardJobs.Interrupted(cause))
+            if (!b.TimedOut && (BoardJobs.Interrupted(cause) || (item.GetRootInventoryOwner() is Character holder && holder != bot)))
             {
                 Log.Detail(LogArea.Logistics, $"[CWP 收納] 帶回原處被打斷：{bot.Name} / {item.Name}（{why}）→ 之後再帶", Color.LightBlue);
                 return;

@@ -74,6 +74,42 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool ExitAllowed(bool ours, bool isExit, bool hullAtHome, bool hullOnSub) => ours ? isExit && hullAtHome : hullOnSub;
 
+        /// <summary>A hatch attempt is evidence against one control only if it was used and the hatch stayed shut.</summary>
+        internal readonly struct ExitPress
+        {
+            private readonly int? accepted;
+            private readonly double next;
+
+            internal ExitPress(int id, double now, bool pressed)
+            {
+                accepted = pressed ? id : (int?)null;
+                next = now + (pressed ? 1.5 : 0.5);
+            }
+
+            internal bool Waiting(double now) => now < next;
+            internal bool Unanswered(int id, double now) => accepted == id && !Waiting(now);
+            internal ExitPress WhileShut(bool shut) => shut ? this : default;
+        }
+
+        /// <summary>
+        /// Interlocked hatches can see each other's levers through logic. Prefer this hatch's own control inside
+        /// the exit room when reachable. DoorControl still checks access and proximity, including on the fallback.
+        /// </summary>
+        private Item ExitButton(Door door)
+        {
+            var first = DoorControl.WayButton(door, character, exitHull, wrongButtons);
+            if (first == null || door.HasIntegratedButtons || character.CurrentHull != exitHull) { return first; }
+            var direct = door.Item.GetConnectedComponents<Controller>(recursive: false, connectionFilter: c => c.Name is "toggle" or "set_state");
+            if (direct.Count == 0 || direct.Any(c => c.Item == first && first.CurrentHull == exitHull)) { return first; }
+            var skip = new HashSet<Item>(wrongButtons);
+            foreach (var button in DoorControl.Buttons(door))
+            {
+                if (button.CurrentHull != exitHull || !direct.Any(c => c.Item == button)) { skip.Add(button); }
+            }
+            var own = DoorControl.WayButton(door, character, exitHull, skip);
+            return own != null && character.CanInteractWith(own, checkLinked: false) ? own : first;
+        }
+
         /// <summary>The preferred way out, else the one nearest to the goal (and not too far from the bot), with a clear way to it.</summary>
         private bool PickExit()
         {

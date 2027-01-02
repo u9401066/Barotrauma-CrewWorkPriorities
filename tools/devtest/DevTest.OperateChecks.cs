@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
     {
         private static void OperateSelfTest()
         {
+            SurgeryStandbyChecks();
             var rules = MedicalKnowledge.SurgeryRules;
             if (!NtBridge.Present || rules == null)
             {
@@ -169,8 +170,14 @@ namespace CrewWorkPriorities
             Is("清醒、不在病床旁 → 不下刀", Surgery.Move.Stop);
             v.Safe = true;
             Is("有止痛、在病床旁 → 軀幹切開", Surgery.Move.Use, "advscalpel", LimbType.Torso);
+            var trial = Surgery.Next(plan, rules, pr, v);
+            pr.Opened.Add(LimbType.Torso);
+            Check("步驟：試切未生效，撤回暫記切口並重試，不誤報已縫好",
+                Surgery.UndoMissedCut(trial, plan, rules, pr, v) && !pr.Opened.Contains(LimbType.Torso) &&
+                Surgery.Next(plan, rules, pr, v).Move == Surgery.Move.Use && !Surgery.SurgeryResults(plan, pr, v, out _));
             pr.Opened.Add(LimbType.Torso);
             S("surgeryincision", 50f);
+            Check("步驟：真有切口，不能撤回收尾責任", !Surgery.UndoMissedCut(trial, plan, rules, pr, v) && pr.Opened.Contains(LimbType.Torso));
             Is("切口 50 → 等到 99", Surgery.Move.Wait, "advscalpel");
             S("surgeryincision", 100f);
             Is("切口 100 → 止血鉗", Surgery.Move.Use, "advhemostat");
@@ -190,6 +197,10 @@ namespace CrewWorkPriorities
             Is("鑽骨 100 → 骨內固定", Surgery.Move.Use, "osteosynthesisimplants");
             v.Levels[("fracturedribs".ToIdentifier(), LimbType.None)] = 0f;
             Is("骨折好了 → 縫合軀幹", Surgery.Move.Close, limb: LimbType.Torso);
+            var failed = new Surgery.OpProgress();
+            failed.Failed.Add(plan.Ops.First().Id);
+            Check("手術：治療目標達成才可回報成功，已放棄不能算成功",
+                Surgery.SurgeryResults(plan, pr, v, out _) && !Surgery.SurgeryResults(plan, failed, v, out _));
             v.Danger = "接到命令";
             Is("開著遇到危險（接到命令）→ 中止", Surgery.Move.Abort);
             pr.Aborting = "接到命令";

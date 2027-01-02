@@ -1,5 +1,9 @@
 # Roadmap
 
+**Next playtest** — Check medical standby through wound closure, assistance at detached stations, and gunner relief under attack. Verify automatic escorts on a ship with interlocked hatches and at a beacon station. Merge two parties and check the number of guards, a casualty handoff and the return trip.
+
+**2027-01-02 · 2.28.6** improves handovers, gear requests, escorts, boarding defence and medical standby. Next, test changes of control and disconnections during requests and deliveries with two players.
+
 **2027-01-01 · 2.28.5** adds checks for mod updates. After a restart, use `cwp_mods` to find crew tasks worth retesting. Next, verify recipe, supply and treatment changes with the affected mods enabled together.
 
 **2027-01-01 · 2.28.4** brings shared goals, station escorts, production requests, medical supplies and bags together in Move Up. See the [release notes](CHANGELOG.md) and [繁體中文](ROADMAP.zh-TW.md).

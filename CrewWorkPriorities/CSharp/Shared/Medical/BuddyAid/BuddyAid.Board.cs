@@ -179,6 +179,11 @@ namespace CrewWorkPriorities
         {
             var patient = job.Patient;
             string why = HelperUnfit(bot, patient, patient.WorldPosition);
+            if (why == null && Teamwork.PressureEmergency(patient))
+            {
+                if (!Teamwork.PressureReady(bot)) { why = HazardMap.Crushing; }
+                else if (Teamwork.PreferCarry(bot, patient)) { why = "先抬人"; }
+            }
             if (why == null && !CanBring(job, bot))
             {
                 job.GearBlocked = true;
@@ -275,6 +280,7 @@ namespace CrewWorkPriorities
             var patient = job.Patient;
             var need = NeedOf(patient);
             if (bot?.AIController is not HumanAIController || need == Need.None || !OnBoard) { return null; }
+            if (Teamwork.PressureEmergency(patient) && !Teamwork.PressureReady(bot)) { return null; }
             AIObjectiveBuddyAir objective = null;
             bool early = !patient.IsIncapacitated && need == Need.Suit && EarlySuit(patient, patient.CurrentHull);
             string state = patient.IsIncapacitated ? "倒地沒有空氣" :

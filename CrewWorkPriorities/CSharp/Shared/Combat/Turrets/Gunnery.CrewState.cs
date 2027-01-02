@@ -18,6 +18,9 @@ namespace CrewWorkPriorities
         private sealed class CrewState : ModuleState
         {
             public const int Slot = 75;
+            public double nextDefence;
+            public readonly Dictionary<Character, PostDefence> postDefences = new Dictionary<Character, PostDefence>();
+            public readonly Dictionary<Hull, double> blockedPosts = new Dictionary<Hull, double>();
             public double lastIncoming = double.NegativeInfinity;
             public double monsterAt = double.NegativeInfinity;
             public readonly Dictionary<Item, double> reachedAt = new Dictionary<Item, double>();

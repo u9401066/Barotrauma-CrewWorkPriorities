@@ -22,7 +22,6 @@ namespace CrewWorkPriorities
             public Character Bot;
             public Character Charge;
             public AIObjectiveEscort Objective;
-            public double Since;
             /// <summary>2.22.9 recheck 3 (r3a-1): when it was sent (StartSortie only; a board sortie's conversion keeps it).</summary>
             public double Sent;
             /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): ended like a lost sortie.</summary>
@@ -32,6 +31,10 @@ namespace CrewWorkPriorities
             /// (<see cref="EndBoardSortie"/>), and <see cref="UpdateReinforce"/> leaves it alone.
             /// </summary>
             public bool Board;
+            /// <summary>Water duty survives a lease ending near an enemy vessel, unlike its geographical Vessel ID.</summary>
+            public bool Water;
+            /// <summary>Pending party reduction and the charge condition at the decision, rechecked by the escort update.</summary>
+            public bool Surplus, WasDown;
             /// <summary>
             /// 2.22.2 review (combat-7): the enemy vessel (sub id) of a board sortie (its lease's, from the grant; deep review 2),
             /// used once its lease ended and it was kept as a reinforcement; 0: none. While that vessel fires again (Working) the
@@ -48,14 +51,12 @@ namespace CrewWorkPriorities
         private const double OrphanGrace = 3.0;
 
         private static Dictionary<Character, Sortie> sorties => Mine.sorties;
-        private static Dictionary<Character, double> lastNeed => Mine.lastNeed;
         private static Dictionary<Character, double> nextSend => Mine.nextSend;
         private static Dictionary<Character, double> noneNoted => Mine.noneNoted;
 
         /// <summary>This many hostiles on a party count as a swarm.</summary>
         internal const int Swarm = 3;
         private const double SendInterval = 3.0;
-        private const double NeedMemory = 15.0;
         private const float PartyRange = 1200f;
         /// <summary>A bot out in the water this close to the one in trouble can be sent without coming from the sub.</summary>
         private const float NearOutside = 3000f;
@@ -104,12 +105,15 @@ namespace CrewWorkPriorities
             sortieWalk.AddRange(sorties.Values);
             foreach (var s in sortieWalk)
             {
+                if (!sorties.TryGetValue(s.Bot, out var active) || active != s) { continue; }
+                bool leased = s.Board && HasBoardLease(s);
+                if (Recall(s) || RecallSurplus(s)) { continue; }
                 // 2.22.2: a boarding or extraction sortie lives and ends with its board lease. 2.22.2 review (combat-6): one
                 // whose lease is gone without its end reaching it (the kind's switch turned off mid-round: the lease's end
                 // then finds no spec with OnEnd) is ended here after a grace, as the lease's end would have.
                 if (s.Board)
                 {
-                    if (HasBoardLease(s)) { s.OrphanSince = double.NaN; }
+                    if (leased) { s.OrphanSince = double.NaN; }
                     else if (double.IsNaN(s.OrphanSince)) { s.OrphanSince = now; }
                     else if (now - s.OrphanSince >= OrphanGrace) { EndBoardSortie(s.Bot, s.Objective, "工作板的租約已經不在"); }
                     continue;
@@ -120,7 +124,7 @@ namespace CrewWorkPriorities
                 // spares such an extraction): it is already going home, and calling it off would drop him in the water.
                 // 2.22.2 deep review 4: only a living charge (vanilla counts the dead as incapacitated); a dead one's escort
                 // retreats and is sent home as before.
-                if (s.Vessel != 0 && IncidentBook.State(IncidentKind.EnemyVessel, s.Vessel) == IncidentState.Working &&
+                if (!s.Objective.FinishingRescue && s.Vessel != 0 && IncidentBook.State(IncidentKind.EnemyVessel, s.Vessel) == IncidentState.Working &&
                     !s.Bot.Removed && !s.Bot.IsDead && !HomeScope.IsAtHome(s.Bot) &&
                     !(s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead && Players.Helpless(s.Charge) && Sides.PlaceOf(s.Charge) != Place.EnemyVessel))
                 {
@@ -134,20 +138,13 @@ namespace CrewWorkPriorities
                     if (SortieOnBoard) { KeepSortie(s, now); }
                     else if (!Teamwork.HelpToVanilla) { ClaimSortie(s, manager); }
                 }
-                bool needed = lastNeed.TryGetValue(s.Charge, out double at) && now - at < NeedMemory;
-                string end = s.Bot.Removed || s.Bot.IsDead ? "增援的人不在了"
-                    : manager == null || !manager.Objectives.Contains(s.Objective) ? "有別的指令"
-                    : s.Lapsed ? "一直在做別的（租約逾時）"
-                    : s.Charge.Removed || s.Charge.IsDead ? $"{s.Charge.Name} 已經不在了"
-                    : !IsAway(s.Charge) && s.Objective.OnStandby && !needed && now - s.Since > 10.0 ? $"{s.Charge.Name} 回到船上了" : null;
-                if (end == null) { continue; }
-                sorties.Remove(s.Bot);
-                s.Objective.Abandon = true;
-                CrewWorkPriorities.Log.Line($"[CWP 增援] {s.Bot.Name} 結束增援：{end}", Color.LightGreen);
+                string end = manager == null || s.Objective.Abandon || !manager.Objectives.Contains(s.Objective) ? "有別的指令"
+                    : s.Lapsed && !s.Objective.FinishingRescue ? "一直在做別的（租約逾時）" : null;
+                if (end != null) { StopSortie(s, manager, end, ordered: false, returnHome: true); }
             }
             sortieWalk.Clear();
             var mainSub = Submarine.MainSub;
-            if (!Settings.Reinforce || Settings.Reinforcements <= 0 || mainSub == null) { return; }
+            if (!Reinforcing || mainSub == null) { return; }
             // 2.22.5 (W2): the board's water offers send the hands (Boarding.Water).
             bool water = Boarding.Water.Live;
             PartiesInto(parties);
@@ -157,7 +154,6 @@ namespace CrewWorkPriorities
                 if (water && !VesselGap(charge)) { continue; }
                 string why = ReadParty(charge, partyFoes, out int foeCount, out var escortOut);
                 if (why == null) { continue; }
-                lastNeed[charge] = now;
                 var caller = escortOut ?? (charge.IsIncapacitated ? null : charge);
                 for (int i = 0; i < partyFoes.Count && i < 3; i++) { FieldsOfFire.RequestCover(partyFoes[i], caller ?? charge, "船外的人被圍"); }
                 if (SentTo(charge) >= Settings.Reinforcements || (nextSend.TryGetValue(charge, out double next) && now < next)) { continue; }
@@ -190,7 +186,9 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
+                if (!MayStart(bot, ai.ObjectiveManager, charge, water: true)) { continue; }
                 var sortie = StartSortie(bot, ai.ObjectiveManager, charge, GuardOption, board: false, now);
+                if (sortie == null) { continue; }
                 NoteSend(now, gap: water);
                 // Present while the escort is alive in its list: a guard fights through vanilla's own combat objective (added
                 // beside the escort, not under it), so "the escort is current" would end a sortie in the middle of the fight.
@@ -224,12 +222,16 @@ namespace CrewWorkPriorities
         /// <summary>2.22.2 review (combat-6): a live Boarding or Extract lease of the sortie's bot runs its objective.</summary>
         private static bool HasBoardLease(Sortie s)
         {
-            foreach (var lease in Leases.Table)
+            var lease = SortieLease(s);
+            if (lease == null) { return false; }
+            // A boarding place can survive a transition between an enemy vessel and open water.
+            if (lease.Kind == WorkKind.Boarding)
             {
-                if (lease != null && lease.Live && lease.Bot == s.Bot && (lease.Kind == WorkKind.Boarding || lease.Kind == WorkKind.Extract) &&
-                    (lease.Objective == null || lease.Objective == s.Objective)) { return true; }
+                s.Water = Boarding.Water.IsWater(lease.Key);
+                if (s.Water) { s.Vessel = 0; }
+                else if (s.Vessel == 0 && !Gone(s.Charge)) { s.Vessel = Sides.VesselOf(s.Charge)?.ID ?? 0; }
             }
-            return false;
+            return true;
         }
 
         /// <summary>The sortie is taken off wherever the bot is and it comes home (never a second casualty).</summary>
@@ -253,7 +255,9 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveEscort(bot, manager, charge, option, 1f) { Auto = true };
             // V1 grant: the sortie the board granted (Escort.Sortie StartCalled, helpboard on); the helpboard=false pick is kept to 2.23
             manager.AddObjective(objective);
-            var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now, Sent = now, Board = board };
+            if (objective.Abandon || !manager.Objectives.Contains(objective)) { return null; }
+            var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Sent = now, Board = board };
+            if (!board) { sortie.Water = Sides.PlaceOf(charge) != Place.EnemyVessel; }
             sorties[bot] = sortie;
             return sortie;
         }
@@ -267,10 +271,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static AIObjectiveEscort SendGuard(Character bot, Character charge, bool medic, string reason, int vessel = 0)
         {
-            if (bot?.AIController is not HumanAIController ai || charge == null) { return null; }
-            if (sorties.TryGetValue(bot, out var old)) { old.Objective.Abandon = true; }
+            if (bot?.AIController is not HumanAIController ai || !MayStart(bot, ai.ObjectiveManager, charge, water: vessel == 0)) { return null; }
+            if (sorties.TryGetValue(bot, out var old))
+            {
+                if (old.Objective.FinishingRescue) { return null; }
+                StopSortie(old, ai.ObjectiveManager, reason, ordered: false, returnHome: false);
+            }
             var sortie = StartSortie(bot, ai.ObjectiveManager, charge, medic ? MedicOption : GuardOption, board: true, GameClock.Now);
+            if (sortie == null) { return null; }
             sortie.Vessel = vessel;
+            sortie.Water = vessel == 0;
             Log(bot, $"{(medic ? "救護" : "護衛")} {charge.Name}（{reason}，工作板）");
             if (!medic) { FiringLanes.Announce(bot, charge); }
             return sortie.Objective;
@@ -283,24 +293,24 @@ namespace CrewWorkPriorities
         /// <paramref name="retreat"/> (the risk abort, the vessel's turrets firing again): the escort is taken off wherever the
         /// bot is and it comes home (never a second casualty; a reinforcement sortie would be exempt from StayInside).
         /// </summary>
-        internal static void EndBoardSortie(Character bot, AIObjective objective, string why, bool retreat = false)
+        internal static void EndBoardSortie(Character bot, AIObjective objective, string why, bool retreat = false, bool ordered = false)
         {
             if (bot == null || !sorties.TryGetValue(bot, out var s) || !s.Board || s.Objective != objective) { return; }
-            bool away = !s.Bot.IsDead && !s.Bot.Removed && !HomeScope.IsAtHome(s.Bot) && s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead;
-            if (away && retreat)
+            // A lease released aboard the enemy ship can only continue as an ordinary reinforcement.
+            s.Board = false;
+            if (Recall(s, ordered)) { return; }
+            bool away = !HomeScope.IsAtHome(bot) || s.Objective.FinishingRescue;
+            if (away && retreat && !s.Objective.FinishingRescue)
             {
                 Retreat(s, (bot.AIController as HumanAIController)?.ObjectiveManager, $"工作板的租約結束：{why}");
                 return;
             }
             if (away)
             {
-                s.Board = false;
-                s.Since = GameClock.Now;
                 // 2.22.2 deep review 2: the lease's vessel recorded at the grant first (a pair already more than NearHull
                 // out in the water has no vessel by position), else where they are now.
                 if (s.Vessel == 0) { s.Vessel = Sides.VesselOf(s.Charge)?.ID ?? Sides.VesselOf(s.Bot)?.ID ?? 0; }
                 s.NeedsClaim = true;
-                lastNeed[s.Charge] = s.Since;
                 Log(bot, $"工作板的租約結束（{why}），人已經在外面 → 繼續陪著 {s.Charge.Name}，回船後結束", Color.LightGreen);
                 return;
             }
@@ -357,7 +367,7 @@ namespace CrewWorkPriorities
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
                 bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;
                 if (!near && !(spare && HomeScope.IsAtHome(c))) { continue; }
-                if (sorties.ContainsKey(c) || Of(c) != null) { continue; }
+                if (sorties.ContainsKey(c) || Of(c) != null || Declined(c, charge)) { continue; }
                 bool suited = HumanAIController.HasDivingSuit(c, OutsideRescue.MinTank, true, true);
                 if (!suited && !OutsideRescue.SuitObtainable(c))
                 {

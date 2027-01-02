@@ -283,6 +283,8 @@
   <cwp.setting.homefixes.stock.desc>基地にドッキング中、目標を下回った備蓄を補充します。</cwp.setting.homefixes.stock.desc>
   <cwp.setting.homefixes.gearorders>乗員の装備製作依頼</cwp.setting.homefixes.gearorders>
   <cwp.setting.homefixes.gearorders.desc>自動製作と第2段階の作業が必要です。装備不足や更新を提案します。保安官は共有在庫、適合弾とレシピを確認し、予備弾と長銃を別々に1回ずつ申請します。</cwp.setting.homefixes.gearorders.desc>
+  <cwp.setting.homefixes.gearwishdelay>装備の再申請間隔（秒）</cwp.setting.homefixes.gearwishdelay>
+  <cwp.setting.homefixes.gearwishdelay.desc>見送りまたは承認の後、同じ乗組員が同じ品や装備枠について再び申請するまでの最短時間です。拒否した場合は次の入港まで待ちます。</cwp.setting.homefixes.gearwishdelay.desc>
   <cwp.setting.homefixes.medorders>出航前の医薬品補充の相談</cwp.setting.homefixes.medorders>
   <cwp.setting.homefixes.medorders.desc>初期設定はオン。医薬品製作と第2段階の作業ボードが必要です。友好拠点に停泊中、医師が在庫を調べて補充の許可を求めます。オフで自動補充に戻ります。患者の治療や手術は続行します。</cwp.setting.homefixes.medorders.desc>
   <cwp.setting.homefixes.craft>自動製作（基地と海上）</cwp.setting.homefixes.craft>
@@ -977,6 +979,8 @@
   <cwp.setting.outfit.slotvalue.desc>衣服やバッグを評価する際、汎用スロット1つにつき加える点数です。</cwp.setting.outfit.slotvalue.desc>
   <cwp.setting.outfit.askbags>中身のあるバッグの使用を確認</cwp.setting.outfit.askbags>
   <cwp.setting.outfit.askbags.desc>適切な空のバッグがなければ、共有棚にある物資入りのバッグの使用許可を求めます。オフにすると空のバッグだけを取ります。</cwp.setting.outfit.askbags.desc>
+  <cwp.setting.outfit.keepgifts>プレイヤーからもらった装備を保つ</cwp.setting.outfit.keepgifts>
+  <cwp.setting.outfit.keepgifts.desc>日常の着替えでプレイヤーからもらった装備を着続けます。オフの場合、着替えるには通常の2倍の改善が必要です。着用を指示された装備は常に保持します。</cwp.setting.outfit.keepgifts.desc>
   <cwp.setting.outfit.overprofile>プロファイルは最低基準</cwp.setting.outfit.overprofile>
   <cwp.setting.outfit.overprofile.desc>プロファイルの防護装備は固定ではなく最低基準で、より良い防具があれば替えます。</cwp.setting.outfit.overprofile.desc>
   <cwp.setting.outfit.yield>他の人に譲る</cwp.setting.outfit.yield>

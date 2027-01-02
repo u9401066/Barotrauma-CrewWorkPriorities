@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
         {
             foreach (var w in table.Values)
             {
-                if (!w.Live || w.Bot.Removed || HasTrip(w.Bot)) { continue; }
+                if (!w.Live || w.Bot.Removed || HasTrip(w.Bot) || (!w.Handover && MedBrief.StandbyPlace(w.Bot) != null)) { continue; }
                 if (n >= ChoreBoard.Cap) { break; }
                 var job = w.Job ??= Made(w);
                 job.About = w.Bot; // 2.25.0: a hand-over's key is the weapon; for whom changes
@@ -180,8 +180,11 @@ namespace CrewWorkPriorities
         /// <summary>A bot's own trip: the walk to the weapon's room (the ammo's place is vanilla's search: no walk counted, APPROX).</summary>
         private static Appraisal AppraiseOwn(Want w, Character bot)
         {
-            if (bot != w.Bot || !ChoreBoard.Able(bot) || !Loadout.OnOwnSub(bot)) { return Appraisal.Blocked("不能去"); }
+            if (bot != w.Bot || MedBrief.StandbyPlace(bot) != null || !ChoreBoard.Able(bot) || !Loadout.OnOwnSub(bot)) { return Appraisal.Blocked("不能去"); }
             // Not once it is on its way: this very trip would count as the one in hand, and the holder of the lease lose its bid on it.
+            // The offer can outlive the last free slot (for example after a surgeon has picked up a kit).
+            if (!w.Ammo && !HasTrip(bot) && (w.Gun == null || w.Gun.Removed || !Armory.IsLoose(w.Gun) ||
+                bot.Inventory is not CharacterInventory inv || !inv.IsAnySlotAvailable(w.Gun))) { return Appraisal.Blocked("不能去"); }
             if (!HasTrip(bot) && Executor.Trips.Kept<AIObjectiveGetItem>(ManagerOf(bot), Settings.Priority)) { return Appraisal.Blocked("手上那趟先拿完"); }
             var hull = w.Ammo ? bot.CurrentHull : (w.Gun.RootContainer ?? w.Gun).CurrentHull;
             return ChoreBoard.Trip(bot, null, hull, WorkClass.Support);
@@ -204,7 +207,7 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             double now = GameClock.Now;
             var arm = ArmOf(bot);
-            if (bot != w.Bot || arm == null || HasTrip(bot) || !Open || Armory.LeftBe(bot) != null || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
+            if (bot != w.Bot || MedBrief.StandbyPlace(bot) != null || arm == null || HasTrip(bot) || !Open || Armory.LeftBe(bot) != null || ManagerOf(bot) is not AIObjectiveManager manager || bot.Inventory is not CharacterInventory inv) { return null; }
             grantLease = lease;
             try
             {

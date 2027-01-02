@@ -27,6 +27,8 @@ namespace CrewWorkPriorities
         public Action<BoardLease, LeaseEnd, string> Ended;
         /// <summary>2.22.2 (K4): the report's group of the job's source ("裝填", "拾回"…; empty: 工作).</summary>
         public string Group = "";
+        /// <summary>Only an escort job whose own run is the automatic order. Player orders still take priority.</summary>
+        public bool OwnSortie;
         /// <summary>
         /// 2.22.7 (C0, SPEC-2.22.7 §3.7, §3.8): the job ended, with its bot, its cause and the words: called after <see cref="Ended"/>
         /// for a leased run (the cause is the lease's EndCause) and, from K2's legacy adapter (<see cref="BoardJobs.Legacy"/>),

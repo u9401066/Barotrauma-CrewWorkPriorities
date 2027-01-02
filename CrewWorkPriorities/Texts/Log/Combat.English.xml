@@ -103,13 +103,11 @@
   <!-- Combat/CloseCombat/CloseCombat.Gate.cs -->
   <cwplog.05eb5c6e>[0] is in the line of fire or the blast</cwplog.05eb5c6e>
   <cwplog.369de573>[1] of [0] didn't fire: [2]</cwplog.369de573>
+  <cwplog.4374c046>firing</cwplog.4374c046>
   <cwplog.d2ce7b3e>the trigger is still held but there's no target any more</cwplog.d2ce7b3e>
   <!-- Combat/CloseCombat/CloseCombat.GateCache.cs -->
-  <cwplog.8adac245>within the blast</cwplog.8adac245>
   <cwplog.b3990b81>in the line of fire (people in the room, so strictly)</cwplog.b3990b81>
   <cwplog.c2b142a5>in the line of fire</cwplog.c2b142a5>
-  <!-- Combat/CloseCombat/CloseCombat.Guests.cs -->
-  <cwplog.4374c046>firing</cwplog.4374c046>
   <!-- Combat/CloseCombat/CloseCombat.StandAside.cs -->
   <cwplog.d5725f15>someone</cwplog.d5725f15>
   <!-- Combat/CloseCombat/CloseCombat.cs -->
